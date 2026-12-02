@@ -36,6 +36,110 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
             .ToListAsync(cancellationToken);
     }
 
+    /// <summary>Creates a governorate unless its name is already in use.</summary>
+    /// <param name="request">The governorate name and description.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The created governorate, or <see langword="null"/> if the name exists.</returns>
+    public async Task<GovernorateResponse?> CreateGovernorateAsync(
+        GovernorateRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var name = request.Name.Trim();
+        var nameExists = await _dbContext.Governorates
+            .AnyAsync(governorate => governorate.Name == name, cancellationToken);
+
+        if (nameExists)
+        {
+            return null;
+        }
+
+        var governorate = new Governorate
+        {
+            Name = name,
+            Description = request.Description.Trim()
+        };
+
+        _dbContext.Governorates.Add(governorate);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return new GovernorateResponse
+        {
+            GovernorateId = governorate.GovernorateId,
+            Name = governorate.Name,
+            Description = governorate.Description
+        };
+    }
+
+    /// <summary>Updates a governorate's name and description.</summary>
+    /// <param name="governorateId">Identifier of the governorate to update.</param>
+    /// <param name="request">Replacement governorate name and description.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The outcome of the update operation.</returns>
+    public async Task<GovernorateUpdateStatus> UpdateGovernorateAsync(
+        int governorateId,
+        GovernorateRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var governorate = await _dbContext.Governorates
+            .SingleOrDefaultAsync(
+                item => item.GovernorateId == governorateId,
+                cancellationToken);
+
+        if (governorate is null)
+        {
+            return GovernorateUpdateStatus.NotFound;
+        }
+
+        var name = request.Name.Trim();
+        var duplicateNameExists = await _dbContext.Governorates
+            .AnyAsync(item => item.GovernorateId != governorateId && item.Name == name,
+                cancellationToken);
+
+        if (duplicateNameExists)
+        {
+            return GovernorateUpdateStatus.NameAlreadyExists;
+        }
+
+        governorate.Name = name;
+        governorate.Description = request.Description.Trim();
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return GovernorateUpdateStatus.Updated;
+    }
+
+    /// <summary>Deletes a governorate that is not referenced by places.</summary>
+    /// <param name="governorateId">Identifier of the governorate to delete.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The outcome of the delete operation.</returns>
+    public async Task<GovernorateDeleteStatus> DeleteGovernorateAsync(
+        int governorateId,
+        CancellationToken cancellationToken = default)
+    {
+        var governorate = await _dbContext.Governorates
+            .SingleOrDefaultAsync(
+                item => item.GovernorateId == governorateId,
+                cancellationToken);
+
+        if (governorate is null)
+        {
+            return GovernorateDeleteStatus.NotFound;
+        }
+
+        var hasPlaces = await _dbContext.Places
+            .AnyAsync(place => place.GovernorateId == governorateId, cancellationToken);
+
+        if (hasPlaces)
+        {
+            return GovernorateDeleteStatus.HasPlaces;
+        }
+
+        _dbContext.Governorates.Remove(governorate);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return GovernorateDeleteStatus.Deleted;
+    }
+
     /// <summary>Returns categories ordered by name and identifier.</summary>
     /// <param name="cancellationToken">Token used to cancel the query.</param>
     /// <returns>A read-only list of category lookup values.</returns>

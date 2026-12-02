@@ -11,6 +11,32 @@ public interface IPlaceCatalogService
     Task<IReadOnlyList<GovernorateLookupResponse>> GetGovernoratesAsync(
         CancellationToken cancellationToken = default);
 
+    /// <summary>Creates a governorate unless its name is already in use.</summary>
+    /// <param name="request">The governorate name and description.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The created governorate, or <see langword="null"/> if the name exists.</returns>
+    Task<GovernorateResponse?> CreateGovernorateAsync(
+        GovernorateRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Updates a governorate's name and description.</summary>
+    /// <param name="governorateId">Identifier of the governorate to update.</param>
+    /// <param name="request">Replacement governorate name and description.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The outcome of the update operation.</returns>
+    Task<GovernorateUpdateStatus> UpdateGovernorateAsync(
+        int governorateId,
+        GovernorateRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Deletes a governorate that is not referenced by places.</summary>
+    /// <param name="governorateId">Identifier of the governorate to delete.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The outcome of the delete operation.</returns>
+    Task<GovernorateDeleteStatus> DeleteGovernorateAsync(
+        int governorateId,
+        CancellationToken cancellationToken = default);
+
     /// <summary>Gets categories for place-search filters.</summary>
     /// <param name="cancellationToken">Token used to cancel the query.</param>
     /// <returns>Categories ordered by name.</returns>
