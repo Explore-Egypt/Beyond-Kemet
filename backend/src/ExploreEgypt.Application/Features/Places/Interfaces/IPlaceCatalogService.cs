@@ -42,4 +42,12 @@ public interface IPlaceCatalogService
     Task<PlaceDetailsResponse?> GetPublishedPlaceByIdAsync(
         Guid placeId,
         CancellationToken cancellationToken = default);
+
+    /// <summary>Creates an unpublished place draft.</summary>
+    /// <param name="request">The place information to save.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The identifier and publication state of the new place.</returns>
+    Task<CreatePlaceResponse?> CreatePlaceAsync(
+        CreatePlaceRequest request,
+        CancellationToken cancellationToken = default);
 }

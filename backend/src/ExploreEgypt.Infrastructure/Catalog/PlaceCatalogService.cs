@@ -193,4 +193,46 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
             })
             .SingleOrDefaultAsync(cancellationToken);
     }
+
+    /// <summary>Creates a place draft after validating its governorate and category.</summary>
+    /// <param name="request">The place information to save.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The new place identifier, or <see langword="null"/> if a lookup is missing.</returns>
+    public async Task<CreatePlaceResponse?> CreatePlaceAsync(
+        CreatePlaceRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var governorateExists = await _dbContext.Governorates
+            .AnyAsync(x => x.GovernorateId == request.GovernorateId, cancellationToken);
+        var categoryExists = await _dbContext.Categories
+            .AnyAsync(x => x.CategoryId == request.CategoryId, cancellationToken);
+
+        if (!governorateExists || !categoryExists)
+        {
+            return null;
+        }
+
+        var place = new ExploreEgypt.Domain.Entities.Catalog.Place
+        {
+            PlaceId = Guid.NewGuid(),
+            GovernorateId = request.GovernorateId,
+            CategoryId = request.CategoryId,
+            Name = request.Name.Trim(),
+            Description = request.Description.Trim(),
+            Address = request.Address.Trim(),
+            Latitude = request.Latitude,
+            Longitude = request.Longitude,
+            IsHiddenGem = request.IsHiddenGem,
+            IsPublished = false
+        };
+
+        _dbContext.Places.Add(place);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return new CreatePlaceResponse
+        {
+            PlaceId = place.PlaceId,
+            IsPublished = place.IsPublished
+        };
+    }
 }

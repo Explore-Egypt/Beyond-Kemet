@@ -1,4 +1,5 @@
 using ExploreEgypt.Application.Features.Places.Interfaces;
+using ExploreEgypt.Application.Features.Places.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,7 +8,6 @@ namespace ExploreEgypt.Api.Controllers;
 /// <summary>Provides public search and detail endpoints for published places.</summary>
 [ApiController]
 [Route("api/places")]
-[AllowAnonymous]
 public sealed class PlacesController : ControllerBase
 {
     private readonly IPlaceCatalogService _placeCatalogService;
@@ -29,6 +29,7 @@ public sealed class PlacesController : ControllerBase
     /// <param name="cancellationToken">Token used to cancel the database query.</param>
     /// <returns>A page of matching published places.</returns>
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> Search(
         [FromQuery] string? search,
         [FromQuery] int? governorateId,
@@ -58,6 +59,7 @@ public sealed class PlacesController : ControllerBase
     /// <param name="cancellationToken">Token used to cancel the database query.</param>
     /// <returns>The place details, or 404 when the place is missing or unpublished.</returns>
     [HttpGet("{placeId:guid}")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetById(
         Guid placeId,
         CancellationToken cancellationToken)
@@ -67,5 +69,21 @@ public sealed class PlacesController : ControllerBase
             cancellationToken);
 
         return place is null ? NotFound() : Ok(place);
+    }
+
+    /// <summary>Creates a place draft. Administrator access is required.</summary>
+    /// <param name="request">The new place information.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The created draft, or 400 if its governorate or category does not exist.</returns>
+    [HttpPost]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> Create(
+        [FromBody] CreatePlaceRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _placeCatalogService.CreatePlaceAsync(request, cancellationToken);
+
+        return result is null ? BadRequest("GovernorateId or CategoryId is invalid.") :
+            StatusCode(StatusCodes.Status201Created, result);
     }
 }
