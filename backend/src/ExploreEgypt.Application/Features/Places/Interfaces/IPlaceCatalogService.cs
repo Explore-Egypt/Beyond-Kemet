@@ -37,6 +37,72 @@ public interface IPlaceCatalogService
         int governorateId,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Gets facility types ordered by name.</summary>
+    /// <param name="cancellationToken">Token used to cancel the query.</param>
+    /// <returns>The available facility types.</returns>
+    Task<IReadOnlyList<FacilityTypeResponse>> GetFacilityTypesAsync(
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Creates a facility type unless its name is already in use.</summary>
+    /// <param name="request">The facility type name and description.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The created facility type, or <see langword="null"/> if its name exists.</returns>
+    Task<FacilityTypeResponse?> CreateFacilityTypeAsync(
+        FacilityTypeRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Updates a facility type's name and description.</summary>
+    /// <param name="facilityTypeId">Identifier of the facility type to update.</param>
+    /// <param name="request">Replacement facility type name and description.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The outcome of the update operation.</returns>
+    Task<FacilityTypeUpdateStatus> UpdateFacilityTypeAsync(
+        int facilityTypeId,
+        FacilityTypeRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Deletes a facility type that no facilities use.</summary>
+    /// <param name="facilityTypeId">Identifier of the facility type to delete.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The outcome of the delete operation.</returns>
+    Task<FacilityTypeDeleteStatus> DeleteFacilityTypeAsync(
+        int facilityTypeId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Gets facilities, optionally filtered by facility type.</summary>
+    /// <param name="facilityTypeId">Optional facility type filter.</param>
+    /// <param name="cancellationToken">Token used to cancel the query.</param>
+    /// <returns>The matching facilities.</returns>
+    Task<IReadOnlyList<FacilityResponse>> GetFacilitiesAsync(
+        int? facilityTypeId = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Creates a facility after validating its facility type.</summary>
+    /// <param name="request">The facility name, type, address, and coordinates.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The created facility, or <see langword="null"/> if its type is missing.</returns>
+    Task<FacilityResponse?> CreateFacilityAsync(
+        FacilityRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Updates a facility after validating its facility type.</summary>
+    /// <param name="facilityId">Identifier of the facility to update.</param>
+    /// <param name="request">Replacement facility information.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The outcome of the update operation.</returns>
+    Task<FacilityUpdateStatus> UpdateFacilityAsync(
+        Guid facilityId,
+        FacilityRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Deletes a facility that is not linked to any places.</summary>
+    /// <param name="facilityId">Identifier of the facility to delete.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The outcome of the delete operation.</returns>
+    Task<FacilityDeleteStatus> DeleteFacilityAsync(
+        Guid facilityId,
+        CancellationToken cancellationToken = default);
+
     /// <summary>Gets categories for place-search filters.</summary>
     /// <param name="cancellationToken">Token used to cancel the query.</param>
     /// <returns>Categories ordered by name.</returns>

@@ -140,6 +140,270 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
         return GovernorateDeleteStatus.Deleted;
     }
 
+    /// <summary>Gets facility types ordered by name and identifier.</summary>
+    /// <param name="cancellationToken">Token used to cancel the query.</param>
+    /// <returns>The available facility types.</returns>
+    public async Task<IReadOnlyList<FacilityTypeResponse>> GetFacilityTypesAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.FacilityTypes
+            .AsNoTracking()
+            .OrderBy(type => type.Name)
+            .ThenBy(type => type.FacilityTypeId)
+            .Select(type => new FacilityTypeResponse
+            {
+                FacilityTypeId = type.FacilityTypeId,
+                Name = type.Name,
+                Description = type.Description
+            })
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <summary>Creates a facility type unless its name is already in use.</summary>
+    /// <param name="request">The facility type name and description.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The created facility type, or <see langword="null"/> if its name exists.</returns>
+    public async Task<FacilityTypeResponse?> CreateFacilityTypeAsync(
+        FacilityTypeRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var name = request.Name.Trim();
+        var nameExists = await _dbContext.FacilityTypes
+            .AnyAsync(type => type.Name == name, cancellationToken);
+
+        if (nameExists)
+        {
+            return null;
+        }
+
+        var facilityType = new FacilityType
+        {
+            Name = name,
+            Description = request.Description.Trim()
+        };
+
+        _dbContext.FacilityTypes.Add(facilityType);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return new FacilityTypeResponse
+        {
+            FacilityTypeId = facilityType.FacilityTypeId,
+            Name = facilityType.Name,
+            Description = facilityType.Description
+        };
+    }
+
+    /// <summary>Updates a facility type's name and description.</summary>
+    /// <param name="facilityTypeId">Identifier of the facility type to update.</param>
+    /// <param name="request">Replacement facility type name and description.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The outcome of the update operation.</returns>
+    public async Task<FacilityTypeUpdateStatus> UpdateFacilityTypeAsync(
+        int facilityTypeId,
+        FacilityTypeRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var facilityType = await _dbContext.FacilityTypes
+            .SingleOrDefaultAsync(type => type.FacilityTypeId == facilityTypeId,
+                cancellationToken);
+
+        if (facilityType is null)
+        {
+            return FacilityTypeUpdateStatus.NotFound;
+        }
+
+        var name = request.Name.Trim();
+        var duplicateNameExists = await _dbContext.FacilityTypes
+            .AnyAsync(type => type.FacilityTypeId != facilityTypeId && type.Name == name,
+                cancellationToken);
+
+        if (duplicateNameExists)
+        {
+            return FacilityTypeUpdateStatus.NameAlreadyExists;
+        }
+
+        facilityType.Name = name;
+        facilityType.Description = request.Description.Trim();
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return FacilityTypeUpdateStatus.Updated;
+    }
+
+    /// <summary>Deletes a facility type that no facilities use.</summary>
+    /// <param name="facilityTypeId">Identifier of the facility type to delete.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The outcome of the delete operation.</returns>
+    public async Task<FacilityTypeDeleteStatus> DeleteFacilityTypeAsync(
+        int facilityTypeId,
+        CancellationToken cancellationToken = default)
+    {
+        var facilityType = await _dbContext.FacilityTypes
+            .SingleOrDefaultAsync(type => type.FacilityTypeId == facilityTypeId,
+                cancellationToken);
+
+        if (facilityType is null)
+        {
+            return FacilityTypeDeleteStatus.NotFound;
+        }
+
+        var hasFacilities = await _dbContext.Facilities
+            .AnyAsync(facility => facility.FacilityTypeId == facilityTypeId,
+                cancellationToken);
+
+        if (hasFacilities)
+        {
+            return FacilityTypeDeleteStatus.InUse;
+        }
+
+        _dbContext.FacilityTypes.Remove(facilityType);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return FacilityTypeDeleteStatus.Deleted;
+    }
+
+    /// <summary>Gets facilities, optionally filtered by facility type.</summary>
+    /// <param name="facilityTypeId">Optional facility type filter.</param>
+    /// <param name="cancellationToken">Token used to cancel the query.</param>
+    /// <returns>The matching facilities ordered by name and identifier.</returns>
+    public async Task<IReadOnlyList<FacilityResponse>> GetFacilitiesAsync(
+        int? facilityTypeId = null,
+        CancellationToken cancellationToken = default)
+    {
+        var query = _dbContext.Facilities.AsNoTracking();
+
+        if (facilityTypeId.HasValue)
+        {
+            query = query.Where(facility =>
+                facility.FacilityTypeId == facilityTypeId.Value);
+        }
+
+        return await query
+            .OrderBy(facility => facility.Name)
+            .ThenBy(facility => facility.FacilityId)
+            .Select(facility => new FacilityResponse
+            {
+                FacilityId = facility.FacilityId,
+                FacilityTypeId = facility.FacilityTypeId,
+                Name = facility.Name,
+                Address = facility.Address,
+                Latitude = facility.Latitude,
+                Longitude = facility.Longitude
+            })
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <summary>Creates a facility after validating its facility type.</summary>
+    /// <param name="request">The facility name, type, address, and coordinates.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The created facility, or <see langword="null"/> if its type is missing.</returns>
+    public async Task<FacilityResponse?> CreateFacilityAsync(
+        FacilityRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var facilityTypeExists = await _dbContext.FacilityTypes
+            .AnyAsync(type => type.FacilityTypeId == request.FacilityTypeId,
+                cancellationToken);
+
+        if (!facilityTypeExists)
+        {
+            return null;
+        }
+
+        var facility = new Facility
+        {
+            FacilityId = Guid.NewGuid(),
+            FacilityTypeId = request.FacilityTypeId,
+            Name = request.Name.Trim(),
+            Address = request.Address.Trim(),
+            Latitude = request.Latitude,
+            Longitude = request.Longitude
+        };
+
+        _dbContext.Facilities.Add(facility);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return new FacilityResponse
+        {
+            FacilityId = facility.FacilityId,
+            FacilityTypeId = facility.FacilityTypeId,
+            Name = facility.Name,
+            Address = facility.Address,
+            Latitude = facility.Latitude,
+            Longitude = facility.Longitude
+        };
+    }
+
+    /// <summary>Updates a facility after validating its facility type.</summary>
+    /// <param name="facilityId">Identifier of the facility to update.</param>
+    /// <param name="request">Replacement facility information.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The outcome of the update operation.</returns>
+    public async Task<FacilityUpdateStatus> UpdateFacilityAsync(
+        Guid facilityId,
+        FacilityRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var facility = await _dbContext.Facilities
+            .SingleOrDefaultAsync(item => item.FacilityId == facilityId,
+                cancellationToken);
+
+        if (facility is null)
+        {
+            return FacilityUpdateStatus.NotFound;
+        }
+
+        var facilityTypeExists = await _dbContext.FacilityTypes
+            .AnyAsync(type => type.FacilityTypeId == request.FacilityTypeId,
+                cancellationToken);
+
+        if (!facilityTypeExists)
+        {
+            return FacilityUpdateStatus.InvalidFacilityType;
+        }
+
+        facility.FacilityTypeId = request.FacilityTypeId;
+        facility.Name = request.Name.Trim();
+        facility.Address = request.Address.Trim();
+        facility.Latitude = request.Latitude;
+        facility.Longitude = request.Longitude;
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return FacilityUpdateStatus.Updated;
+    }
+
+    /// <summary>Deletes a facility that is not linked to any places.</summary>
+    /// <param name="facilityId">Identifier of the facility to delete.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The outcome of the delete operation.</returns>
+    public async Task<FacilityDeleteStatus> DeleteFacilityAsync(
+        Guid facilityId,
+        CancellationToken cancellationToken = default)
+    {
+        var facility = await _dbContext.Facilities
+            .SingleOrDefaultAsync(item => item.FacilityId == facilityId,
+                cancellationToken);
+
+        if (facility is null)
+        {
+            return FacilityDeleteStatus.NotFound;
+        }
+
+        var isLinkedToPlaces = await _dbContext.PlaceFacilities
+            .AnyAsync(link => link.FacilityId == facilityId, cancellationToken);
+
+        if (isLinkedToPlaces)
+        {
+            return FacilityDeleteStatus.InUse;
+        }
+
+        _dbContext.Facilities.Remove(facility);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return FacilityDeleteStatus.Deleted;
+    }
+
     /// <summary>Returns categories ordered by name and identifier.</summary>
     /// <param name="cancellationToken">Token used to cancel the query.</param>
     /// <returns>A read-only list of category lookup values.</returns>
