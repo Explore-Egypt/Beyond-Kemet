@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ExploreEgypt.Api.Controllers;
 
+/// <summary>Handles profile operations and administrator user management.</summary>
 [ApiController]
 [Route("api/users")]
 [Authorize]
@@ -13,11 +14,15 @@ public class UsersController : ControllerBase
 {
     private readonly IUserManagementService _userManagementService;
 
+    /// <summary>Creates the controller with the user-management service.</summary>
+    /// <param name="userManagementService">Service used to manage user accounts.</param>
     public UsersController(IUserManagementService userManagementService)
     {
         _userManagementService = userManagementService;
     }
 
+    /// <summary>Gets the authenticated user's profile.</summary>
+    /// <returns>The current user's profile.</returns>
     [HttpGet("me")]
     public async Task<IActionResult> GetMyProfile()
     {
@@ -36,6 +41,9 @@ public class UsersController : ControllerBase
         return Ok(profile);
     }
 
+    /// <summary>Updates the authenticated user's profile.</summary>
+    /// <param name="request">Profile fields to update.</param>
+    /// <returns>The result of the profile update.</returns>
     [HttpPut("me")]
     public async Task<IActionResult> UpdateMyProfile(
         [FromBody] UpdateMyProfileRequest request)
@@ -52,6 +60,9 @@ public class UsersController : ControllerBase
         return result.Succeeded ? Ok(result) : BadRequest(result);
     }
 
+    /// <summary>Changes the authenticated user's password.</summary>
+    /// <param name="request">Current and replacement passwords.</param>
+    /// <returns>The result of the password change.</returns>
     [HttpPost("me/change-password")]
     public async Task<IActionResult> ChangeMyPassword(
         [FromBody] ChangeMyPasswordRequest request)
@@ -68,6 +79,12 @@ public class UsersController : ControllerBase
         return result.Succeeded ? Ok(result) : BadRequest(result);
     }
 
+    /// <summary>Searches users and returns a page of results. Admin only.</summary>
+    /// <param name="search">Optional text filter.</param>
+    /// <param name="page">One-based page number.</param>
+    /// <param name="pageSize">Number of users per page.</param>
+    /// <param name="cancellationToken">Token used to cancel the query.</param>
+    /// <returns>A page of user records.</returns>
     [HttpGet]
     [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> GetUsers(
@@ -85,6 +102,10 @@ public class UsersController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>Gets a user by identifier. Admin only.</summary>
+    /// <param name="userId">Identifier of the user to retrieve.</param>
+    /// <param name="cancellationToken">Token used to cancel the query.</param>
+    /// <returns>The requested user, or 404 if not found.</returns>
     [HttpGet("{userId:guid}")]
     [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> GetUserById(
@@ -103,6 +124,10 @@ public class UsersController : ControllerBase
         return Ok(user);
     }
 
+    /// <summary>Enables or disables a user account. Admin only.</summary>
+    /// <param name="userId">Identifier of the user to update.</param>
+    /// <param name="request">Requested account status.</param>
+    /// <returns>The result of the status update.</returns>
     [HttpPatch("{userId:guid}/status")]
     [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> UpdateUserStatus(
@@ -127,6 +152,11 @@ public class UsersController : ControllerBase
         return result.Succeeded ? Ok(result) : Conflict(result);
     }
 
+    /// <summary>Replaces the roles assigned to a user. Admin only.</summary>
+    /// <param name="userId">Identifier of the user to update.</param>
+    /// <param name="request">Requested role names.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
+    /// <returns>The result of the role update.</returns>
     [HttpPut("{userId:guid}/roles")]
     [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> UpdateUserRoles(

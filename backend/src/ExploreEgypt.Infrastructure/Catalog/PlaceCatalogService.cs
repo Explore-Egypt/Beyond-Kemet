@@ -5,15 +5,21 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ExploreEgypt.Infrastructure.Catalog;
 
+/// <summary>Queries the catalog entities used by public place endpoints.</summary>
 public sealed class PlaceCatalogService : IPlaceCatalogService
 {
     private readonly ExploreEgyptDbContext _dbContext;
 
+    /// <summary>Creates the service with the application database context.</summary>
+    /// <param name="dbContext">Database context used for catalog queries.</param>
     public PlaceCatalogService(ExploreEgyptDbContext dbContext)
     {
         _dbContext = dbContext;
     }
 
+    /// <summary>Returns governorates ordered by name and identifier.</summary>
+    /// <param name="cancellationToken">Token used to cancel the query.</param>
+    /// <returns>A read-only list of governorate lookup values.</returns>
     public async Task<IReadOnlyList<GovernorateLookupResponse>>
         GetGovernoratesAsync(CancellationToken cancellationToken = default)
     {
@@ -29,6 +35,9 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
             .ToListAsync(cancellationToken);
     }
 
+    /// <summary>Returns categories ordered by name and identifier.</summary>
+    /// <param name="cancellationToken">Token used to cancel the query.</param>
+    /// <returns>A read-only list of category lookup values.</returns>
     public async Task<IReadOnlyList<CategoryLookupResponse>>
         GetCategoriesAsync(CancellationToken cancellationToken = default)
     {
@@ -45,6 +54,15 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
             .ToListAsync(cancellationToken);
     }
 
+    /// <summary>Searches only published places and applies optional filters.</summary>
+    /// <param name="search">Text to match against place names, descriptions, or addresses.</param>
+    /// <param name="governorateId">Optional governorate identifier.</param>
+    /// <param name="categoryId">Optional category identifier.</param>
+    /// <param name="isHiddenGem">Optional hidden-gem filter.</param>
+    /// <param name="page">One-based page number.</param>
+    /// <param name="pageSize">Number of results requested for the page.</param>
+    /// <param name="cancellationToken">Token used to cancel database queries.</param>
+    /// <returns>A page of matching places and pagination metadata.</returns>
     public async Task<PlaceSearchPageResponse> SearchPublishedPlacesAsync(
         string? search,
         int? governorateId,
@@ -117,6 +135,10 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
         };
     }
 
+    /// <summary>Gets a published place with its images, current fees, and nearby facilities.</summary>
+    /// <param name="placeId">Unique identifier of the place.</param>
+    /// <param name="cancellationToken">Token used to cancel the query.</param>
+    /// <returns>The place details, or <see langword="null"/> when not found or unpublished.</returns>
     public Task<PlaceDetailsResponse?> GetPublishedPlaceByIdAsync(
         Guid placeId,
         CancellationToken cancellationToken = default)

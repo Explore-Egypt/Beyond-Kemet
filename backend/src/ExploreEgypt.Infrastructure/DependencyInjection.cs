@@ -11,8 +11,13 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace ExploreEgypt.Infrastructure;
 
+/// <summary>Registers infrastructure services and persistence dependencies.</summary>
 public static class DependencyInjection
 {
+    /// <summary>Adds database, identity, authentication, and catalog services.</summary>
+    /// <param name="services">Application service collection.</param>
+    /// <param name="configuration">Application configuration containing the connection string.</param>
+    /// <returns>The same service collection for chaining.</returns>
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
         IConfiguration configuration)
