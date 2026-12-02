@@ -43,6 +43,32 @@ public interface IPlaceCatalogService
     Task<IReadOnlyList<CategoryLookupResponse>> GetCategoriesAsync(
         CancellationToken cancellationToken = default);
 
+    /// <summary>Creates a category and validates its optional parent category.</summary>
+    /// <param name="request">The category name, description, and optional parent identifier.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The created category, or <see langword="null"/> if the parent is invalid.</returns>
+    Task<CategoryManagementResponse?> CreateCategoryAsync(
+        CategoryRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Updates a category and validates its parent relationship.</summary>
+    /// <param name="categoryId">Identifier of the category to update.</param>
+    /// <param name="request">Replacement category name, description, and parent identifier.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The outcome of the update operation.</returns>
+    Task<CategoryUpdateStatus> UpdateCategoryAsync(
+        int categoryId,
+        CategoryRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Deletes a category that has no places or child categories.</summary>
+    /// <param name="categoryId">Identifier of the category to delete.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The outcome of the delete operation.</returns>
+    Task<CategoryDeleteStatus> DeleteCategoryAsync(
+        int categoryId,
+        CancellationToken cancellationToken = default);
+
     /// <summary>Searches published places using optional filters and pagination.</summary>
     /// <param name="search">Text to match against place names, descriptions, or addresses.</param>
     /// <param name="governorateId">Optional governorate identifier.</param>

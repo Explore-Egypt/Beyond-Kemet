@@ -159,6 +159,129 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
             .ToListAsync(cancellationToken);
     }
 
+    /// <summary>Creates a category and validates its optional parent category.</summary>
+    /// <param name="request">The category name, description, and optional parent identifier.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The created category, or <see langword="null"/> if the parent is invalid.</returns>
+    public async Task<CategoryManagementResponse?> CreateCategoryAsync(
+        CategoryRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        if (request.ParentCategoryId.HasValue)
+        {
+            var parentExists = await _dbContext.Categories
+                .AnyAsync(
+                    category => category.CategoryId == request.ParentCategoryId.Value,
+                    cancellationToken);
+
+            if (!parentExists)
+            {
+                return null;
+            }
+        }
+
+        var category = new Category
+        {
+            ParentCategoryId = request.ParentCategoryId,
+            Name = request.Name.Trim(),
+            Description = request.Description.Trim()
+        };
+
+        _dbContext.Categories.Add(category);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return new CategoryManagementResponse
+        {
+            CategoryId = category.CategoryId,
+            ParentCategoryId = category.ParentCategoryId,
+            Name = category.Name,
+            Description = category.Description
+        };
+    }
+
+    /// <summary>Updates a category and prevents invalid or cyclic parent relationships.</summary>
+    /// <param name="categoryId">Identifier of the category to update.</param>
+    /// <param name="request">Replacement category name, description, and parent identifier.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The outcome of the update operation.</returns>
+    public async Task<CategoryUpdateStatus> UpdateCategoryAsync(
+        int categoryId,
+        CategoryRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var category = await _dbContext.Categories
+            .SingleOrDefaultAsync(item => item.CategoryId == categoryId, cancellationToken);
+
+        if (category is null)
+        {
+            return CategoryUpdateStatus.NotFound;
+        }
+
+        if (request.ParentCategoryId.HasValue)
+        {
+            var parentCategories = await _dbContext.Categories
+                .AsNoTracking()
+                .ToDictionaryAsync(
+                    item => item.CategoryId,
+                    item => item.ParentCategoryId,
+                    cancellationToken);
+
+            var ancestorId = request.ParentCategoryId;
+            var visitedAncestorIds = new HashSet<int>();
+            while (ancestorId.HasValue)
+            {
+                if (ancestorId.Value == categoryId ||
+                    !visitedAncestorIds.Add(ancestorId.Value) ||
+                    !parentCategories.TryGetValue(ancestorId.Value, out var nextAncestorId))
+                {
+                    return CategoryUpdateStatus.InvalidParent;
+                }
+
+                ancestorId = nextAncestorId;
+            }
+        }
+
+        category.ParentCategoryId = request.ParentCategoryId;
+        category.Name = request.Name.Trim();
+        category.Description = request.Description.Trim();
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return CategoryUpdateStatus.Updated;
+    }
+
+    /// <summary>Deletes a category that has no places or child categories.</summary>
+    /// <param name="categoryId">Identifier of the category to delete.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The outcome of the delete operation.</returns>
+    public async Task<CategoryDeleteStatus> DeleteCategoryAsync(
+        int categoryId,
+        CancellationToken cancellationToken = default)
+    {
+        var category = await _dbContext.Categories
+            .SingleOrDefaultAsync(item => item.CategoryId == categoryId, cancellationToken);
+
+        if (category is null)
+        {
+            return CategoryDeleteStatus.NotFound;
+        }
+
+        var isInUse = await _dbContext.Places
+            .AnyAsync(place => place.CategoryId == categoryId, cancellationToken) ||
+            await _dbContext.Categories
+                .AnyAsync(child => child.ParentCategoryId == categoryId, cancellationToken);
+
+        if (isInUse)
+        {
+            return CategoryDeleteStatus.InUse;
+        }
+
+        _dbContext.Categories.Remove(category);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return CategoryDeleteStatus.Deleted;
+    }
+
     /// <summary>Searches only published places and applies optional filters.</summary>
     /// <param name="search">Text to match against place names, descriptions, or addresses.</param>
     /// <param name="governorateId">Optional governorate identifier.</param>
