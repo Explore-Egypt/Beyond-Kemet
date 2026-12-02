@@ -943,6 +943,33 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
         return UpdatePlaceStatus.Updated;
     }
 
+    /// <summary>Sets whether a place is visible in the public catalog.</summary>
+    /// <param name="placeId">Identifier of the place.</param>
+    /// <param name="isPublished">Whether the place should be published.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The outcome of the publication-state operation.</returns>
+    public async Task<PlacePublicationStatus> SetPlacePublishedAsync(
+        Guid placeId,
+        bool isPublished,
+        CancellationToken cancellationToken = default)
+    {
+        var place = await _dbContext.Places
+            .SingleOrDefaultAsync(item => item.PlaceId == placeId, cancellationToken);
+
+        if (place is null)
+        {
+            return PlacePublicationStatus.NotFound;
+        }
+
+        if (place.IsPublished != isPublished)
+        {
+            place.IsPublished = isPublished;
+            await _dbContext.SaveChangesAsync(cancellationToken);
+        }
+
+        return PlacePublicationStatus.Updated;
+    }
+
     /// <summary>Attaches an image URL to a place and maintains its primary-image rule.</summary>
     /// <param name="placeId">Identifier of the place receiving the image.</param>
     /// <param name="request">Image URL, accessibility text, and display settings.</param>

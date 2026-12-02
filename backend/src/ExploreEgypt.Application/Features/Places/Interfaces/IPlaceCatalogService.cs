@@ -219,6 +219,16 @@ public interface IPlaceCatalogService
         UpdatePlaceRequest request,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Sets whether a place is visible in the public catalog.</summary>
+    /// <param name="placeId">Identifier of the place.</param>
+    /// <param name="isPublished">Whether the place should be published.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The outcome of the publication-state operation.</returns>
+    Task<PlacePublicationStatus> SetPlacePublishedAsync(
+        Guid placeId,
+        bool isPublished,
+        CancellationToken cancellationToken = default);
+
     /// <summary>Attaches an image URL and display information to a place.</summary>
     /// <param name="placeId">Identifier of the place receiving the image.</param>
     /// <param name="request">Image URL, accessibility text, and display settings.</param>

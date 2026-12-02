@@ -114,6 +114,42 @@ public sealed class PlacesController : ControllerBase
         };
     }
 
+    /// <summary>Publishes a place so it appears in public catalog queries.</summary>
+    /// <param name="placeId">Identifier of the place to publish.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>204 when published, or 404 if the place does not exist.</returns>
+    [HttpPatch("{placeId:guid}/publish")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> Publish(
+        Guid placeId,
+        CancellationToken cancellationToken)
+    {
+        var result = await _placeCatalogService.SetPlacePublishedAsync(
+            placeId,
+            isPublished: true,
+            cancellationToken);
+
+        return result == PlacePublicationStatus.Updated ? NoContent() : NotFound();
+    }
+
+    /// <summary>Hides a place from public catalog queries.</summary>
+    /// <param name="placeId">Identifier of the place to hide.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>204 when hidden, or 404 if the place does not exist.</returns>
+    [HttpPatch("{placeId:guid}/hide")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> Hide(
+        Guid placeId,
+        CancellationToken cancellationToken)
+    {
+        var result = await _placeCatalogService.SetPlacePublishedAsync(
+            placeId,
+            isPublished: false,
+            cancellationToken);
+
+        return result == PlacePublicationStatus.Updated ? NoContent() : NotFound();
+    }
+
     /// <summary>Attaches an image URL to a place. Administrator access is required.</summary>
     /// <param name="placeId">Identifier of the place receiving the image.</param>
     /// <param name="request">Image URL and display settings.</param>
