@@ -404,6 +404,179 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
         return FacilityDeleteStatus.Deleted;
     }
 
+    /// <summary>Gets facilities linked to a place.</summary>
+    /// <param name="placeId">Identifier of the place.</param>
+    /// <param name="cancellationToken">Token used to cancel the query.</param>
+    /// <returns>The links, or <see langword="null"/> if the place does not exist.</returns>
+    public async Task<IReadOnlyList<PlaceFacilityResponse>?> GetPlaceFacilitiesAsync(
+        Guid placeId,
+        CancellationToken cancellationToken = default)
+    {
+        var placeExists = await _dbContext.Places
+            .AnyAsync(place => place.PlaceId == placeId, cancellationToken);
+
+        if (!placeExists)
+        {
+            return null;
+        }
+
+        return await _dbContext.PlaceFacilities
+            .AsNoTracking()
+            .Where(link => link.PlaceId == placeId)
+            .OrderBy(link => link.Facility.Name)
+            .ThenBy(link => link.FacilityId)
+            .Select(link => new PlaceFacilityResponse
+            {
+                PlaceFacilityId = link.PlaceFacilityId,
+                PlaceId = link.PlaceId,
+                FacilityId = link.FacilityId,
+                FacilityName = link.Facility.Name,
+                FacilityTypeName = link.Facility.FacilityType.Name,
+                DistanceKm = link.DistanceKm
+            })
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <summary>Links a facility to a place with an optional distance.</summary>
+    /// <param name="placeId">Identifier of the place.</param>
+    /// <param name="request">The facility identifier and optional distance.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The result and created link, if successful.</returns>
+    public async Task<AddPlaceFacilityResult> AddPlaceFacilityAsync(
+        Guid placeId,
+        PlaceFacilityRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var placeExists = await _dbContext.Places
+            .AnyAsync(place => place.PlaceId == placeId, cancellationToken);
+
+        if (!placeExists)
+        {
+            return new AddPlaceFacilityResult
+            {
+                Status = AddPlaceFacilityStatus.PlaceNotFound
+            };
+        }
+
+        var facilityExists = await _dbContext.Facilities
+            .AnyAsync(facility => facility.FacilityId == request.FacilityId,
+                cancellationToken);
+
+        if (!facilityExists)
+        {
+            return new AddPlaceFacilityResult
+            {
+                Status = AddPlaceFacilityStatus.FacilityNotFound
+            };
+        }
+
+        var alreadyLinked = await _dbContext.PlaceFacilities
+            .AnyAsync(link =>
+                link.PlaceId == placeId && link.FacilityId == request.FacilityId,
+                cancellationToken);
+
+        if (alreadyLinked)
+        {
+            return new AddPlaceFacilityResult
+            {
+                Status = AddPlaceFacilityStatus.AlreadyLinked
+            };
+        }
+
+        var link = new PlaceFacility
+        {
+            PlaceFacilityId = Guid.NewGuid(),
+            PlaceId = placeId,
+            FacilityId = request.FacilityId,
+            DistanceKm = request.DistanceKm
+        };
+
+        _dbContext.PlaceFacilities.Add(link);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        var response = await _dbContext.PlaceFacilities
+            .AsNoTracking()
+            .Where(item => item.PlaceFacilityId == link.PlaceFacilityId)
+            .Select(item => new PlaceFacilityResponse
+            {
+                PlaceFacilityId = item.PlaceFacilityId,
+                PlaceId = item.PlaceId,
+                FacilityId = item.FacilityId,
+                FacilityName = item.Facility.Name,
+                FacilityTypeName = item.Facility.FacilityType.Name,
+                DistanceKm = item.DistanceKm
+            })
+            .SingleAsync(cancellationToken);
+
+        return new AddPlaceFacilityResult
+        {
+            Status = AddPlaceFacilityStatus.Added,
+            Link = response
+        };
+    }
+
+    /// <summary>Updates the distance for an existing place-facility link.</summary>
+    /// <param name="placeId">Identifier of the place.</param>
+    /// <param name="facilityId">Identifier of the linked facility.</param>
+    /// <param name="distanceKm">Replacement distance, or <see langword="null"/> if unknown.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The outcome of the update operation.</returns>
+    public async Task<PlaceFacilityUpdateStatus> UpdatePlaceFacilityAsync(
+        Guid placeId,
+        Guid facilityId,
+        decimal? distanceKm,
+        CancellationToken cancellationToken = default)
+    {
+        var placeExists = await _dbContext.Places
+            .AnyAsync(place => place.PlaceId == placeId, cancellationToken);
+
+        if (!placeExists)
+        {
+            return PlaceFacilityUpdateStatus.PlaceNotFound;
+        }
+
+        var link = await _dbContext.PlaceFacilities
+            .SingleOrDefaultAsync(
+                item => item.PlaceId == placeId && item.FacilityId == facilityId,
+                cancellationToken);
+
+        if (link is null)
+        {
+            return PlaceFacilityUpdateStatus.LinkNotFound;
+        }
+
+        link.DistanceKm = distanceKm;
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return PlaceFacilityUpdateStatus.Updated;
+    }
+
+    /// <summary>Removes a facility link from a place.</summary>
+    /// <param name="placeId">Identifier of the place.</param>
+    /// <param name="facilityId">Identifier of the linked facility.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns><see langword="true"/> if the link was removed; otherwise, <see langword="false"/>.</returns>
+    public async Task<bool> DeletePlaceFacilityAsync(
+        Guid placeId,
+        Guid facilityId,
+        CancellationToken cancellationToken = default)
+    {
+        var link = await _dbContext.PlaceFacilities
+            .SingleOrDefaultAsync(
+                item => item.PlaceId == placeId && item.FacilityId == facilityId,
+                cancellationToken);
+
+        if (link is null)
+        {
+            return false;
+        }
+
+        _dbContext.PlaceFacilities.Remove(link);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return true;
+    }
+
     /// <summary>Returns categories ordered by name and identifier.</summary>
     /// <param name="cancellationToken">Token used to cancel the query.</param>
     /// <returns>A read-only list of category lookup values.</returns>

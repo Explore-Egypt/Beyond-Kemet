@@ -103,6 +103,46 @@ public interface IPlaceCatalogService
         Guid facilityId,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Gets facilities linked to a place.</summary>
+    /// <param name="placeId">Identifier of the place.</param>
+    /// <param name="cancellationToken">Token used to cancel the query.</param>
+    /// <returns>The links, or <see langword="null"/> if the place does not exist.</returns>
+    Task<IReadOnlyList<PlaceFacilityResponse>?> GetPlaceFacilitiesAsync(
+        Guid placeId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Links a facility to a place with an optional distance.</summary>
+    /// <param name="placeId">Identifier of the place.</param>
+    /// <param name="request">The facility identifier and optional distance.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The result and created link, if successful.</returns>
+    Task<AddPlaceFacilityResult> AddPlaceFacilityAsync(
+        Guid placeId,
+        PlaceFacilityRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Updates the distance for an existing place-facility link.</summary>
+    /// <param name="placeId">Identifier of the place.</param>
+    /// <param name="facilityId">Identifier of the linked facility.</param>
+    /// <param name="distanceKm">Replacement distance, or <see langword="null"/> if unknown.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The outcome of the update operation.</returns>
+    Task<PlaceFacilityUpdateStatus> UpdatePlaceFacilityAsync(
+        Guid placeId,
+        Guid facilityId,
+        decimal? distanceKm,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Removes a facility link from a place.</summary>
+    /// <param name="placeId">Identifier of the place.</param>
+    /// <param name="facilityId">Identifier of the linked facility.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns><see langword="true"/> if the link was removed; otherwise, <see langword="false"/>.</returns>
+    Task<bool> DeletePlaceFacilityAsync(
+        Guid placeId,
+        Guid facilityId,
+        CancellationToken cancellationToken = default);
+
     /// <summary>Gets categories for place-search filters.</summary>
     /// <param name="cancellationToken">Token used to cancel the query.</param>
     /// <returns>Categories ordered by name.</returns>
