@@ -1,11 +1,11 @@
-using ExploreEgypt.Application.Features.Places.Interfaces;
 using ExploreEgypt.Application.Features.Places.DTOs;
+using ExploreEgypt.Application.Features.Places.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ExploreEgypt.Api.Controllers;
 
-/// <summary>Provides public search and detail endpoints for published places.</summary>
+/// <summary>Provides public catalog queries and administrator place-management endpoints.</summary>
 [ApiController]
 [Route("api/places")]
 public sealed class PlacesController : ControllerBase
@@ -85,5 +85,103 @@ public sealed class PlacesController : ControllerBase
 
         return result is null ? BadRequest("GovernorateId or CategoryId is invalid.") :
             StatusCode(StatusCodes.Status201Created, result);
+    }
+
+    /// <summary>Updates an existing place without changing its publication state.</summary>
+    /// <param name="placeId">Identifier of the place to update.</param>
+    /// <param name="request">Replacement values for editable place fields.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>204 when updated, 404 when the place is missing, or 400 for invalid references.</returns>
+    [HttpPut("{placeId:guid}")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> Update(
+        Guid placeId,
+        [FromBody] UpdatePlaceRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _placeCatalogService.UpdatePlaceAsync(
+            placeId,
+            request,
+            cancellationToken);
+
+        return result switch
+        {
+            UpdatePlaceStatus.Updated => NoContent(),
+            UpdatePlaceStatus.PlaceNotFound => NotFound(),
+            UpdatePlaceStatus.InvalidReferences =>
+                BadRequest("GovernorateId or CategoryId is invalid."),
+            _ => StatusCode(StatusCodes.Status500InternalServerError)
+        };
+    }
+
+    /// <summary>Attaches an image URL to a place. Administrator access is required.</summary>
+    /// <param name="placeId">Identifier of the place receiving the image.</param>
+    /// <param name="request">Image URL and display settings.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The created image, or 404 if the place does not exist.</returns>
+    [HttpPost("{placeId:guid}/images")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> AddImage(
+        Guid placeId,
+        [FromBody] AddPlaceImageRequest request,
+        CancellationToken cancellationToken)
+    {
+        var image = await _placeCatalogService.AddPlaceImageAsync(
+            placeId,
+            request,
+            cancellationToken);
+
+        return image is null
+            ? NotFound()
+            : StatusCode(StatusCodes.Status201Created, image);
+    }
+
+    /// <summary>Updates an image attached to a place. Administrator access is required.</summary>
+    /// <param name="placeId">Identifier of the place that owns the image.</param>
+    /// <param name="placeImageId">Identifier of the image to update.</param>
+    /// <param name="request">Replacement image URL and display settings.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>204 when updated, or 404 when the place or image is missing.</returns>
+    [HttpPut("{placeId:guid}/images/{placeImageId:guid}")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> UpdateImage(
+        Guid placeId,
+        Guid placeImageId,
+        [FromBody] UpdatePlaceImageRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _placeCatalogService.UpdatePlaceImageAsync(
+            placeId,
+            placeImageId,
+            request,
+            cancellationToken);
+
+        return result switch
+        {
+            UpdatePlaceImageStatus.Updated => NoContent(),
+            UpdatePlaceImageStatus.PlaceNotFound or
+                UpdatePlaceImageStatus.ImageNotFound => NotFound(),
+            _ => StatusCode(StatusCodes.Status500InternalServerError)
+        };
+    }
+
+    /// <summary>Deletes an image attached to a place. Administrator access is required.</summary>
+    /// <param name="placeId">Identifier of the place that owns the image.</param>
+    /// <param name="placeImageId">Identifier of the image to delete.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>204 when deleted, or 404 if the image does not exist for this place.</returns>
+    [HttpDelete("{placeId:guid}/images/{placeImageId:guid}")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> DeleteImage(
+        Guid placeId,
+        Guid placeImageId,
+        CancellationToken cancellationToken)
+    {
+        var deleted = await _placeCatalogService.DeletePlaceImageAsync(
+            placeId,
+            placeImageId,
+            cancellationToken);
+
+        return deleted ? NoContent() : NotFound();
     }
 }
