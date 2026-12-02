@@ -54,6 +54,41 @@ public sealed class PlacesController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>Searches all places for administrators, including unpublished drafts.</summary>
+    /// <param name="search">Optional text filter.</param>
+    /// <param name="governorateId">Optional governorate filter.</param>
+    /// <param name="categoryId">Optional category filter.</param>
+    /// <param name="isPublished">Optional publication-state filter.</param>
+    /// <param name="page">One-based page number.</param>
+    /// <param name="pageSize">Requested page size, capped at 50.</param>
+    /// <param name="cancellationToken">Token used to cancel the database query.</param>
+    /// <returns>A page of places visible to administrators.</returns>
+    [HttpGet("management")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> GetForManagement(
+        [FromQuery] string? search,
+        [FromQuery] int? governorateId,
+        [FromQuery] int? categoryId,
+        [FromQuery] bool? isPublished,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default)
+    {
+        page = Math.Max(page, 1);
+        pageSize = Math.Clamp(pageSize, 1, 50);
+
+        var result = await _placeCatalogService.SearchPlacesForManagementAsync(
+            search,
+            governorateId,
+            categoryId,
+            isPublished,
+            page,
+            pageSize,
+            cancellationToken);
+
+        return Ok(result);
+    }
+
     /// <summary>Gets the public details for one published place.</summary>
     /// <param name="placeId">Unique identifier of the place.</param>
     /// <param name="cancellationToken">Token used to cancel the database query.</param>
@@ -148,6 +183,30 @@ public sealed class PlacesController : ControllerBase
             cancellationToken);
 
         return result == PlacePublicationStatus.Updated ? NoContent() : NotFound();
+    }
+
+    /// <summary>Deletes a place that has no dependent user or tour records.</summary>
+    /// <param name="placeId">Identifier of the place to delete.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>204 when deleted, 404 when missing, or 409 when referenced.</returns>
+    [HttpDelete("{placeId:guid}")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> Delete(
+        Guid placeId,
+        CancellationToken cancellationToken)
+    {
+        var result = await _placeCatalogService.DeletePlaceAsync(
+            placeId,
+            cancellationToken);
+
+        return result switch
+        {
+            PlaceDeleteStatus.Deleted => NoContent(),
+            PlaceDeleteStatus.NotFound => NotFound(),
+            PlaceDeleteStatus.HasExternalReferences =>
+                Conflict("The place is referenced by tours, reviews, favorites, or itineraries."),
+            _ => StatusCode(StatusCodes.Status500InternalServerError)
+        };
     }
 
     /// <summary>Attaches an image URL to a place. Administrator access is required.</summary>

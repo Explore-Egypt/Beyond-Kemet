@@ -193,6 +193,24 @@ public interface IPlaceCatalogService
         int pageSize,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Searches all places for administrator management, including drafts.</summary>
+    /// <param name="search">Optional text filter for place names, descriptions, and addresses.</param>
+    /// <param name="governorateId">Optional governorate filter.</param>
+    /// <param name="categoryId">Optional category filter.</param>
+    /// <param name="isPublished">Optional publication-state filter.</param>
+    /// <param name="page">One-based page number.</param>
+    /// <param name="pageSize">Number of results requested per page.</param>
+    /// <param name="cancellationToken">Token used to cancel the query.</param>
+    /// <returns>A page of administrator place results.</returns>
+    Task<PlaceManagementPageResponse> SearchPlacesForManagementAsync(
+        string? search,
+        int? governorateId,
+        int? categoryId,
+        bool? isPublished,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default);
+
     /// <summary>Gets public details for one published place.</summary>
     /// <param name="placeId">Unique identifier of the place.</param>
     /// <param name="cancellationToken">Token used to cancel the query.</param>
@@ -227,6 +245,14 @@ public interface IPlaceCatalogService
     Task<PlacePublicationStatus> SetPlacePublishedAsync(
         Guid placeId,
         bool isPublished,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Deletes a place only when no external records reference it.</summary>
+    /// <param name="placeId">Identifier of the place to delete.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The outcome of the delete operation.</returns>
+    Task<PlaceDeleteStatus> DeletePlaceAsync(
+        Guid placeId,
         CancellationToken cancellationToken = default);
 
     /// <summary>Attaches an image URL and display information to a place.</summary>

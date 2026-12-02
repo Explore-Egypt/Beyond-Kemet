@@ -800,6 +800,88 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
         };
     }
 
+    /// <summary>Searches all places for administrator management, including drafts.</summary>
+    /// <param name="search">Optional text filter for place names, descriptions, and addresses.</param>
+    /// <param name="governorateId">Optional governorate filter.</param>
+    /// <param name="categoryId">Optional category filter.</param>
+    /// <param name="isPublished">Optional publication-state filter.</param>
+    /// <param name="page">One-based page number.</param>
+    /// <param name="pageSize">Number of results requested per page.</param>
+    /// <param name="cancellationToken">Token used to cancel the query.</param>
+    /// <returns>A page of administrator place results.</returns>
+    public async Task<PlaceManagementPageResponse> SearchPlacesForManagementAsync(
+        string? search,
+        int? governorateId,
+        int? categoryId,
+        bool? isPublished,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default)
+    {
+        var query = _dbContext.Places.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var searchTerm = search.Trim();
+            query = query.Where(place =>
+                place.Name.Contains(searchTerm) ||
+                place.Description.Contains(searchTerm) ||
+                place.Address.Contains(searchTerm));
+        }
+
+        if (governorateId.HasValue)
+        {
+            query = query.Where(place =>
+                place.GovernorateId == governorateId.Value);
+        }
+
+        if (categoryId.HasValue)
+        {
+            query = query.Where(place =>
+                place.CategoryId == categoryId.Value);
+        }
+
+        if (isPublished.HasValue)
+        {
+            query = query.Where(place =>
+                place.IsPublished == isPublished.Value);
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var items = await query
+            .OrderBy(place => place.Name)
+            .ThenBy(place => place.PlaceId)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(place => new PlaceManagementListItemResponse
+            {
+                PlaceId = place.PlaceId,
+                Name = place.Name,
+                Description = place.Description,
+                Address = place.Address,
+                Latitude = place.Latitude,
+                Longitude = place.Longitude,
+                GovernorateName = place.Governorate.Name,
+                CategoryName = place.Category.Name,
+                IsHiddenGem = place.IsHiddenGem,
+                IsPublished = place.IsPublished,
+                PrimaryImageUrl = place.Images
+                    .Where(image => image.IsPrimary)
+                    .Select(image => image.ImageUrl)
+                    .FirstOrDefault()
+            })
+            .ToListAsync(cancellationToken);
+
+        return new PlaceManagementPageResponse
+        {
+            Items = items,
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = totalCount
+        };
+    }
+
     /// <summary>Gets a published place with its images, current fees, and nearby facilities.</summary>
     /// <param name="placeId">Unique identifier of the place.</param>
     /// <param name="cancellationToken">Token used to cancel the query.</param>
@@ -968,6 +1050,42 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
         }
 
         return PlacePublicationStatus.Updated;
+    }
+
+    /// <summary>Deletes a place only when no external records reference it.</summary>
+    /// <param name="placeId">Identifier of the place to delete.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The outcome of the delete operation.</returns>
+    public async Task<PlaceDeleteStatus> DeletePlaceAsync(
+        Guid placeId,
+        CancellationToken cancellationToken = default)
+    {
+        var place = await _dbContext.Places
+            .SingleOrDefaultAsync(item => item.PlaceId == placeId, cancellationToken);
+
+        if (place is null)
+        {
+            return PlaceDeleteStatus.NotFound;
+        }
+
+        var hasTourStops = await _dbContext.TourStops
+            .AnyAsync(item => item.PlaceId == placeId, cancellationToken);
+        var hasReviews = await _dbContext.PlaceReviews
+            .AnyAsync(item => item.PlaceId == placeId, cancellationToken);
+        var hasFavorites = await _dbContext.Favorites
+            .AnyAsync(item => item.PlaceId == placeId, cancellationToken);
+        var hasItineraryItems = await _dbContext.ItineraryItems
+            .AnyAsync(item => item.PlaceId == placeId, cancellationToken);
+
+        if (hasTourStops || hasReviews || hasFavorites || hasItineraryItems)
+        {
+            return PlaceDeleteStatus.HasExternalReferences;
+        }
+
+        _dbContext.Places.Remove(place);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return PlaceDeleteStatus.Deleted;
     }
 
     /// <summary>Attaches an image URL to a place and maintains its primary-image rule.</summary>
