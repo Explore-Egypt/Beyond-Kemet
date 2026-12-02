@@ -1,5 +1,7 @@
 using ExploreEgypt.Application.Features.Authentication.Interfaces;
+using ExploreEgypt.Application.Features.Places.Interfaces;
 using ExploreEgypt.Application.Features.Users.Interfaces;
+using ExploreEgypt.Infrastructure.Catalog;
 using ExploreEgypt.Infrastructure.Identity;
 using ExploreEgypt.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -45,6 +47,7 @@ public static class DependencyInjection
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserManagementService, UserManagementService>();
+        services.AddScoped<IPlaceCatalogService, PlaceCatalogService>();
 
         return services;
     }
