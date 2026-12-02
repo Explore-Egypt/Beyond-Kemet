@@ -184,4 +184,74 @@ public sealed class PlacesController : ControllerBase
 
         return deleted ? NoContent() : NotFound();
     }
+
+    /// <summary>Adds a fee to a place. Administrator access is required.</summary>
+    /// <param name="placeId">Identifier of the place receiving the fee.</param>
+    /// <param name="request">Fee name, amount, currency, dates, and active state.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The created fee, or 404 if the place does not exist.</returns>
+    [HttpPost("{placeId:guid}/fees")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> AddFee(
+        Guid placeId,
+        [FromBody] PlaceFeeRequest request,
+        CancellationToken cancellationToken)
+    {
+        var fee = await _placeCatalogService.AddPlaceFeeAsync(
+            placeId,
+            request,
+            cancellationToken);
+
+        return fee is null
+            ? NotFound()
+            : StatusCode(StatusCodes.Status201Created, fee);
+    }
+
+    /// <summary>Updates a fee belonging to a place. Administrator access is required.</summary>
+    /// <param name="placeId">Identifier of the place that owns the fee.</param>
+    /// <param name="placeFeeId">Identifier of the fee to update.</param>
+    /// <param name="request">Replacement fee information.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>204 when updated, or 404 if no matching fee exists.</returns>
+    [HttpPut("{placeId:guid}/fees/{placeFeeId:guid}")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> UpdateFee(
+        Guid placeId,
+        Guid placeFeeId,
+        [FromBody] PlaceFeeRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _placeCatalogService.UpdatePlaceFeeAsync(
+            placeId,
+            placeFeeId,
+            request,
+            cancellationToken);
+
+        return result switch
+        {
+            UpdatePlaceFeeStatus.Updated => NoContent(),
+            UpdatePlaceFeeStatus.NotFound => NotFound(),
+            _ => StatusCode(StatusCodes.Status500InternalServerError)
+        };
+    }
+
+    /// <summary>Deletes a fee belonging to a place. Administrator access is required.</summary>
+    /// <param name="placeId">Identifier of the place that owns the fee.</param>
+    /// <param name="placeFeeId">Identifier of the fee to delete.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>204 when deleted, or 404 if no matching fee exists.</returns>
+    [HttpDelete("{placeId:guid}/fees/{placeFeeId:guid}")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> DeleteFee(
+        Guid placeId,
+        Guid placeFeeId,
+        CancellationToken cancellationToken)
+    {
+        var deleted = await _placeCatalogService.DeletePlaceFeeAsync(
+            placeId,
+            placeFeeId,
+            cancellationToken);
+
+        return deleted ? NoContent() : NotFound();
+    }
 }

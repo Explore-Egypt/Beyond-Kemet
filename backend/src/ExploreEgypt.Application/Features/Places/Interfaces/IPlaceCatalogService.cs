@@ -92,4 +92,36 @@ public interface IPlaceCatalogService
         Guid placeId,
         Guid placeImageId,
         CancellationToken cancellationToken = default);
+
+    /// <summary>Adds a fee to an existing place.</summary>
+    /// <param name="placeId">Identifier of the place receiving the fee.</param>
+    /// <param name="request">Fee name, amount, currency, dates, and active state.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The created fee, or <see langword="null"/> if the place does not exist.</returns>
+    Task<CreatePlaceFeeResponse?> AddPlaceFeeAsync(
+        Guid placeId,
+        PlaceFeeRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Replaces the editable values of a fee belonging to a place.</summary>
+    /// <param name="placeId">Identifier of the place that owns the fee.</param>
+    /// <param name="placeFeeId">Identifier of the fee to update.</param>
+    /// <param name="request">Replacement fee name, amount, currency, dates, and state.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The outcome of the update operation.</returns>
+    Task<UpdatePlaceFeeStatus> UpdatePlaceFeeAsync(
+        Guid placeId,
+        Guid placeFeeId,
+        PlaceFeeRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Deletes a fee belonging to a place.</summary>
+    /// <param name="placeId">Identifier of the place that owns the fee.</param>
+    /// <param name="placeFeeId">Identifier of the fee to delete.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns><see langword="true"/> if the fee was deleted; otherwise, <see langword="false"/>.</returns>
+    Task<bool> DeletePlaceFeeAsync(
+        Guid placeId,
+        Guid placeFeeId,
+        CancellationToken cancellationToken = default);
 }

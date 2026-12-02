@@ -434,4 +434,110 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
         return true;
     }
+
+    /// <summary>Adds a fee to an existing place.</summary>
+    /// <param name="placeId">Identifier of the place receiving the fee.</param>
+    /// <param name="request">Fee name, amount, currency, dates, and active state.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The created fee, or <see langword="null"/> if the place does not exist.</returns>
+    public async Task<CreatePlaceFeeResponse?> AddPlaceFeeAsync(
+        Guid placeId,
+        PlaceFeeRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var placeExists = await _dbContext.Places
+            .AnyAsync(place => place.PlaceId == placeId, cancellationToken);
+
+        if (!placeExists)
+        {
+            return null;
+        }
+
+        var fee = new PlaceFee
+        {
+            PlaceFeeId = Guid.NewGuid(),
+            PlaceId = placeId,
+            FeeName = request.FeeName.Trim(),
+            Amount = request.Amount,
+            Currency = request.Currency.Trim().ToUpperInvariant(),
+            ValidFrom = request.ValidFrom?.Date,
+            ValidTo = request.ValidTo?.Date,
+            IsActive = request.IsActive
+        };
+
+        _dbContext.PlaceFees.Add(fee);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return new CreatePlaceFeeResponse
+        {
+            PlaceFeeId = fee.PlaceFeeId,
+            PlaceId = fee.PlaceId,
+            FeeName = fee.FeeName,
+            Amount = fee.Amount,
+            Currency = fee.Currency,
+            ValidFrom = fee.ValidFrom,
+            ValidTo = fee.ValidTo,
+            IsActive = fee.IsActive
+        };
+    }
+
+    /// <summary>Replaces the editable values of a fee belonging to a place.</summary>
+    /// <param name="placeId">Identifier of the place that owns the fee.</param>
+    /// <param name="placeFeeId">Identifier of the fee to update.</param>
+    /// <param name="request">Replacement fee name, amount, currency, dates, and state.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns>The outcome of the update operation.</returns>
+    public async Task<UpdatePlaceFeeStatus> UpdatePlaceFeeAsync(
+        Guid placeId,
+        Guid placeFeeId,
+        PlaceFeeRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var fee = await _dbContext.PlaceFees
+            .SingleOrDefaultAsync(
+                item => item.PlaceFeeId == placeFeeId && item.PlaceId == placeId,
+                cancellationToken);
+
+        if (fee is null)
+        {
+            return UpdatePlaceFeeStatus.NotFound;
+        }
+
+        fee.FeeName = request.FeeName.Trim();
+        fee.Amount = request.Amount;
+        fee.Currency = request.Currency.Trim().ToUpperInvariant();
+        fee.ValidFrom = request.ValidFrom?.Date;
+        fee.ValidTo = request.ValidTo?.Date;
+        fee.IsActive = request.IsActive;
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return UpdatePlaceFeeStatus.Updated;
+    }
+
+    /// <summary>Deletes a fee belonging to a place.</summary>
+    /// <param name="placeId">Identifier of the place that owns the fee.</param>
+    /// <param name="placeFeeId">Identifier of the fee to delete.</param>
+    /// <param name="cancellationToken">Token used to cancel database operations.</param>
+    /// <returns><see langword="true"/> if the fee was deleted; otherwise, <see langword="false"/>.</returns>
+    public async Task<bool> DeletePlaceFeeAsync(
+        Guid placeId,
+        Guid placeFeeId,
+        CancellationToken cancellationToken = default)
+    {
+        var fee = await _dbContext.PlaceFees
+            .SingleOrDefaultAsync(
+                item => item.PlaceFeeId == placeFeeId && item.PlaceId == placeId,
+                cancellationToken);
+
+        if (fee is null)
+        {
+            return false;
+        }
+
+        _dbContext.PlaceFees.Remove(fee);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return true;
+    }
 }
