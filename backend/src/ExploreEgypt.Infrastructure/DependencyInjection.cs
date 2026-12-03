@@ -48,6 +48,7 @@ public static class DependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserManagementService, UserManagementService>();
         services.AddScoped<IFacilityTypeService, FacilityTypeService>();
+        services.AddScoped<IFacilityService, FacilityService>();
 
         return services;
     }
