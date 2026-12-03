@@ -3,6 +3,7 @@ using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using ExploreEgypt.Infrastructure;
 using ExploreEgypt.Infrastructure.Identity;
+using ExploreEgypt.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
@@ -112,6 +113,8 @@ await IdentityRoleSeeder.SeedRolesAsync(
     app.Services,
     app.Configuration,
     app.Environment.IsDevelopment());
+
+await CatalogReferenceDataSeeder.SeedAsync(app.Services);
 
 if (app.Environment.IsDevelopment())
 {
