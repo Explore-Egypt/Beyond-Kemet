@@ -49,6 +49,7 @@ public static class DependencyInjection
         services.AddScoped<IUserManagementService, UserManagementService>();
         services.AddScoped<IFacilityTypeService, FacilityTypeService>();
         services.AddScoped<IFacilityService, FacilityService>();
+        services.AddScoped<IPlaceFacilityService, PlaceFacilityService>();
 
         return services;
     }
