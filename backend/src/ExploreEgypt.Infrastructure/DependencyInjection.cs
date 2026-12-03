@@ -6,6 +6,12 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using ExploreEgypt.Application.Features.Facilities.Interfaces;
+using ExploreEgypt.Infrastructure.Services;
+using ExploreEgypt.Application.Features.PlaceFees.Interfaces;
+using ExploreEgypt.Application.Features.Favorites.Interfaces;
+using ExploreEgypt.Application.Features.PlaceReviews.Interfaces;
+using ExploreEgypt.Application.Features.CompanyReviews.Interfaces;
 
 namespace ExploreEgypt.Infrastructure;
 
@@ -45,6 +51,13 @@ public static class DependencyInjection
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserManagementService, UserManagementService>();
+        services.AddScoped<IFacilityTypeService, FacilityTypeService>();
+        services.AddScoped<IFacilityService, FacilityService>();
+        services.AddScoped<IPlaceFacilityService, PlaceFacilityService>();
+        services.AddScoped<IPlaceFeeService, PlaceFeeService>();
+        services.AddScoped<IFavoriteService, FavoriteService>();
+        services.AddScoped<IPlaceReviewService, PlaceReviewService>();
+        services.AddScoped<ICompanyReviewService, CompanyReviewService>();
 
         return services;
     }

@@ -42,6 +42,7 @@ public class ExploreEgyptDbContext
     // Engagement
     public DbSet<PlaceReview> PlaceReviews => Set<PlaceReview>();
     public DbSet<Favorite> Favorites => Set<Favorite>();
+    public DbSet<CompanyReview> CompanyReviews => Set<CompanyReview>();
 
     // Planner
     public DbSet<Itinerary> Itineraries => Set<Itinerary>();

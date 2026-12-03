@@ -364,6 +364,49 @@ namespace ExploreEgypt.Infrastructure.Persistence.Migrations
                     b.ToTable("PlaceImages", (string)null);
                 });
 
+            modelBuilder.Entity("ExploreEgypt.Domain.Entities.Engagement.CompanyReview", b =>
+                {
+                    b.Property<Guid>("ReviewId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("ReviewId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("CompanyId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("CompanyReviews", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_CompanyReviews_RatingRange", "[Rating] BETWEEN 1 AND 5");
+                        });
+                });
+
             modelBuilder.Entity("ExploreEgypt.Domain.Entities.Engagement.Favorite", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -1003,6 +1046,23 @@ namespace ExploreEgypt.Infrastructure.Persistence.Migrations
                     b.Navigation("Place");
                 });
 
+            modelBuilder.Entity("ExploreEgypt.Domain.Entities.Engagement.CompanyReview", b =>
+                {
+                    b.HasOne("ExploreEgypt.Domain.Entities.Marketplace.Company", "Company")
+                        .WithMany("Reviews")
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ExploreEgypt.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+                });
+
             modelBuilder.Entity("ExploreEgypt.Domain.Entities.Engagement.Favorite", b =>
                 {
                     b.HasOne("ExploreEgypt.Domain.Entities.Catalog.Place", "Place")
@@ -1224,6 +1284,8 @@ namespace ExploreEgypt.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ExploreEgypt.Domain.Entities.Marketplace.Company", b =>
                 {
                     b.Navigation("Members");
+
+                    b.Navigation("Reviews");
 
                     b.Navigation("Tours");
                 });
