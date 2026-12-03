@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using ExploreEgypt.Application.Features.Facilities.Interfaces;
+using ExploreEgypt.Infrastructure.Services;
 
 namespace ExploreEgypt.Infrastructure;
 
@@ -45,6 +47,7 @@ public static class DependencyInjection
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserManagementService, UserManagementService>();
+        services.AddScoped<IFacilityTypeService, FacilityTypeService>();
 
         return services;
     }
