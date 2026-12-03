@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using ExploreEgypt.Application.Features.Facilities.Interfaces;
 using ExploreEgypt.Infrastructure.Services;
 using ExploreEgypt.Application.Features.PlaceFees.Interfaces;
+using ExploreEgypt.Application.Features.Favorites.Interfaces;
 
 namespace ExploreEgypt.Infrastructure;
 
@@ -52,6 +53,7 @@ public static class DependencyInjection
         services.AddScoped<IFacilityService, FacilityService>();
         services.AddScoped<IPlaceFacilityService, PlaceFacilityService>();
         services.AddScoped<IPlaceFeeService, PlaceFeeService>();
+        services.AddScoped<IFavoriteService, FavoriteService>();
 
         return services;
     }
