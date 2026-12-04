@@ -1,5 +1,9 @@
 using ExploreEgypt.Application.Features.Authentication.Interfaces;
+using ExploreEgypt.Application.Features.Places.Interfaces;
+using ExploreEgypt.Application.Features.Marketplace.Interfaces;
 using ExploreEgypt.Application.Features.Users.Interfaces;
+using ExploreEgypt.Infrastructure.Catalog;
+using ExploreEgypt.Infrastructure.Marketplace;
 using ExploreEgypt.Infrastructure.Identity;
 using ExploreEgypt.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -9,8 +13,13 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace ExploreEgypt.Infrastructure;
 
+/// <summary>Registers infrastructure services and persistence dependencies.</summary>
 public static class DependencyInjection
 {
+    /// <summary>Adds database, identity, authentication, and catalog services.</summary>
+    /// <param name="services">Application service collection.</param>
+    /// <param name="configuration">Application configuration containing the connection string.</param>
+    /// <returns>The same service collection for chaining.</returns>
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
         IConfiguration configuration)
@@ -45,6 +54,8 @@ public static class DependencyInjection
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserManagementService, UserManagementService>();
+        services.AddScoped<IPlaceCatalogService, PlaceCatalogService>();
+        services.AddScoped<IPlaceTourQueryService, PlaceTourQueryService>();
 
         return services;
     }
