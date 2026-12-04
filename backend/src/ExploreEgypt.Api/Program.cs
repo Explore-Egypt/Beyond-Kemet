@@ -6,12 +6,17 @@ using ExploreEgypt.Infrastructure.Identity;
 using ExploreEgypt.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using ExploreEgypt.Api;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer<BearerOpenApiTransformer>();
+    options.AddOperationTransformer<BearerOpenApiTransformer>();
+});
 
 builder.Services.AddInfrastructure(builder.Configuration);
 
@@ -118,10 +123,18 @@ await CatalogReferenceDataSeeder.SeedAsync(app.Services);
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi().AllowAnonymous();
 }
 
 app.UseHttpsRedirection();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "Explore Egypt API v1");
+    });
+}
 
 app.UseAuthentication();
 app.UseAuthorization();

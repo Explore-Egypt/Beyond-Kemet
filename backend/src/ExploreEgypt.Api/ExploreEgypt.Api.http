@@ -71,3 +71,19 @@ Content-Type: application/json
   "isPrimary": true,
   "displayOrder": 0
 }
+
+###
+GET https://localhost:7064/api/places/management?search=Grand%20Egyptian%20Museum&isPublished=false&page=1&pageSize=20
+Authorization: Bearer {{adminToken}}
+
+###
+PATCH https://localhost:7064/api/places/5b8a19c8-d253-494b-15be-08df520d49c8/publish
+Authorization: Bearer {{adminToken}}
+
+###
+GET https://localhost:7064/api/places/management?search=Wadi%20Al-Hitan&isPublished=false&page=1&pageSize=20
+Authorization: Bearer {{adminToken}}
+
+###
+PATCH https://localhost:7064/api/places/f94d6c6e-2fac-45d4-15bf-08df520d49c8/publish
+Authorization: Bearer {{adminToken}}
