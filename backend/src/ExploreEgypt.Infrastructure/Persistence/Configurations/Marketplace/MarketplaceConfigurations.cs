@@ -1,3 +1,4 @@
+
 using ExploreEgypt.Domain.Entities.Marketplace;
 using ExploreEgypt.Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -67,6 +68,57 @@ public sealed class CompanyMemberConfiguration : IEntityTypeConfiguration<Compan
             .IsUnique();
 
         builder.HasIndex(x => x.UserId);
+    }
+}
+
+public sealed class CompanyDocumentConfiguration
+    : IEntityTypeConfiguration<CompanyDocument>
+{
+    public void Configure(EntityTypeBuilder<CompanyDocument> builder)
+    {
+        builder.ToTable("CompanyDocuments", table =>
+        {
+            table.HasCheckConstraint(
+                "CK_CompanyDocuments_PositiveFileSize",
+                "[FileSizeBytes] > 0");
+
+            table.HasCheckConstraint(
+                "CK_CompanyDocuments_ValidDocumentType",
+                "[DocumentType] IN ('TourismLicense', 'CommercialRegistration')");
+        });
+
+        builder.HasKey(x => x.CompanyDocumentId);
+
+        builder.Property(x => x.DocumentType)
+            .HasConversion<string>()
+            .IsRequired()
+            .HasMaxLength(40);
+
+        builder.Property(x => x.OriginalFileName)
+            .IsRequired()
+            .HasMaxLength(255);
+
+        builder.Property(x => x.StoredFileName)
+            .IsRequired()
+            .HasMaxLength(255);
+
+        builder.Property(x => x.ContentType)
+            .IsRequired()
+            .HasMaxLength(100);
+
+        builder.Property(x => x.FileSizeBytes)
+            .IsRequired();
+
+        builder.Property(x => x.UploadedAt)
+            .HasDefaultValueSql("SYSUTCDATETIME()");
+
+        builder.HasOne(x => x.Company)
+            .WithMany(x => x.Documents)
+            .HasForeignKey(x => x.CompanyId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasIndex(x => new { x.CompanyId, x.DocumentType })
+            .IsUnique();
     }
 }
 

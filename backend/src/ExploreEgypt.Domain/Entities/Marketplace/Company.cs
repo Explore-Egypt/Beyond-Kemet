@@ -1,3 +1,4 @@
+
 namespace ExploreEgypt.Domain.Entities.Marketplace;
 
 public class Company
@@ -22,4 +23,7 @@ public class Company
 
     public ICollection<Tour> Tours { get; set; }
         = new List<Tour>();
+
+    public ICollection<CompanyDocument> Documents { get; set; }
+        = new List<CompanyDocument>();
 }
