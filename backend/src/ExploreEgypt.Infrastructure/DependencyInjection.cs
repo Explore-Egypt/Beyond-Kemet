@@ -8,14 +8,16 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ExploreEgypt.Application.Features.Companies.Interfaces;
 using ExploreEgypt.Infrastructure.Features.Companies;
+using Microsoft.Extensions.Hosting;
 
 namespace ExploreEgypt.Infrastructure;
 
 public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(
-        this IServiceCollection services,
-        IConfiguration configuration)
+    this IServiceCollection services,
+    IConfiguration configuration,
+    IHostEnvironment environment)
     {
         var connectionString = configuration.GetConnectionString("DefaultConnection")
             ?? throw new InvalidOperationException(
@@ -47,6 +49,7 @@ public static class DependencyInjection
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserManagementService, UserManagementService>();
+        services.AddScoped<ICompanyDocumentStorage, LocalCompanyDocumentStorage>();
         services.AddScoped<ICompanyService, CompanyService>();
 
         return services;

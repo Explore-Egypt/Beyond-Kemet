@@ -1,5 +1,7 @@
 ﻿
 using ExploreEgypt.Application.Features.Companies.DTOs;
+using ExploreEgypt.Domain.Entities.Marketplace;
+
 
 namespace ExploreEgypt.Application.Features.Companies.Interfaces;
 
@@ -9,6 +11,8 @@ public interface ICompanyService
     Task<CompanyResult> RegisterCompanyAsync(
         Guid userId,
         CreateCompanyRequest request,
+        CompanyDocumentUpload tourismLicense,
+        CompanyDocumentUpload commercialRegistration,
         CancellationToken cancellationToken = default);
 
     Task<DataResult<CompanyDetailsDto>> GetMyCompanyAsync(
@@ -40,6 +44,16 @@ public interface ICompanyService
         CancellationToken cancellationToken = default);
 
     // Company Verification
+
+    Task<DataResult<List<CompanyDocumentDto>>> GetCompanyDocumentsAsync(
+        Guid companyId,
+        CancellationToken cancellationToken = default);
+
+    Task<DataResult<CompanyDocumentDownloadDto>> DownloadCompanyDocumentAsync(
+        Guid companyId,
+        Guid documentId,
+        CancellationToken cancellationToken = default);
+
     Task<OperationResult> ReviewCompanyAsync(
         Guid adminId,
         Guid companyId,

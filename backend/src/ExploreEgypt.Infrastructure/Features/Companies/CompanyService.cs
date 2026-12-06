@@ -4,6 +4,7 @@ using ExploreEgypt.Application.Features.Companies.Interfaces;
 using ExploreEgypt.Domain.Entities.Marketplace;
 using ExploreEgypt.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using System.IO;
 using System.Linq.Expressions;
 
 namespace ExploreEgypt.Infrastructure.Features.Companies;
@@ -11,10 +12,14 @@ namespace ExploreEgypt.Infrastructure.Features.Companies;
 public class CompanyService : ICompanyService
 {
     private readonly ExploreEgyptDbContext _context;
+    private readonly ICompanyDocumentStorage _documentStorage;
 
-    public CompanyService(ExploreEgyptDbContext context)
+    public CompanyService(
+        ExploreEgyptDbContext context,
+        ICompanyDocumentStorage documentStorage)
     {
         _context = context;
+        _documentStorage = documentStorage;
     }
 
     // =========================
@@ -24,6 +29,8 @@ public class CompanyService : ICompanyService
     public async Task<CompanyResult> RegisterCompanyAsync(
         Guid userId,
         CreateCompanyRequest request,
+        CompanyDocumentUpload tourismLicense,
+        CompanyDocumentUpload commercialRegistration,
         CancellationToken cancellationToken = default)
     {
         var userExists = await _context.Users
@@ -64,21 +71,85 @@ public class CompanyService : ICompanyService
             JoinedAt = DateTime.UtcNow
         };
 
-        await using var transaction =
-            await _context.Database.BeginTransactionAsync(cancellationToken);
+        string? tourismStoredName = null;
+        string? commercialStoredName = null;
 
-        _context.Companies.Add(company);
-        _context.CompanyMembers.Add(member);
-
-        await _context.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-
-        return new CompanyResult
+        try
         {
-            Succeeded = true,
-            CompanyId = company.CompanyId,
-            Message = "Company registered successfully and is pending approval."
-        };
+            tourismStoredName = await _documentStorage.SaveAsync(
+                company.CompanyId,
+                tourismLicense,
+                cancellationToken);
+
+            commercialStoredName = await _documentStorage.SaveAsync(
+                company.CompanyId,
+                commercialRegistration,
+                cancellationToken);
+
+            var tourismDocument = new CompanyDocument
+            {
+                CompanyDocumentId = Guid.NewGuid(),
+                CompanyId = company.CompanyId,
+                DocumentType = CompanyDocumentType.TourismLicense,
+                OriginalFileName = Path.GetFileName(tourismLicense.FileName),
+                StoredFileName = tourismStoredName,
+                ContentType = tourismLicense.ContentType,
+                FileSizeBytes = tourismLicense.FileSizeBytes,
+                UploadedAt = DateTime.UtcNow
+            };
+
+            var commercialDocument = new CompanyDocument
+            {
+                CompanyDocumentId = Guid.NewGuid(),
+                CompanyId = company.CompanyId,
+                DocumentType = CompanyDocumentType.CommercialRegistration,
+                OriginalFileName = Path.GetFileName(commercialRegistration.FileName),
+                StoredFileName = commercialStoredName,
+                ContentType = commercialRegistration.ContentType,
+                FileSizeBytes = commercialRegistration.FileSizeBytes,
+                UploadedAt = DateTime.UtcNow
+            };
+
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync(cancellationToken);
+
+            _context.Companies.Add(company);
+            _context.CompanyMembers.Add(member);
+            _context.CompanyDocuments.AddRange(
+                tourismDocument,
+                commercialDocument);
+
+            await _context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+
+            return new CompanyResult
+            {
+                Succeeded = true,
+                CompanyId = company.CompanyId,
+                Message = "Company registered successfully with documents and is pending approval."
+            };
+        }
+        catch
+        {
+            if (tourismStoredName is not null)
+            {
+                await _documentStorage.DeleteAsync(
+                    company.CompanyId,
+                    tourismStoredName,
+                    CancellationToken.None);
+            }
+
+            if (commercialStoredName is not null)
+            {
+                await _documentStorage.DeleteAsync(
+                    company.CompanyId,
+                    commercialStoredName,
+                    CancellationToken.None);
+            }
+
+            return CompanyFailure(
+                "Company registration failed while saving documents. Please try again.");
+        }
     }
 
     public async Task<DataResult<CompanyDetailsDto>> GetMyCompanyAsync(
@@ -237,6 +308,68 @@ public class CompanyService : ICompanyService
     // Company Verification
     // =========================
 
+    public async Task<DataResult<List<CompanyDocumentDto>>> GetCompanyDocumentsAsync(
+        Guid companyId,
+        CancellationToken cancellationToken = default)
+    {
+        var companyExists = await _context.Companies
+            .AnyAsync(c => c.CompanyId == companyId, cancellationToken);
+
+        if (!companyExists)
+            return DataResult<List<CompanyDocumentDto>>.Failure(
+                "Company not found.");
+
+        var documents = await _context.CompanyDocuments
+            .Where(d => d.CompanyId == companyId)
+            .OrderBy(d => d.DocumentType)
+            .Select(d => new CompanyDocumentDto
+            {
+                CompanyDocumentId = d.CompanyDocumentId,
+                CompanyId = d.CompanyId,
+                DocumentType = d.DocumentType,
+                OriginalFileName = d.OriginalFileName,
+                ContentType = d.ContentType,
+                FileSizeBytes = d.FileSizeBytes,
+                UploadedAt = d.UploadedAt
+            })
+            .ToListAsync(cancellationToken);
+
+        return DataResult<List<CompanyDocumentDto>>.Success(documents);
+    }
+
+    public async Task<DataResult<CompanyDocumentDownloadDto>> DownloadCompanyDocumentAsync(
+        Guid companyId,
+        Guid documentId,
+        CancellationToken cancellationToken = default)
+    {
+        var document = await _context.CompanyDocuments
+            .FirstOrDefaultAsync(
+                d => d.CompanyId == companyId &&
+                     d.CompanyDocumentId == documentId,
+                cancellationToken);
+
+        if (document is null)
+            return DataResult<CompanyDocumentDownloadDto>.Failure(
+                "Company document not found.");
+
+        var stream = await _documentStorage.OpenReadAsync(
+            companyId,
+            document.StoredFileName,
+            cancellationToken);
+
+        if (stream is null)
+            return DataResult<CompanyDocumentDownloadDto>.Failure(
+                "The document file could not be found in storage.");
+
+        return DataResult<CompanyDocumentDownloadDto>.Success(
+            new CompanyDocumentDownloadDto
+            {
+                Content = stream,
+                FileName = document.OriginalFileName,
+                ContentType = document.ContentType
+            });
+    }
+
     public async Task<OperationResult> ReviewCompanyAsync(
         Guid adminId,
         Guid companyId,
@@ -251,7 +384,8 @@ public class CompanyService : ICompanyService
         }
 
         var company = await _context.Companies
-            .FirstOrDefaultAsync(c => c.CompanyId == companyId,
+            .FirstOrDefaultAsync(
+                c => c.CompanyId == companyId,
                 cancellationToken);
 
         if (company is null)
@@ -260,6 +394,27 @@ public class CompanyService : ICompanyService
         if (company.VerificationStatus != CompanyVerificationStatus.Pending)
             return OperationResult.Failure(
                 "This company has already been reviewed.");
+
+        if (request.Status == CompanyVerificationStatus.Approved)
+        {
+            var hasTourismLicense = await _context.CompanyDocuments
+                .AnyAsync(
+                    d => d.CompanyId == companyId &&
+                         d.DocumentType == CompanyDocumentType.TourismLicense,
+                    cancellationToken);
+
+            var hasCommercialRegistration = await _context.CompanyDocuments
+                .AnyAsync(
+                    d => d.CompanyId == companyId &&
+                         d.DocumentType == CompanyDocumentType.CommercialRegistration,
+                    cancellationToken);
+
+            if (!hasTourismLicense || !hasCommercialRegistration)
+            {
+                return OperationResult.Failure(
+                    "Company cannot be approved without both required documents.");
+            }
+        }
 
         company.VerificationStatus = request.Status;
         company.ReviewedByUserId = adminId;
@@ -270,6 +425,7 @@ public class CompanyService : ICompanyService
         return OperationResult.Success(
             $"Company {request.Status.ToString().ToLowerInvariant()} successfully.");
     }
+
 
     // =========================
     // Tours
