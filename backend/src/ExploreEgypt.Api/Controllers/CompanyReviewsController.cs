@@ -29,7 +29,7 @@ public class CompanyReviewsController : ControllerBase
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
     {
-        var review = await _companyReviewService.GetByIdAsync(id, cancellationToken);
+        var review = await _companyReviewService.GetByIdAsync(id, User.IsInRole("Admin"), cancellationToken);
 
         if (review is null)
         {

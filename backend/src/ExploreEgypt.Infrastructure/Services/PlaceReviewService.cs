@@ -27,12 +27,14 @@ public class PlaceReviewService : IPlaceReviewService
         return reviews.Select(Map).ToList();
     }
 
-    public async Task<PlaceReviewDto?> GetByIdAsync(Guid reviewId, CancellationToken cancellationToken = default)
+    public async Task<PlaceReviewDto?> GetByIdAsync(Guid reviewId, bool isAdmin, CancellationToken cancellationToken = default)
     {
         var review = await _dbContext.PlaceReviews
             .AsNoTracking()
             .Include(x => x.Place)
-            .FirstOrDefaultAsync(x => x.ReviewId == reviewId, cancellationToken);
+            .FirstOrDefaultAsync(x => x.ReviewId == reviewId
+                && (isAdmin || x.Status == PlaceReviewStatuses.Approved),
+                cancellationToken);
 
         return review is null ? null : Map(review);
     }
@@ -51,7 +53,10 @@ public class PlaceReviewService : IPlaceReviewService
         {
             return PlaceReviewResult.Failure("Place not found.");
         }
-
+        if (!place.IsPublished)
+        {
+            return PlaceReviewResult.Failure("This place is not published.");
+        }
         var alreadyReviewed = await _dbContext.PlaceReviews
             .AnyAsync(x => x.PlaceId == request.PlaceId && x.UserId == userId, cancellationToken);
 

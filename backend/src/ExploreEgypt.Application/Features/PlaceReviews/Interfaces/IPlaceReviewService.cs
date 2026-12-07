@@ -6,7 +6,7 @@ public interface IPlaceReviewService
 {
     Task<IReadOnlyList<PlaceReviewDto>> GetByPlaceAsync(Guid placeId, CancellationToken cancellationToken = default);
 
-    Task<PlaceReviewDto?> GetByIdAsync(Guid reviewId, CancellationToken cancellationToken = default);
+    Task<PlaceReviewDto?> GetByIdAsync(Guid reviewId, bool isAdmin, CancellationToken cancellationToken = default);
 
     Task<PlaceReviewResult> CreateAsync(Guid userId, CreatePlaceReviewRequest request, CancellationToken cancellationToken = default);
 

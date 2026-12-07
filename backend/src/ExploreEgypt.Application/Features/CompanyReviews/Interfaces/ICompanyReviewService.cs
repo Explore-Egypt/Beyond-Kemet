@@ -6,7 +6,7 @@ public interface ICompanyReviewService
 {
     Task<IReadOnlyList<CompanyReviewDto>> GetByCompanyAsync(Guid companyId, CancellationToken cancellationToken = default);
 
-    Task<CompanyReviewDto?> GetByIdAsync(Guid reviewId, CancellationToken cancellationToken = default);
+    Task<CompanyReviewDto?> GetByIdAsync(Guid reviewId, bool isAdmin, CancellationToken cancellationToken = default);
 
     Task<CompanyReviewResult> CreateAsync(Guid userId, CreateCompanyReviewRequest request, CancellationToken cancellationToken = default);
 

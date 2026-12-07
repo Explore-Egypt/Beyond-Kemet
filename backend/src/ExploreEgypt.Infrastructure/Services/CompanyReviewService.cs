@@ -1,6 +1,7 @@
 ﻿using ExploreEgypt.Application.Features.CompanyReviews.DTOs;
 using ExploreEgypt.Application.Features.CompanyReviews.Interfaces;
 using ExploreEgypt.Domain.Entities.Engagement;
+using ExploreEgypt.Domain.Entities.Marketplace;
 using ExploreEgypt.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -27,12 +28,14 @@ public class CompanyReviewService : ICompanyReviewService
         return reviews.Select(Map).ToList();
     }
 
-    public async Task<CompanyReviewDto?> GetByIdAsync(Guid reviewId, CancellationToken cancellationToken = default)
+    public async Task<CompanyReviewDto?> GetByIdAsync(Guid reviewId, bool isAdmin, CancellationToken cancellationToken = default)
     {
         var review = await _dbContext.CompanyReviews
             .AsNoTracking()
             .Include(x => x.Company)
-            .FirstOrDefaultAsync(x => x.ReviewId == reviewId, cancellationToken);
+            .FirstOrDefaultAsync(x => x.ReviewId == reviewId
+                && (isAdmin || x.Status == CompanyReviewStatuses.Approved),
+                cancellationToken);
 
         return review is null ? null : Map(review);
     }
@@ -50,6 +53,10 @@ public class CompanyReviewService : ICompanyReviewService
         if (company is null)
         {
             return CompanyReviewResult.Failure("Company not found.");
+        }
+        if (company.VerificationStatus != CompanyVerificationStatus.Approved)
+        {
+            return CompanyReviewResult.Failure("This company is not approved.");
         }
 
         var alreadyReviewed = await _dbContext.CompanyReviews
