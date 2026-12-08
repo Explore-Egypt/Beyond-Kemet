@@ -1,3 +1,4 @@
+
 using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authorization;
@@ -8,6 +9,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using ExploreEgypt.Api;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +21,38 @@ builder.Services.AddOpenApi(options =>
 });
 
 builder.Services.AddInfrastructure(builder.Configuration);
+
+// Swagger Configuration
+builder.Services.AddEndpointsApiExplorer();
+
+builder.Services.AddSwaggerGen(options =>
+{
+    var xmlFile = $"{typeof(Program).Assembly.GetName().Name}.xml";
+    options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlFile));
+
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Explore Egypt API",
+        Version = "v1"
+    });
+
+    // JWT Authentication in Swagger
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Enter your JWT token."
+    });
+
+    options.AddSecurityRequirement(document =>
+        new OpenApiSecurityRequirement
+        {
+            [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+        });
+});
 
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("JWT Key is missing.");
@@ -93,8 +127,7 @@ builder.Services
 
 builder.Services.AddAuthorization(options =>
 {
-    // Secure by default: endpoints require authentication unless
-    // explicitly marked with [AllowAnonymous].
+    // Secure by default
     options.FallbackPolicy = new AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
         .Build();
@@ -119,22 +152,20 @@ await IdentityRoleSeeder.SeedRolesAsync(
     app.Configuration,
     app.Environment.IsDevelopment());
 
-await CatalogReferenceDataSeeder.SeedAsync(app.Services);
-
 if (app.Environment.IsDevelopment())
 {
+    await CatalogReferenceDataSeeder.SeedAsync(app.Services);
+
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Explore Egypt API v1");
+    });
+
     app.MapOpenApi().AllowAnonymous();
 }
 
 app.UseHttpsRedirection();
-
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwaggerUI(options =>
-    {
-        options.SwaggerEndpoint("/openapi/v1.json", "Explore Egypt API v1");
-    });
-}
 
 app.UseAuthentication();
 app.UseAuthorization();

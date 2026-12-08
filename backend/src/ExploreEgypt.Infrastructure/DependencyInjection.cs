@@ -1,9 +1,9 @@
 using ExploreEgypt.Application.Features.Authentication.Interfaces;
 using ExploreEgypt.Application.Features.Places.Interfaces;
-using ExploreEgypt.Application.Features.Marketplace.Interfaces;
+using ExploreEgypt.Application.Features.Companies.Interfaces;
 using ExploreEgypt.Application.Features.Users.Interfaces;
 using ExploreEgypt.Infrastructure.Catalog;
-using ExploreEgypt.Infrastructure.Marketplace;
+using ExploreEgypt.Infrastructure.Features.Companies;
 using ExploreEgypt.Infrastructure.Identity;
 using ExploreEgypt.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -55,7 +55,8 @@ public static class DependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserManagementService, UserManagementService>();
         services.AddScoped<IPlaceCatalogService, PlaceCatalogService>();
-        services.AddScoped<IPlaceTourQueryService, PlaceTourQueryService>();
+        services.AddScoped<ICompanyDocumentStorage, LocalCompanyDocumentStorage>();
+        services.AddScoped<ICompanyService, CompanyService>();
 
         return services;
     }
