@@ -34,13 +34,13 @@ namespace ExploreEgypt.Application.Features.Booking.Interfaces
         /// Processes a company's decision on a booking request.
         /// </summary>
         /// <param name="bookingId">The unique identifier of the booking.</param>
-        /// <param name="companyId">The unique identifier of the company making the decision.</param>
+        /// <param name="companyUserId">The unique identifier of the company member making the decision.</param>
         /// <param name="request">The decision submitted by the company.</param>
         /// <param name="cancellationToken">A token to cancel the operation.</param>
         /// <returns>The result containing the updated booking details.</returns>
         Task<Result<BookingResponse>> DecideBookingAsync(
             Guid bookingId,
-            Guid companyId,
+            Guid companyUserId,
             BookingDecisionRequest request,
             CancellationToken cancellationToken = default);
     }

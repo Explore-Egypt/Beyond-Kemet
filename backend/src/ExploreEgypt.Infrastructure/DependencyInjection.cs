@@ -1,9 +1,9 @@
 using ExploreEgypt.Application.Features.Authentication.Interfaces;
-using ExploreEgypt.Application.Features.Bookings.Interfaces;
+using ExploreEgypt.Application.Features.Booking.Interfaces;
 using ExploreEgypt.Application.Features.Users.Interfaces;
 using ExploreEgypt.Infrastructure.Identity;
 using ExploreEgypt.Infrastructure.Persistence;
-using ExploreEgypt.Infrastructure.Repositories;
+using ExploreEgypt.Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -47,7 +47,7 @@ public static class DependencyInjection
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserManagementService, UserManagementService>();
-        services.AddScoped<IBookingRepository,BookingRepository>();
+        services.AddScoped<IBookingService,BookingService>();
 
         return services;
     }
