@@ -13,8 +13,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExploreEgypt.Domain", "src\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExploreEgypt.Infrastructure", "src\ExploreEgypt.Infrastructure\ExploreEgypt.Infrastructure.csproj", "{B6E24986-AD15-47EB-862B-522335F0E588}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExploreEgypt.Mvc", "src\ExploreEgypt.Mvc\ExploreEgypt.Mvc.csproj", "{9B288EF4-FA90-4202-ACDF-09416CAB2E45}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -73,18 +71,6 @@ Global
 		{B6E24986-AD15-47EB-862B-522335F0E588}.Release|x64.Build.0 = Release|Any CPU
 		{B6E24986-AD15-47EB-862B-522335F0E588}.Release|x86.ActiveCfg = Release|Any CPU
 		{B6E24986-AD15-47EB-862B-522335F0E588}.Release|x86.Build.0 = Release|Any CPU
-		{9B288EF4-FA90-4202-ACDF-09416CAB2E45}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{9B288EF4-FA90-4202-ACDF-09416CAB2E45}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{9B288EF4-FA90-4202-ACDF-09416CAB2E45}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{9B288EF4-FA90-4202-ACDF-09416CAB2E45}.Debug|x64.Build.0 = Debug|Any CPU
-		{9B288EF4-FA90-4202-ACDF-09416CAB2E45}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{9B288EF4-FA90-4202-ACDF-09416CAB2E45}.Debug|x86.Build.0 = Debug|Any CPU
-		{9B288EF4-FA90-4202-ACDF-09416CAB2E45}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{9B288EF4-FA90-4202-ACDF-09416CAB2E45}.Release|Any CPU.Build.0 = Release|Any CPU
-		{9B288EF4-FA90-4202-ACDF-09416CAB2E45}.Release|x64.ActiveCfg = Release|Any CPU
-		{9B288EF4-FA90-4202-ACDF-09416CAB2E45}.Release|x64.Build.0 = Release|Any CPU
-		{9B288EF4-FA90-4202-ACDF-09416CAB2E45}.Release|x86.ActiveCfg = Release|Any CPU
-		{9B288EF4-FA90-4202-ACDF-09416CAB2E45}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -94,6 +80,5 @@ Global
 		{9FE282D1-F26E-4CE8-AB28-019EDF14BA03} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{E526841F-6EA2-495E-842F-154504728CD3} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{B6E24986-AD15-47EB-862B-522335F0E588} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
-		{9B288EF4-FA90-4202-ACDF-09416CAB2E45} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal
