@@ -43,6 +43,21 @@ namespace ExploreEgypt.Application.Features.Booking.Interfaces
             Guid companyUserId,
             BookingDecisionRequest request,
             CancellationToken cancellationToken = default);
+
+
+
+        /// <summary>
+        /// Cancels a booking owned by the specified traveler.
+        /// </summary>
+        /// <param name="bookingId">The unique identifier of the booking.</param>
+        /// <param name="travelerId">The unique identifier of the traveler requesting cancellation.</param>
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        /// <returns>The result containing the cancelled booking details.</returns>
+        Task<Result<BookingResponse>> CancelBookingAsync(
+            Guid bookingId,
+            Guid travelerId,
+            CancellationToken cancellationToken = default);
+
     }
 
 

@@ -270,4 +270,72 @@ public class BookingService : IBookingService
             "Bookings retrieved successfully.");
     }
 
+
+
+    /// <summary>
+    /// Cancels a booking owned by the specified traveler.
+    /// </summary>
+    /// <param name="bookingId">The unique identifier of the booking.</param>
+    /// <param name="travelerId">The unique identifier of the traveler requesting cancellation.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>The result containing the cancelled booking details.</returns>
+    public async Task<Result<BookingResponse>> CancelBookingAsync(
+        Guid bookingId,
+        Guid travelerId,
+        CancellationToken cancellationToken = default)
+    {
+        var booking = await _dbContext.Bookings
+            .Include(b => b.Departure)
+            .ThenInclude(d => d.Tour)
+            .FirstOrDefaultAsync(
+                b => b.BookingId == bookingId,
+                cancellationToken);
+
+        if (booking is null)
+        {
+            return Result<BookingResponse>.Failure(
+                "Booking was not found.",
+                errorCode: ResultErrorCode.NotFound);
+        }
+
+        if (booking.TravelerId != travelerId)
+        {
+            return Result<BookingResponse>.Failure(
+                "You are not authorized to cancel this booking.",
+                errorCode: ResultErrorCode.Forbidden);
+        }
+
+        if (booking.Status != BookingStatus.Pending &&
+            booking.Status != BookingStatus.Confirmed)
+        {
+            return Result<BookingResponse>.Failure(
+                "Only pending or confirmed bookings can be cancelled.",
+                errorCode: ResultErrorCode.Conflict);
+        }
+
+        booking.Status = BookingStatus.Cancelled;
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        var response = new BookingResponse
+        {
+            BookingId = booking.BookingId,
+            DepartureId = booking.DepartureId,
+            TourTitle = booking.Departure.Tour.Title,
+            StartAt = booking.Departure.StartAt,
+            EndAt = booking.Departure.EndAt,
+            ParticipantCount = booking.ParticipantCount,
+            UnitPriceSnapshot = booking.UnitPriceSnapshot,
+            TotalPriceSnapshot = booking.TotalPriceSnapshot,
+            Currency = booking.Currency,
+            Status = booking.Status,
+            CreatedAt = booking.CreatedAt
+        };
+
+        return Result<BookingResponse>.Success(
+            response,
+            "Booking was cancelled successfully.");
+    }
+
+
 }

@@ -110,6 +110,36 @@ public class BookingsController : ControllerBase
 
         return Guid.TryParse(value, out userId);
     }
+
+
+
+    /// <summary>
+    /// Cancels a booking owned by the authenticated traveler.
+    /// </summary>
+    /// <param name="bookingId">The unique identifier of the booking.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>The result of the cancellation operation.</returns>
+    [HttpPatch("bookings/{bookingId:guid}/cancel")]
+    public async Task<IActionResult> CancelBooking(
+        Guid bookingId,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetCurrentUserId(out var travelerId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _bookingService.CancelBookingAsync(
+            bookingId,
+            travelerId,
+            cancellationToken);
+
+        return HandleResult(result);
+    }
+
+
+
+
     /// <summary>
     /// Converts an application result into the appropriate HTTP response.
     /// </summary>
