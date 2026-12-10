@@ -2,7 +2,9 @@
 using ExploreEgypt.Application.Features.Companies.DTOs;
 using ExploreEgypt.Application.Features.Companies.Interfaces;
 using ExploreEgypt.Domain.Entities.Marketplace;
+using ExploreEgypt.Infrastructure.Identity;
 using ExploreEgypt.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.IO;
 using System.Linq.Expressions;
@@ -13,13 +15,16 @@ public class CompanyService : ICompanyService
 {
     private readonly ExploreEgyptDbContext _context;
     private readonly ICompanyDocumentStorage _documentStorage;
+    private readonly UserManager<ApplicationUser> _userManager;
 
     public CompanyService(
         ExploreEgyptDbContext context,
-        ICompanyDocumentStorage documentStorage)
+        ICompanyDocumentStorage documentStorage,
+        UserManager<ApplicationUser> userManager)
     {
         _context = context;
         _documentStorage = documentStorage;
+        _userManager = userManager;
     }
 
     // =========================
@@ -413,6 +418,42 @@ public class CompanyService : ICompanyService
             {
                 return OperationResult.Failure(
                     "Company cannot be approved without both required documents.");
+            }
+
+            var ownerUserId = await _context.CompanyMembers
+                .Where(cm => cm.CompanyId == companyId && cm.IsPrimaryContact)
+                .Select(cm => cm.UserId)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (ownerUserId == Guid.Empty)
+            {
+                return OperationResult.Failure(
+                    "Company cannot be approved without a primary contact.");
+            }
+
+            var owner = await _userManager.FindByIdAsync(
+                ownerUserId.ToString());
+
+            if (owner is null)
+            {
+                return OperationResult.Failure(
+                    "The company owner account was not found.");
+            }
+
+            var roleResult = await _userManager.AddToRoleAsync(owner, "Company");
+
+            if (!roleResult.Succeeded)
+            {
+                return OperationResult.Failure(
+                    "The Company role could not be assigned to the owner.");
+            }
+
+            var stampResult = await _userManager.UpdateSecurityStampAsync(owner);
+
+            if (!stampResult.Succeeded)
+            {
+                return OperationResult.Failure(
+                    "The owner's existing tokens could not be invalidated.");
             }
         }
 
