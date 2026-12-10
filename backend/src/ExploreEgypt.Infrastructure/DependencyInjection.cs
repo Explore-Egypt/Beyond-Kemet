@@ -1,5 +1,9 @@
 using ExploreEgypt.Application.Features.Authentication.Interfaces;
+using ExploreEgypt.Application.Features.Places.Interfaces;
+using ExploreEgypt.Application.Features.Companies.Interfaces;
 using ExploreEgypt.Application.Features.Users.Interfaces;
+using ExploreEgypt.Infrastructure.Catalog;
+using ExploreEgypt.Infrastructure.Features.Companies;
 using ExploreEgypt.Infrastructure.Identity;
 using ExploreEgypt.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -15,8 +19,13 @@ using ExploreEgypt.Application.Features.CompanyReviews.Interfaces;
 
 namespace ExploreEgypt.Infrastructure;
 
+/// <summary>Registers infrastructure services and persistence dependencies.</summary>
 public static class DependencyInjection
 {
+    /// <summary>Adds database, identity, authentication, and catalog services.</summary>
+    /// <param name="services">Application service collection.</param>
+    /// <param name="configuration">Application configuration containing the connection string.</param>
+    /// <returns>The same service collection for chaining.</returns>
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
         IConfiguration configuration)
@@ -58,6 +67,9 @@ public static class DependencyInjection
         services.AddScoped<IFavoriteService, FavoriteService>();
         services.AddScoped<IPlaceReviewService, PlaceReviewService>();
         services.AddScoped<ICompanyReviewService, CompanyReviewService>();
+        services.AddScoped<IPlaceCatalogService, PlaceCatalogService>();
+        services.AddScoped<ICompanyDocumentStorage, LocalCompanyDocumentStorage>();
+        services.AddScoped<ICompanyService, CompanyService>();
 
         return services;
     }

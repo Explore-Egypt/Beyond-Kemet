@@ -514,6 +514,56 @@ namespace ExploreEgypt.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ExploreEgypt.Domain.Entities.Marketplace.CompanyDocument", b =>
+                {
+                    b.Property<Guid>("CompanyDocumentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("DocumentType")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<long>("FileSizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("OriginalFileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("StoredFileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.HasKey("CompanyDocumentId");
+
+                    b.HasIndex("CompanyId", "DocumentType")
+                        .IsUnique();
+
+                    b.ToTable("CompanyDocuments", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_CompanyDocuments_PositiveFileSize", "[FileSizeBytes] > 0");
+
+                            t.HasCheckConstraint("CK_CompanyDocuments_ValidDocumentType", "[DocumentType] IN ('TourismLicense', 'CommercialRegistration')");
+                        });
+                });
+
             modelBuilder.Entity("ExploreEgypt.Domain.Entities.Marketplace.CompanyMember", b =>
                 {
                     b.Property<Guid>("CompanyMemberId")
@@ -1105,6 +1155,17 @@ namespace ExploreEgypt.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
+            modelBuilder.Entity("ExploreEgypt.Domain.Entities.Marketplace.CompanyDocument", b =>
+                {
+                    b.HasOne("ExploreEgypt.Domain.Entities.Marketplace.Company", "Company")
+                        .WithMany("Documents")
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+                });
+
             modelBuilder.Entity("ExploreEgypt.Domain.Entities.Marketplace.CompanyMember", b =>
                 {
                     b.HasOne("ExploreEgypt.Domain.Entities.Marketplace.Company", "Company")
@@ -1283,6 +1344,8 @@ namespace ExploreEgypt.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("ExploreEgypt.Domain.Entities.Marketplace.Company", b =>
                 {
+                    b.Navigation("Documents");
+
                     b.Navigation("Members");
 
                     b.Navigation("Reviews");

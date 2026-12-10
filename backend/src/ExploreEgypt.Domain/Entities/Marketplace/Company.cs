@@ -1,4 +1,5 @@
 using ExploreEgypt.Domain.Entities.Engagement;
+
 namespace ExploreEgypt.Domain.Entities.Marketplace;
 
 public class Company
@@ -23,6 +24,10 @@ public class Company
 
     public ICollection<Tour> Tours { get; set; }
         = new List<Tour>();
+
     public ICollection<CompanyReview> Reviews { get; set; }
         = new List<CompanyReview>();
+
+    public ICollection<CompanyDocument> Documents { get; set; }
+        = new List<CompanyDocument>();
 }
