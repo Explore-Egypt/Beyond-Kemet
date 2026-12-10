@@ -4,23 +4,32 @@ using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using ExploreEgypt.Infrastructure;
 using ExploreEgypt.Infrastructure.Identity;
+using ExploreEgypt.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using ExploreEgypt.Api;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer<BearerOpenApiTransformer>();
+    options.AddOperationTransformer<BearerOpenApiTransformer>();
+});
 
-builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
+builder.Services.AddInfrastructure(builder.Configuration);
 
 // Swagger Configuration
 builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddSwaggerGen(options =>
 {
+    var xmlFile = $"{typeof(Program).Assembly.GetName().Name}.xml";
+    options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlFile));
+
     options.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "Explore Egypt API",
@@ -145,8 +154,13 @@ await IdentityRoleSeeder.SeedRolesAsync(
 
 if (app.Environment.IsDevelopment())
 {
+    await CatalogReferenceDataSeeder.SeedAsync(app.Services);
+
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Explore Egypt API v1");
+    });
 
     app.MapOpenApi().AllowAnonymous();
 }

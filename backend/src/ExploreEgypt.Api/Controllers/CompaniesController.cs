@@ -9,6 +9,7 @@ using ExploreEgypt.Domain.Entities.Marketplace;
 
 namespace ExploreEgypt.Api.Controllers;
 
+/// <summary>Provides API endpoints for companies, tours, tour stops, and departures.</summary>
 [ApiController]
 [Route("api/companies")]
 [Authorize]
@@ -16,6 +17,8 @@ public class CompaniesController : ControllerBase
 {
     private readonly ICompanyService _companyService;
 
+    /// <summary>Initializes the controller with the company service.</summary>
+    /// <param name="companyService">Service that handles company and tour operations.</param>
     public CompaniesController(ICompanyService companyService)
     {
         _companyService = companyService;
@@ -35,6 +38,7 @@ public class CompaniesController : ControllerBase
 
     // ==================== Companies ====================
 
+    /// <summary>Registers a company and uploads its required registration documents.</summary>
     [HttpPost("register")]
     [Consumes("multipart/form-data")]
     public async Task<IActionResult> RegisterCompany(
@@ -173,6 +177,7 @@ public class CompaniesController : ControllerBase
             : "File content is invalid or does not match the file extension.";
     }
 
+    /// <summary>Retrieves the company associated with the current user.</summary>
     [HttpGet("me")]
     public async Task<IActionResult> GetMyCompany(
         CancellationToken cancellationToken)
@@ -186,6 +191,7 @@ public class CompaniesController : ControllerBase
         return result.Succeeded ? Ok(result.Data) : NotFound(result);
     }
 
+    /// <summary>Retrieves a company by its identifier.</summary>
     [HttpGet("{companyId:guid}")]
     public async Task<IActionResult> GetCompanyById(
         Guid companyId,
@@ -197,6 +203,7 @@ public class CompaniesController : ControllerBase
         return result.Succeeded ? Ok(result.Data) : NotFound(result);
     }
 
+    /// <summary>Updates company.</summary>
     [HttpPut("me")]
     public async Task<IActionResult> UpdateCompany(
         [FromBody] UpdateCompanyRequest request,
@@ -211,6 +218,7 @@ public class CompaniesController : ControllerBase
 
     // ==================== Company Members ====================
 
+    /// <summary>Retrieves the members of the current user’s company.</summary>
     [HttpGet("me/members")]
     public async Task<IActionResult> GetMembers(
         CancellationToken cancellationToken)
@@ -224,6 +232,7 @@ public class CompaniesController : ControllerBase
         return result.Succeeded ? Ok(result.Data) : BadRequest(result);
     }
 
+    /// <summary>Adds a member to the current user’s company.</summary>
     [HttpPost("me/members")]
     public async Task<IActionResult> AddMember(
         [FromBody] AddCompanyMemberRequest request,
@@ -241,6 +250,7 @@ public class CompaniesController : ControllerBase
         return StatusCode(StatusCodes.Status201Created, result);
     }
 
+    /// <summary>Removes member.</summary>
     [HttpDelete("me/members/{memberId:guid}")]
     public async Task<IActionResult> RemoveMember(
         Guid memberId,
@@ -257,6 +267,7 @@ public class CompaniesController : ControllerBase
 
     // ==================== Admin Company Documents ====================
 
+    /// <summary>Retrieves a company’s registration documents for review.</summary>
     [Authorize(Roles = "Admin")]
     [HttpGet("{companyId:guid}/documents")]
     public async Task<IActionResult> GetCompanyDocuments(
@@ -272,6 +283,7 @@ public class CompaniesController : ControllerBase
             : NotFound(result);
     }
 
+    /// <summary>Downloads a company registration document.</summary>
     [Authorize(Roles = "Admin")]
     [HttpGet("{companyId:guid}/documents/{documentId:guid}/download")]
     public async Task<IActionResult> DownloadCompanyDocument(
@@ -293,6 +305,7 @@ public class CompaniesController : ControllerBase
             result.Data.FileName);
     }
 
+    /// <summary>Records an administrator’s company verification decision.</summary>
     [Authorize(Roles = "Admin")]
     [HttpPatch("{companyId:guid}/review")]
     public async Task<IActionResult> ReviewCompany(
@@ -309,6 +322,7 @@ public class CompaniesController : ControllerBase
 
     // ==================== Tours ====================
 
+    /// <summary>Creates tour.</summary>
     [HttpPost("me/tours")]
     public async Task<IActionResult> CreateTour(
         [FromBody] CreateTourRequest request,
@@ -326,6 +340,7 @@ public class CompaniesController : ControllerBase
         return StatusCode(StatusCodes.Status201Created, result);
     }
 
+    /// <summary>Retrieves tours owned by the current user’s company.</summary>
     [HttpGet("me/tours")]
     public async Task<IActionResult> GetMyTours(
         CancellationToken cancellationToken)
@@ -339,6 +354,7 @@ public class CompaniesController : ControllerBase
         return result.Succeeded ? Ok(result.Data) : BadRequest(result);
     }
 
+    /// <summary>Retrieves published tours available to users.</summary>
     [AllowAnonymous]
     [HttpGet("tours/published")]
     public async Task<IActionResult> GetPublishedTours(
@@ -350,6 +366,7 @@ public class CompaniesController : ControllerBase
         return result.Succeeded ? Ok(result.Data) : BadRequest(result);
     }
 
+    /// <summary>Retrieves a tour by its identifier.</summary>
     [AllowAnonymous]
     [HttpGet("tours/{tourId:guid}")]
     public async Task<IActionResult> GetTourById(
@@ -362,6 +379,7 @@ public class CompaniesController : ControllerBase
         return result.Succeeded ? Ok(result.Data) : NotFound(result);
     }
 
+    /// <summary>Updates tour.</summary>
     [HttpPut("me/tours/{tourId:guid}")]
     public async Task<IActionResult> UpdateTour(
         Guid tourId,
@@ -375,6 +393,7 @@ public class CompaniesController : ControllerBase
             userId, tourId, request, cancellationToken));
     }
 
+    /// <summary>Deletes tour.</summary>
     [HttpDelete("me/tours/{tourId:guid}")]
     public async Task<IActionResult> DeleteTour(
         Guid tourId,
@@ -387,6 +406,7 @@ public class CompaniesController : ControllerBase
             userId, tourId, cancellationToken));
     }
 
+    /// <summary>Publishes tour.</summary>
     [HttpPatch("me/tours/{tourId:guid}/publish")]
     public async Task<IActionResult> PublishTour(
         Guid tourId,
@@ -399,6 +419,7 @@ public class CompaniesController : ControllerBase
             userId, tourId, true, cancellationToken));
     }
 
+    /// <summary>Unpublishes tour.</summary>
     [HttpPatch("me/tours/{tourId:guid}/unpublish")]
     public async Task<IActionResult> UnpublishTour(
         Guid tourId,
@@ -413,6 +434,7 @@ public class CompaniesController : ControllerBase
 
     // ==================== Tour Stops ====================
 
+    /// <summary>Retrieves the places included in a tour.</summary>
     [HttpGet("tours/{tourId:guid}/stops")]
     public async Task<IActionResult> GetTourStops(
         Guid tourId,
@@ -424,6 +446,7 @@ public class CompaniesController : ControllerBase
         return result.Succeeded ? Ok(result.Data) : NotFound(result);
     }
 
+    /// <summary>Adds a place as a stop on a tour.</summary>
     [HttpPost("me/tours/{tourId:guid}/stops")]
     public async Task<IActionResult> AddTourStop(
         Guid tourId,
@@ -442,6 +465,7 @@ public class CompaniesController : ControllerBase
         return StatusCode(StatusCodes.Status201Created, result);
     }
 
+    /// <summary>Updates tour stop.</summary>
     [HttpPut("me/tours/{tourId:guid}/stops/{stopId:guid}")]
     public async Task<IActionResult> UpdateTourStop(
         Guid tourId,
@@ -456,6 +480,7 @@ public class CompaniesController : ControllerBase
             userId, tourId, stopId, request, cancellationToken));
     }
 
+    /// <summary>Removes tour stop.</summary>
     [HttpDelete("me/tours/{tourId:guid}/stops/{stopId:guid}")]
     public async Task<IActionResult> RemoveTourStop(
         Guid tourId,
@@ -469,6 +494,7 @@ public class CompaniesController : ControllerBase
             userId, tourId, stopId, cancellationToken));
     }
 
+    /// <summary>Changes the order of a tour’s stops.</summary>
     [HttpPut("me/tours/{tourId:guid}/stops/reorder")]
     public async Task<IActionResult> ReorderTourStops(
         Guid tourId,
@@ -484,6 +510,7 @@ public class CompaniesController : ControllerBase
 
     // ==================== Departures ====================
 
+    /// <summary>Creates departure.</summary>
     [HttpPost("me/tours/{tourId:guid}/departures")]
     public async Task<IActionResult> CreateDeparture(
         Guid tourId,
@@ -502,6 +529,7 @@ public class CompaniesController : ControllerBase
         return StatusCode(StatusCodes.Status201Created, result);
     }
 
+    /// <summary>Retrieves departures scheduled for a tour.</summary>
     [HttpGet("tours/{tourId:guid}/departures")]
     public async Task<IActionResult> GetDepartures(
         Guid tourId,
@@ -513,6 +541,7 @@ public class CompaniesController : ControllerBase
         return result.Succeeded ? Ok(result.Data) : NotFound(result);
     }
 
+    /// <summary>Retrieves a departure by its identifier.</summary>
     [HttpGet("departures/{departureId:guid}")]
     public async Task<IActionResult> GetDepartureById(
         Guid departureId,
@@ -524,6 +553,7 @@ public class CompaniesController : ControllerBase
         return result.Succeeded ? Ok(result.Data) : NotFound(result);
     }
 
+    /// <summary>Updates departure.</summary>
     [HttpPut("me/departures/{departureId:guid}")]
     public async Task<IActionResult> UpdateDeparture(
         Guid departureId,
@@ -537,6 +567,7 @@ public class CompaniesController : ControllerBase
             userId, departureId, request, cancellationToken));
     }
 
+    /// <summary>Cancels departure.</summary>
     [HttpPatch("me/departures/{departureId:guid}/cancel")]
     public async Task<IActionResult> CancelDeparture(
         Guid departureId,
