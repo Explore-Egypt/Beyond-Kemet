@@ -6,17 +6,23 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ExploreEgypt.Api.Controllers;
 
+/// <summary>Handles public account registration, sign-in, and current-user requests.</summary>
 [ApiController]
 [Route("api/auth")]
 public class AuthController : ControllerBase
 {
     private readonly IAuthService _authService;
 
+    /// <summary>Creates the controller with the authentication service.</summary>
+    /// <param name="authService">Service used to authenticate and retrieve users.</param>
     public AuthController(IAuthService authService)
     {
         _authService = authService;
     }
 
+    /// <summary>Registers a new traveler account.</summary>
+    /// <param name="request">Account details to register.</param>
+    /// <returns>The registration result.</returns>
     [HttpPost("register")]
     [AllowAnonymous]
     public async Task<IActionResult> Register(
@@ -32,6 +38,9 @@ public class AuthController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>Authenticates a user and returns an access token.</summary>
+    /// <param name="request">Email and password credentials.</param>
+    /// <returns>The authentication result and token when successful.</returns>
     [HttpPost("login")]
     [AllowAnonymous]
     public async Task<IActionResult> Login(
@@ -47,6 +56,8 @@ public class AuthController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>Gets the profile for the authenticated user.</summary>
+    /// <returns>The current user's profile.</returns>
     [HttpGet("me")]
     [Authorize]
     public async Task<IActionResult> GetCurrentUser()

@@ -1,3 +1,4 @@
+
 using ExploreEgypt.Domain.Entities.Catalog;
 using ExploreEgypt.Domain.Entities.Engagement;
 using ExploreEgypt.Domain.Entities.Marketplace;
@@ -32,6 +33,7 @@ public class ExploreEgyptDbContext
     // Marketplace
     public DbSet<Company> Companies => Set<Company>();
     public DbSet<CompanyMember> CompanyMembers => Set<CompanyMember>();
+    public DbSet<CompanyDocument> CompanyDocuments => Set<CompanyDocument>();
     public DbSet<Tour> Tours => Set<Tour>();
     public DbSet<TourStop> TourStops => Set<TourStop>();
     public DbSet<Departure> Departures => Set<Departure>();
@@ -42,6 +44,7 @@ public class ExploreEgyptDbContext
     // Engagement
     public DbSet<PlaceReview> PlaceReviews => Set<PlaceReview>();
     public DbSet<Favorite> Favorites => Set<Favorite>();
+    public DbSet<CompanyReview> CompanyReviews => Set<CompanyReview>();
 
     // Planner
     public DbSet<Itinerary> Itineraries => Set<Itinerary>();
