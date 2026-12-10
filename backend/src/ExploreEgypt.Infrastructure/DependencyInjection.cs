@@ -1,4 +1,5 @@
 using ExploreEgypt.Application.Features.Authentication.Interfaces;
+using ExploreEgypt.Application.Features.Booking.Interfaces;
 using ExploreEgypt.Application.Features.Places.Interfaces;
 using ExploreEgypt.Application.Features.Companies.Interfaces;
 using ExploreEgypt.Application.Features.Users.Interfaces;
@@ -70,6 +71,7 @@ public static class DependencyInjection
         services.AddScoped<IPlaceCatalogService, PlaceCatalogService>();
         services.AddScoped<ICompanyDocumentStorage, LocalCompanyDocumentStorage>();
         services.AddScoped<ICompanyService, CompanyService>();
+        services.AddScoped<IBookingService, BookingService>();
 
         return services;
     }
