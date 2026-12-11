@@ -30,6 +30,14 @@ namespace ExploreEgypt.Application.Features.Booking.Interfaces
             Guid travelerId,
             CancellationToken cancellationToken = default);
 
+        /// <summary>Retrieves booking requests for tours owned by one of the signed-in user's companies.</summary>
+        /// <param name="companyUserId">The signed-in company member.</param>
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        /// <returns>The company's booking requests, or a forbidden result when the user has no company membership.</returns>
+        Task<Result<IReadOnlyList<BookingResponse>>> GetCompanyBookingsAsync(
+            Guid companyUserId,
+            CancellationToken cancellationToken = default);
+
         /// <summary>
         /// Processes a company's decision on a booking request.
         /// </summary>
