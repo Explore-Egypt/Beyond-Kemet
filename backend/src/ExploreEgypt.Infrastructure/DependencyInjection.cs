@@ -17,6 +17,8 @@ using ExploreEgypt.Application.Features.PlaceFees.Interfaces;
 using ExploreEgypt.Application.Features.Favorites.Interfaces;
 using ExploreEgypt.Application.Features.PlaceReviews.Interfaces;
 using ExploreEgypt.Application.Features.CompanyReviews.Interfaces;
+using ExploreEgypt.Application.Features.PlaceTours.Interfaces;
+using ExploreEgypt.Infrastructure.Features.PlaceTours;
 
 namespace ExploreEgypt.Infrastructure;
 
@@ -69,6 +71,7 @@ public static class DependencyInjection
         services.AddScoped<IPlaceReviewService, PlaceReviewService>();
         services.AddScoped<ICompanyReviewService, CompanyReviewService>();
         services.AddScoped<IPlaceCatalogService, PlaceCatalogService>();
+        services.AddScoped<IPlaceTourQueryService, PlaceTourQueryService>();
         services.AddScoped<ICompanyDocumentStorage, LocalCompanyDocumentStorage>();
         services.AddScoped<ICompanyService, CompanyService>();
         services.AddScoped<IBookingService, BookingService>();
