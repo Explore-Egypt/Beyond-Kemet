@@ -3,6 +3,7 @@ using ExploreEgypt.Application.Features.Facilities.Interfaces;
 using ExploreEgypt.Domain.Entities.Catalog;
 using ExploreEgypt.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using ExploreEgypt.Application.Common.Results;
 
 namespace ExploreEgypt.Infrastructure.Services;
 
@@ -39,11 +40,13 @@ public class PlaceFacilityService : IPlaceFacilityService
         return placeFacility is null ? null : Map(placeFacility);
     }
 
-    public async Task<PlaceFacilityResult> AssignAsync(AssignFacilityToPlaceRequest request, CancellationToken cancellationToken = default)
+    public async Task<Result<PlaceFacilityDto>> AssignAsync(AssignFacilityToPlaceRequest request, CancellationToken cancellationToken = default)
     {
         if (request.DistanceKm is < 0)
         {
-            return PlaceFacilityResult.Failure("Distance cannot be negative.");
+            return Result<PlaceFacilityDto>.Failure(
+                "Distance cannot be negative.",
+                errorCode: ResultErrorCode.Validation);
         }
 
         var place = await _dbContext.Places
@@ -51,7 +54,9 @@ public class PlaceFacilityService : IPlaceFacilityService
 
         if (place is null)
         {
-            return PlaceFacilityResult.Failure("Place not found.");
+            return Result<PlaceFacilityDto>.Failure(
+                "Place not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         var facility = await _dbContext.Facilities
@@ -59,7 +64,9 @@ public class PlaceFacilityService : IPlaceFacilityService
 
         if (facility is null)
         {
-            return PlaceFacilityResult.Failure("Facility not found.");
+            return Result<PlaceFacilityDto>.Failure(
+                "Facility not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         var alreadyAssigned = await _dbContext.PlaceFacilities
@@ -67,7 +74,9 @@ public class PlaceFacilityService : IPlaceFacilityService
 
         if (alreadyAssigned)
         {
-            return PlaceFacilityResult.Failure("This facility is already assigned to this place.");
+            return Result<PlaceFacilityDto>.Failure(
+                "This facility is already assigned to this place.",
+                errorCode: ResultErrorCode.Conflict);
         }
 
         var placeFacility = new PlaceFacility
@@ -78,12 +87,13 @@ public class PlaceFacilityService : IPlaceFacilityService
         };
 
         _dbContext.PlaceFacilities.Add(placeFacility);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return PlaceFacilityResult.Success(Map(placeFacility), "Facility assigned to place successfully.");
+        return Result<PlaceFacilityDto>.Success(Map(placeFacility), "Facility assigned to place successfully.");
     }
 
-    public async Task<PlaceFacilityResult> UpdateAsync(Guid placeFacilityId, UpdatePlaceFacilityRequest request, CancellationToken cancellationToken = default)
+    public async Task<Result<PlaceFacilityDto>> UpdateAsync(Guid placeFacilityId, UpdatePlaceFacilityRequest request, CancellationToken cancellationToken = default)
     {
         var placeFacility = await _dbContext.PlaceFacilities
             .Include(x => x.Place)
@@ -92,22 +102,26 @@ public class PlaceFacilityService : IPlaceFacilityService
 
         if (placeFacility is null)
         {
-            return PlaceFacilityResult.Failure("Place facility not found.");
+            return Result<PlaceFacilityDto>.Failure(
+                "Place facility not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         if (request.DistanceKm is < 0)
         {
-            return PlaceFacilityResult.Failure("Distance cannot be negative.");
+            return Result<PlaceFacilityDto>.Failure(
+                "Distance cannot be negative.",
+                errorCode: ResultErrorCode.Validation);
         }
 
         placeFacility.DistanceKm = request.DistanceKm;
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return PlaceFacilityResult.Success(Map(placeFacility), "Place facility updated successfully.");
+        return Result<PlaceFacilityDto>.Success(Map(placeFacility), "Place facility updated successfully.");
     }
 
-    public async Task<PlaceFacilityResult> RemoveAsync(Guid placeFacilityId, CancellationToken cancellationToken = default)
+    public async Task<Result<PlaceFacilityDto>> RemoveAsync(Guid placeFacilityId, CancellationToken cancellationToken = default)
     {
         var placeFacility = await _dbContext.PlaceFacilities
             .Include(x => x.Place)
@@ -116,15 +130,18 @@ public class PlaceFacilityService : IPlaceFacilityService
 
         if (placeFacility is null)
         {
-            return PlaceFacilityResult.Failure("Place facility not found.");
+            return Result<PlaceFacilityDto>.Failure(
+                "Place facility not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         var dto = Map(placeFacility);
 
         _dbContext.PlaceFacilities.Remove(placeFacility);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return PlaceFacilityResult.Success(dto, "Facility removed from place successfully.");
+        return Result<PlaceFacilityDto>.Success(dto, "Facility removed from place successfully.");
     }
 
     private static PlaceFacilityDto Map(PlaceFacility placeFacility)

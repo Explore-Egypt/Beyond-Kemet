@@ -8,7 +8,7 @@ namespace ExploreEgypt.Api.Controllers;
 [ApiController]
 [Route("api/place-facilities")]
 [Authorize]
-public class PlaceFacilitiesController : ControllerBase
+public class PlaceFacilitiesController : ApiControllerBase
 {
     private readonly IPlaceFacilityService _placeFacilityService;
 
@@ -44,7 +44,7 @@ public class PlaceFacilitiesController : ControllerBase
     {
         var result = await _placeFacilityService.AssignAsync(request, cancellationToken);
 
-        return result.Succeeded ? Ok(result) : BadRequest(result);
+        return HandleResult(result);
     }
 
     [HttpPut("{id:guid}")]
@@ -53,7 +53,7 @@ public class PlaceFacilitiesController : ControllerBase
     {
         var result = await _placeFacilityService.UpdateAsync(id, request, cancellationToken);
 
-        return result.Succeeded ? Ok(result) : BadRequest(result);
+        return HandleResult(result);
     }
 
     [HttpDelete("{id:guid}")]
@@ -62,6 +62,6 @@ public class PlaceFacilitiesController : ControllerBase
     {
         var result = await _placeFacilityService.RemoveAsync(id, cancellationToken);
 
-        return result.Succeeded ? Ok(result) : BadRequest(result);
+        return HandleResult(result);
     }
 }
