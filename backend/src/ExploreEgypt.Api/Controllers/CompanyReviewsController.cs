@@ -19,6 +19,7 @@ public class CompanyReviewsController : ControllerBase
     }
 
     [HttpGet("/api/companies/{companyId:guid}/reviews")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetByCompany(Guid companyId, CancellationToken cancellationToken)
     {
         var reviews = await _companyReviewService.GetByCompanyAsync(companyId, cancellationToken);

@@ -19,6 +19,7 @@ public class PlaceReviewsController : ControllerBase
     }
 
     [HttpGet("/api/places/{placeId:guid}/reviews")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetByPlace(Guid placeId, CancellationToken cancellationToken)
     {
         var reviews = await _placeReviewService.GetByPlaceAsync(placeId, cancellationToken);

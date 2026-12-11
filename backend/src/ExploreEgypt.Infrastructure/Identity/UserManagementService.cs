@@ -173,6 +173,30 @@ public class UserManagementService : IUserManagementService
             TotalPages = totalPages
         };
     }
+
+    public async Task<int> CountUsersInRoleAsync(
+        string roleName,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(roleName))
+        {
+            return 0;
+        }
+
+        var roleId = await _dbContext.Roles
+            .AsNoTracking()
+            .Where(role => role.Name == roleName)
+            .Select(role => role.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (roleId == Guid.Empty)
+        {
+            return 0;
+        }
+
+        return await _dbContext.UserRoles
+            .CountAsync(userRole => userRole.RoleId == roleId, cancellationToken);
+    }
     public async Task<UserManagementResponse?> GetUserByIdAsync(
         Guid userId,
         CancellationToken cancellationToken = default)

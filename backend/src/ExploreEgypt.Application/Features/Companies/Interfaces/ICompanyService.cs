@@ -27,6 +27,20 @@ public interface ICompanyService
         Guid companyId,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Lists companies for administrator review and status tracking.</summary>
+    Task<AdminManagementPageDto<AdminCompanyManagementDto>> GetCompaniesForManagementAsync(
+        CompanyVerificationStatus? status,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Lists published and unpublished tours for administrator tracking.</summary>
+    Task<AdminManagementPageDto<AdminTourManagementDto>> GetToursForManagementAsync(
+        bool? isPublished,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default);
+
     /// <summary>Updates the company associated with a user.</summary>
     Task<OperationResult> UpdateCompanyAsync(
         Guid userId,
@@ -85,6 +99,14 @@ public interface ICompanyService
 
     /// <summary>Retrieves tours that are published for public discovery.</summary>
     Task<DataResult<List<TourDto>>> GetPublishedToursAsync(
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Gets upcoming available departures for published tours that visit a place.</summary>
+    /// <param name="placeId">Identifier of the place included as a tour stop.</param>
+    /// <param name="cancellationToken">Token used to cancel the query.</param>
+    /// <returns>Published tour departures that are open, upcoming, and have seats remaining.</returns>
+    Task<DataResult<List<PlaceTourDto>>> GetAvailableToursForPlaceAsync(
+        Guid placeId,
         CancellationToken cancellationToken = default);
 
     /// <summary>Retrieves a tour by its identifier.</summary>
