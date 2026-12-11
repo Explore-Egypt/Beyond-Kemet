@@ -1,10 +1,7 @@
-﻿
-using System.Security.Claims;
-using ExploreEgypt.Application.Features.Booking.DTOs;
+﻿using ExploreEgypt.Application.Features.Booking.DTOs;
 using ExploreEgypt.Application.Features.Booking.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using ExploreEgypt.Application.Common.Results;
 
 namespace ExploreEgypt.Api.Controllers;
 
@@ -14,7 +11,7 @@ namespace ExploreEgypt.Api.Controllers;
 [ApiController]
 [Route("api")]
 [Authorize]
-public class BookingsController : ControllerBase
+public class BookingsController : ApiControllerBase
 {
     private readonly IBookingService _bookingService;
 
@@ -99,17 +96,6 @@ public class BookingsController : ControllerBase
         return HandleResult(result);
     }
 
-    /// <summary>
-    /// Attempts to retrieve the authenticated user's identifier.
-    /// </summary>
-    /// <param name="userId">The parsed user identifier.</param>
-    /// <returns>True if the identifier is valid; otherwise, false.</returns>
-    private bool TryGetCurrentUserId(out Guid userId)
-    {
-        var value = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-        return Guid.TryParse(value, out userId);
-    }
 
 
 
@@ -140,28 +126,5 @@ public class BookingsController : ControllerBase
 
 
 
-    /// <summary>
-    /// Converts an application result into the appropriate HTTP response.
-    /// </summary>
-    /// <typeparam name="T">The type of data returned by the operation.</typeparam>
-    /// <param name="result">The application operation result.</param>
-    /// <returns>The corresponding HTTP response.</returns>
-    private IActionResult HandleResult<T>(Result<T> result)
-    {
-        if (result.Succeeded)
-        {
-            return Ok(result);
-        }
-
-        return result.ErrorCode switch
-        {
-            ResultErrorCode.Validation => BadRequest(result),
-            ResultErrorCode.NotFound => NotFound(result),
-            ResultErrorCode.Forbidden => StatusCode(
-                StatusCodes.Status403Forbidden,
-                result),
-            ResultErrorCode.Conflict => Conflict(result),
-            _ => BadRequest(result)
-        };
-    }
+   
 }
