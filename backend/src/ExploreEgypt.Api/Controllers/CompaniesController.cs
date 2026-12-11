@@ -223,7 +223,7 @@ public class CompaniesController : ApiControllerBase
         var result = await _companyService.GetMembersAsync(
             userId, cancellationToken);
 
-        return result.Succeeded ? Ok(result.Data) : BadRequest(result);
+        return result.Succeeded ? Ok(result.Data) : HandleResult(result);
     }
 
     /// <summary>Adds a member to the current user’s company.</summary>
@@ -239,7 +239,7 @@ public class CompaniesController : ApiControllerBase
             userId, request, cancellationToken);
 
         if (!result.Succeeded)
-            return BadRequest(result);
+            return HandleResult(result);
 
         return StatusCode(StatusCodes.Status201Created, result);
     }
@@ -274,7 +274,7 @@ public class CompaniesController : ApiControllerBase
 
         return result.Succeeded
             ? Ok(result.Data)
-            : NotFound(result);
+            : HandleResult(result);
     }
 
     /// <summary>Downloads a company registration document.</summary>
@@ -291,7 +291,7 @@ public class CompaniesController : ApiControllerBase
             cancellationToken);
 
         if (!result.Succeeded || result.Data is null)
-            return NotFound(result);
+            return HandleResult(result);
 
         return File(
             result.Data.Content,

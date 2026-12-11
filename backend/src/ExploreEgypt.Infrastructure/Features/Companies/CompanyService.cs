@@ -220,15 +220,16 @@ public class CompanyService : ICompanyService
     // Company Members
     // =========================
 
-    public async Task<DataResult<List<CompanyMemberDto>>> GetMembersAsync(
-        Guid userId,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<List<CompanyMemberDto>>> GetMembersAsync(
+    Guid userId,
+    CancellationToken cancellationToken = default)
     {
         var companyId = await GetMemberCompanyIdAsync(userId, cancellationToken);
 
         if (companyId is null)
-            return DataResult<List<CompanyMemberDto>>.Failure(
-                "You are not a member of any company.");
+            return Result<List<CompanyMemberDto>>.Failure(
+                "You are not a member of any company.",
+                errorCode: ResultErrorCode.NotFound);
 
         var members = await _context.CompanyMembers
             .Where(cm => cm.CompanyId == companyId.Value)
@@ -243,25 +244,30 @@ public class CompanyService : ICompanyService
             })
             .ToListAsync(cancellationToken);
 
-        return DataResult<List<CompanyMemberDto>>.Success(members);
+        return Result<List<CompanyMemberDto>>.Success(members);
     }
 
-    public async Task<OperationResult> AddMemberAsync(
-        Guid userId,
-        AddCompanyMemberRequest request,
-        CancellationToken cancellationToken = default)
+    
+
+    public async Task<Result<bool>> AddMemberAsync(
+     Guid userId,
+     AddCompanyMemberRequest request,
+     CancellationToken cancellationToken = default)
     {
         var company = await GetPrimaryCompanyAsync(userId, cancellationToken);
 
         if (company is null)
-            return OperationResult.Failure(
-                "Only the primary contact can add company members.");
+            return Result<bool>.Failure(
+                "Only the primary contact can add company members.",
+                errorCode: ResultErrorCode.Forbidden);
 
         var userExists = await _context.Users
             .AnyAsync(u => u.Id == request.UserId, cancellationToken);
 
         if (!userExists)
-            return OperationResult.Failure("User not found.");
+            return Result<bool>.Failure(
+                "User not found.",
+                errorCode: ResultErrorCode.NotFound);
 
         var alreadyMember = await _context.CompanyMembers
             .AnyAsync(cm =>
@@ -270,8 +276,9 @@ public class CompanyService : ICompanyService
                 cancellationToken);
 
         if (alreadyMember)
-            return OperationResult.Failure(
-                "This user is already a company member.");
+            return Result<bool>.Failure(
+                "This user is already a company member.",
+                errorCode: ResultErrorCode.Conflict);
 
         _context.CompanyMembers.Add(new CompanyMember
         {
@@ -284,19 +291,22 @@ public class CompanyService : ICompanyService
 
         await _context.SaveChangesAsync(cancellationToken);
 
-        return OperationResult.Success("Member added successfully.");
+        return Result<bool>.Success(true, "Member added successfully.");
     }
 
-    public async Task<OperationResult> RemoveMemberAsync(
-        Guid userId,
-        Guid memberId,
-        CancellationToken cancellationToken = default)
+
+
+    public async Task<Result<bool>> RemoveMemberAsync(
+    Guid userId,
+    Guid memberId,
+    CancellationToken cancellationToken = default)
     {
         var company = await GetPrimaryCompanyAsync(userId, cancellationToken);
 
         if (company is null)
-            return OperationResult.Failure(
-                "Only the primary contact can remove members.");
+            return Result<bool>.Failure(
+                "Only the primary contact can remove members.",
+                errorCode: ResultErrorCode.Forbidden);
 
         var member = await _context.CompanyMembers
             .FirstOrDefaultAsync(cm =>
@@ -305,32 +315,36 @@ public class CompanyService : ICompanyService
                 cancellationToken);
 
         if (member is null)
-            return OperationResult.Failure("Company member not found.");
+            return Result<bool>.Failure(
+                "Company member not found.",
+                errorCode: ResultErrorCode.NotFound);
 
         if (member.IsPrimaryContact)
-            return OperationResult.Failure(
-                "The primary contact cannot be removed.");
+            return Result<bool>.Failure(
+                "The primary contact cannot be removed.",
+                errorCode: ResultErrorCode.Conflict);
 
         _context.CompanyMembers.Remove(member);
+
         await _context.SaveChangesAsync(cancellationToken);
 
-        return OperationResult.Success("Member removed successfully.");
+        return Result<bool>.Success(true, "Member removed successfully.");
     }
-
     // =========================
     // Company Verification
     // =========================
 
-    public async Task<DataResult<List<CompanyDocumentDto>>> GetCompanyDocumentsAsync(
-        Guid companyId,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<List<CompanyDocumentDto>>> GetCompanyDocumentsAsync(
+    Guid companyId,
+    CancellationToken cancellationToken = default)
     {
         var companyExists = await _context.Companies
             .AnyAsync(c => c.CompanyId == companyId, cancellationToken);
 
         if (!companyExists)
-            return DataResult<List<CompanyDocumentDto>>.Failure(
-                "Company not found.");
+            return Result<List<CompanyDocumentDto>>.Failure(
+                "Company not found.",
+                errorCode: ResultErrorCode.NotFound);
 
         var documents = await _context.CompanyDocuments
             .Where(d => d.CompanyId == companyId)
@@ -347,13 +361,13 @@ public class CompanyService : ICompanyService
             })
             .ToListAsync(cancellationToken);
 
-        return DataResult<List<CompanyDocumentDto>>.Success(documents);
+        return Result<List<CompanyDocumentDto>>.Success(documents);
     }
 
-    public async Task<DataResult<CompanyDocumentDownloadDto>> DownloadCompanyDocumentAsync(
-        Guid companyId,
-        Guid documentId,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<CompanyDocumentDownloadDto>> DownloadCompanyDocumentAsync(
+    Guid companyId,
+    Guid documentId,
+    CancellationToken cancellationToken = default)
     {
         var document = await _context.CompanyDocuments
             .FirstOrDefaultAsync(
@@ -362,8 +376,9 @@ public class CompanyService : ICompanyService
                 cancellationToken);
 
         if (document is null)
-            return DataResult<CompanyDocumentDownloadDto>.Failure(
-                "Company document not found.");
+            return Result<CompanyDocumentDownloadDto>.Failure(
+                "Company document not found.",
+                errorCode: ResultErrorCode.NotFound);
 
         var stream = await _documentStorage.OpenReadAsync(
             companyId,
@@ -371,10 +386,11 @@ public class CompanyService : ICompanyService
             cancellationToken);
 
         if (stream is null)
-            return DataResult<CompanyDocumentDownloadDto>.Failure(
-                "The document file could not be found in storage.");
+            return Result<CompanyDocumentDownloadDto>.Failure(
+                "The document file could not be found in storage.",
+                errorCode: ResultErrorCode.NotFound);
 
-        return DataResult<CompanyDocumentDownloadDto>.Success(
+        return Result<CompanyDocumentDownloadDto>.Success(
             new CompanyDocumentDownloadDto
             {
                 Content = stream,
@@ -383,17 +399,18 @@ public class CompanyService : ICompanyService
             });
     }
 
-    public async Task<OperationResult> ReviewCompanyAsync(
-        Guid adminId,
-        Guid companyId,
-        ReviewCompanyRequest request,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<bool>> ReviewCompanyAsync(
+      Guid adminId,
+      Guid companyId,
+      ReviewCompanyRequest request,
+      CancellationToken cancellationToken = default)
     {
         if (request.Status is not CompanyVerificationStatus.Approved
             and not CompanyVerificationStatus.Rejected)
         {
-            return OperationResult.Failure(
-                "The review status must be Approved or Rejected.");
+            return Result<bool>.Failure(
+                "The review status must be Approved or Rejected.",
+                errorCode: ResultErrorCode.Validation);
         }
 
         var company = await _context.Companies
@@ -402,11 +419,14 @@ public class CompanyService : ICompanyService
                 cancellationToken);
 
         if (company is null)
-            return OperationResult.Failure("Company not found.");
+            return Result<bool>.Failure(
+                "Company not found.",
+                errorCode: ResultErrorCode.NotFound);
 
         if (company.VerificationStatus != CompanyVerificationStatus.Pending)
-            return OperationResult.Failure(
-                "This company has already been reviewed.");
+            return Result<bool>.Failure(
+                "This company has already been reviewed.",
+                errorCode: ResultErrorCode.Conflict);
 
         if (request.Status == CompanyVerificationStatus.Approved)
         {
@@ -424,8 +444,9 @@ public class CompanyService : ICompanyService
 
             if (!hasTourismLicense || !hasCommercialRegistration)
             {
-                return OperationResult.Failure(
-                    "Company cannot be approved without both required documents.");
+                return Result<bool>.Failure(
+                    "Company cannot be approved without both required documents.",
+                    errorCode: ResultErrorCode.Conflict);
             }
 
             var ownerUserId = await _context.CompanyMembers
@@ -435,8 +456,9 @@ public class CompanyService : ICompanyService
 
             if (ownerUserId == Guid.Empty)
             {
-                return OperationResult.Failure(
-                    "Company cannot be approved without a primary contact.");
+                return Result<bool>.Failure(
+                    "Company cannot be approved without a primary contact.",
+                    errorCode: ResultErrorCode.Conflict);
             }
 
             var owner = await _userManager.FindByIdAsync(
@@ -444,37 +466,41 @@ public class CompanyService : ICompanyService
 
             if (owner is null)
             {
-                return OperationResult.Failure(
-                    "The company owner account was not found.");
+                return Result<bool>.Failure(
+                    "The company owner account was not found.",
+                    errorCode: ResultErrorCode.NotFound);
             }
 
             var roleResult = await _userManager.AddToRoleAsync(owner, "Company");
 
             if (!roleResult.Succeeded)
             {
-                return OperationResult.Failure(
-                    "The Company role could not be assigned to the owner.");
+                return Result<bool>.Failure(
+                    "The Company role could not be assigned to the owner.",
+                    errorCode: ResultErrorCode.Validation);
             }
 
             var stampResult = await _userManager.UpdateSecurityStampAsync(owner);
 
             if (!stampResult.Succeeded)
             {
-                return OperationResult.Failure(
-                    "The owner's existing tokens could not be invalidated.");
+                return Result<bool>.Failure(
+                    "The owner's existing tokens could not be invalidated.",
+                    errorCode: ResultErrorCode.Validation);
             }
         }
 
         company.VerificationStatus = request.Status;
+
         company.ReviewedByUserId = adminId;
+
         company.ReviewedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync(cancellationToken);
 
-        return OperationResult.Success(
+        return Result<bool>.Success(true,
             $"Company {request.Status.ToString().ToLowerInvariant()} successfully.");
     }
-
 
     // =========================
     // Tours
