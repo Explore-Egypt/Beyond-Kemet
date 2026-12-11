@@ -8,6 +8,7 @@ using ExploreEgypt.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using ExploreEgypt.Api;
+using ExploreEgypt.Api.Middlewares;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 
@@ -146,7 +147,7 @@ builder.Services.AddAuthorization(options =>
 });
 
 var app = builder.Build();
-
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 await IdentityRoleSeeder.SeedRolesAsync(
     app.Services,
     app.Configuration,

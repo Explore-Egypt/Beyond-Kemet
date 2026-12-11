@@ -1,5 +1,6 @@
 ﻿
 using ExploreEgypt.Application.Features.Companies.DTOs;
+using ExploreEgypt.Application.Common.Results;
 using ExploreEgypt.Domain.Entities.Marketplace;
 
 
@@ -10,20 +11,18 @@ public interface ICompanyService
 {
     // Companies
     /// <summary>Registers a company for a user and stores the required licenses.</summary>
-    Task<CompanyResult> RegisterCompanyAsync(
+    Task<Result<Guid>> RegisterCompanyAsync(
+      Guid userId,
+      CreateCompanyRequest request,
+      CompanyDocumentUpload tourismLicense,
+      CompanyDocumentUpload commercialRegistration,
+      CancellationToken cancellationToken = default);
+
+    Task<Result<CompanyDetailsDto>> GetMyCompanyAsync(
         Guid userId,
-        CreateCompanyRequest request,
-        CompanyDocumentUpload tourismLicense,
-        CompanyDocumentUpload commercialRegistration,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Retrieves the company associated with a user.</summary>
-    Task<DataResult<CompanyDetailsDto>> GetMyCompanyAsync(
-        Guid userId,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>Retrieves a company by its identifier.</summary>
-    Task<DataResult<CompanyDetailsDto>> GetCompanyByIdAsync(
+    Task<Result<CompanyDetailsDto>> GetCompanyByIdAsync(
         Guid companyId,
         CancellationToken cancellationToken = default);
 
@@ -42,63 +41,55 @@ public interface ICompanyService
         CancellationToken cancellationToken = default);
 
     /// <summary>Updates the company associated with a user.</summary>
-    Task<OperationResult> UpdateCompanyAsync(
+    Task<Result<bool>> UpdateCompanyAsync(
         Guid userId,
         UpdateCompanyRequest request,
         CancellationToken cancellationToken = default);
 
     // Company Members
     /// <summary>Retrieves the members of a user's company.</summary>
-    Task<DataResult<List<CompanyMemberDto>>> GetMembersAsync(
-        Guid userId,
-        CancellationToken cancellationToken = default);
+    Task<Result<List<CompanyMemberDto>>> GetMembersAsync(
+    Guid userId,
+    CancellationToken cancellationToken = default);
 
-    /// <summary>Adds a member to a user's company.</summary>
-    Task<OperationResult> AddMemberAsync(
+    Task<Result<bool>> AddMemberAsync(
         Guid userId,
         AddCompanyMemberRequest request,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Removes a member from a user's company.</summary>
-    Task<OperationResult> RemoveMemberAsync(
+    Task<Result<bool>> RemoveMemberAsync(
         Guid userId,
         Guid memberId,
         CancellationToken cancellationToken = default);
 
-    // Company Verification
-
-    /// <summary>Retrieves the verification documents for a company.</summary>
-    Task<DataResult<List<CompanyDocumentDto>>> GetCompanyDocumentsAsync(
+    Task<Result<List<CompanyDocumentDto>>> GetCompanyDocumentsAsync(
         Guid companyId,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Downloads a verification document belonging to a company.</summary>
-    Task<DataResult<CompanyDocumentDownloadDto>> DownloadCompanyDocumentAsync(
+    Task<Result<CompanyDocumentDownloadDto>> DownloadCompanyDocumentAsync(
         Guid companyId,
         Guid documentId,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Records an administrator's verification decision for a company.</summary>
-    Task<OperationResult> ReviewCompanyAsync(
+    Task<Result<bool>> ReviewCompanyAsync(
         Guid adminId,
         Guid companyId,
         ReviewCompanyRequest request,
         CancellationToken cancellationToken = default);
-
     // Tours
     /// <summary>Creates a tour for a user's company.</summary>
-    Task<DataResult<Guid>> CreateTourAsync(
+    Task<Result<Guid>> CreateTourAsync(
         Guid userId,
         CreateTourRequest request,
         CancellationToken cancellationToken = default);
 
     /// <summary>Retrieves tours belonging to a user's company.</summary>
-    Task<DataResult<List<TourDto>>> GetMyToursAsync(
+    Task<Result<List<TourDto>>> GetMyToursAsync(
         Guid userId,
         CancellationToken cancellationToken = default);
 
     /// <summary>Retrieves tours that are published for public discovery.</summary>
-    Task<DataResult<List<TourDto>>> GetPublishedToursAsync(
+    Task<Result<List<TourDto>>> GetPublishedToursAsync(
         CancellationToken cancellationToken = default);
 
     /// <summary>Gets upcoming available departures for published tours that visit a place.</summary>
@@ -110,25 +101,25 @@ public interface ICompanyService
         CancellationToken cancellationToken = default);
 
     /// <summary>Retrieves a tour by its identifier.</summary>
-    Task<DataResult<TourDto>> GetTourByIdAsync(
+    Task<Result<TourDto>> GetTourByIdAsync(
         Guid tourId,
         CancellationToken cancellationToken = default);
 
     /// <summary>Updates a tour owned by a user's company.</summary>
-    Task<OperationResult> UpdateTourAsync(
+    Task<Result<bool>> UpdateTourAsync(
         Guid userId,
         Guid tourId,
         UpdateTourRequest request,
         CancellationToken cancellationToken = default);
 
     /// <summary>Deletes a tour owned by a user's company.</summary>
-    Task<OperationResult> DeleteTourAsync(
+    Task<Result<bool>> DeleteTourAsync(
         Guid userId,
         Guid tourId,
         CancellationToken cancellationToken = default);
 
     /// <summary>Changes whether a tour owned by a user's company is published.</summary>
-    Task<OperationResult> SetTourPublishedAsync(
+    Task<Result<bool>> SetTourPublishedAsync(
         Guid userId,
         Guid tourId,
         bool isPublished,

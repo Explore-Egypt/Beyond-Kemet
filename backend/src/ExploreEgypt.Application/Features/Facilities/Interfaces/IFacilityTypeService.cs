@@ -1,5 +1,5 @@
 ﻿using ExploreEgypt.Application.Features.Facilities.DTOs;
-
+using ExploreEgypt.Application.Common.Results;
 namespace ExploreEgypt.Application.Features.Facilities.Interfaces;
 
 public interface IFacilityTypeService
@@ -8,9 +8,7 @@ public interface IFacilityTypeService
 
     Task<FacilityTypeDto?> GetByIdAsync(int facilityTypeId, CancellationToken cancellationToken = default);
 
-    Task<FacilityTypeResult> CreateAsync(CreateFacilityTypeRequest request, CancellationToken cancellationToken = default);
-
-    Task<FacilityTypeResult> UpdateAsync(int facilityTypeId, UpdateFacilityTypeRequest request, CancellationToken cancellationToken = default);
-
-    Task<FacilityTypeResult> DeleteAsync(int facilityTypeId, CancellationToken cancellationToken = default);
+    Task<Result<FacilityTypeDto>> CreateAsync(CreateFacilityTypeRequest request, CancellationToken cancellationToken = default);
+    Task<Result<FacilityTypeDto>> UpdateAsync(int facilityTypeId, UpdateFacilityTypeRequest request, CancellationToken cancellationToken = default);
+    Task<Result<FacilityTypeDto>> DeleteAsync(int facilityTypeId, CancellationToken cancellationToken = default);
 }

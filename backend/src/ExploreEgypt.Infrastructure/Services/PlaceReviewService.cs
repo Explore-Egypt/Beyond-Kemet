@@ -3,6 +3,7 @@ using ExploreEgypt.Application.Features.PlaceReviews.Interfaces;
 using ExploreEgypt.Domain.Entities.Engagement;
 using ExploreEgypt.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using ExploreEgypt.Application.Common.Results;
 
 namespace ExploreEgypt.Infrastructure.Services;
 
@@ -39,11 +40,13 @@ public class PlaceReviewService : IPlaceReviewService
         return review is null ? null : Map(review);
     }
 
-    public async Task<PlaceReviewResult> CreateAsync(Guid userId, CreatePlaceReviewRequest request, CancellationToken cancellationToken = default)
+    public async Task<Result<PlaceReviewDto>> CreateAsync(Guid userId, CreatePlaceReviewRequest request, CancellationToken cancellationToken = default)
     {
         if (request.Rating < 1 || request.Rating > 5)
         {
-            return PlaceReviewResult.Failure("Rating must be between 1 and 5.");
+            return Result<PlaceReviewDto>.Failure(
+                "Rating must be between 1 and 5.",
+                errorCode: ResultErrorCode.Validation);
         }
 
         var place = await _dbContext.Places
@@ -51,18 +54,26 @@ public class PlaceReviewService : IPlaceReviewService
 
         if (place is null)
         {
-            return PlaceReviewResult.Failure("Place not found.");
+            return Result<PlaceReviewDto>.Failure(
+                "Place not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
+
         if (!place.IsPublished)
         {
-            return PlaceReviewResult.Failure("This place is not published.");
+            return Result<PlaceReviewDto>.Failure(
+                "This place is not published.",
+                errorCode: ResultErrorCode.Conflict);
         }
+
         var alreadyReviewed = await _dbContext.PlaceReviews
             .AnyAsync(x => x.PlaceId == request.PlaceId && x.UserId == userId, cancellationToken);
 
         if (alreadyReviewed)
         {
-            return PlaceReviewResult.Failure("You have already reviewed this place.");
+            return Result<PlaceReviewDto>.Failure(
+                "You have already reviewed this place.",
+                errorCode: ResultErrorCode.Conflict);
         }
 
         var review = new PlaceReview
@@ -75,12 +86,13 @@ public class PlaceReviewService : IPlaceReviewService
         };
 
         _dbContext.PlaceReviews.Add(review);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return PlaceReviewResult.Success(Map(review), "Review created successfully.");
+        return Result<PlaceReviewDto>.Success(Map(review), "Review created successfully.");
     }
 
-    public async Task<PlaceReviewResult> UpdateAsync(Guid userId, Guid reviewId, UpdatePlaceReviewRequest request, CancellationToken cancellationToken = default)
+    public async Task<Result<PlaceReviewDto>> UpdateAsync(Guid userId, Guid reviewId, UpdatePlaceReviewRequest request, CancellationToken cancellationToken = default)
     {
         var review = await _dbContext.PlaceReviews
             .Include(x => x.Place)
@@ -88,17 +100,23 @@ public class PlaceReviewService : IPlaceReviewService
 
         if (review is null)
         {
-            return PlaceReviewResult.Failure("Review not found.");
+            return Result<PlaceReviewDto>.Failure(
+                "Review not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         if (review.UserId != userId)
         {
-            return PlaceReviewResult.Failure("You can only update your own review.");
+            return Result<PlaceReviewDto>.Failure(
+                "You can only update your own review.",
+                errorCode: ResultErrorCode.Forbidden);
         }
 
         if (request.Rating < 1 || request.Rating > 5)
         {
-            return PlaceReviewResult.Failure("Rating must be between 1 and 5.");
+            return Result<PlaceReviewDto>.Failure(
+                "Rating must be between 1 and 5.",
+                errorCode: ResultErrorCode.Validation);
         }
 
         review.Rating = request.Rating;
@@ -106,10 +124,10 @@ public class PlaceReviewService : IPlaceReviewService
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return PlaceReviewResult.Success(Map(review), "Review updated successfully.");
+        return Result<PlaceReviewDto>.Success(Map(review), "Review updated successfully.");
     }
 
-    public async Task<PlaceReviewResult> DeleteAsync(Guid userId, Guid reviewId, CancellationToken cancellationToken = default)
+    public async Task<Result<PlaceReviewDto>> DeleteAsync(Guid userId, Guid reviewId, CancellationToken cancellationToken = default)
     {
         var review = await _dbContext.PlaceReviews
             .Include(x => x.Place)
@@ -117,29 +135,36 @@ public class PlaceReviewService : IPlaceReviewService
 
         if (review is null)
         {
-            return PlaceReviewResult.Failure("Review not found.");
+            return Result<PlaceReviewDto>.Failure(
+                "Review not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         if (review.UserId != userId)
         {
-            return PlaceReviewResult.Failure("You can only delete your own review.");
+            return Result<PlaceReviewDto>.Failure(
+                "You can only delete your own review.",
+                errorCode: ResultErrorCode.Forbidden);
         }
 
         var dto = Map(review);
 
         _dbContext.PlaceReviews.Remove(review);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return PlaceReviewResult.Success(dto, "Review deleted successfully.");
+        return Result<PlaceReviewDto>.Success(dto, "Review deleted successfully.");
     }
 
-    public async Task<PlaceReviewResult> UpdateStatusAsync(Guid reviewId, UpdatePlaceReviewStatusRequest request, CancellationToken cancellationToken = default)
+    public async Task<Result<PlaceReviewDto>> UpdateStatusAsync(Guid reviewId, UpdatePlaceReviewStatusRequest request, CancellationToken cancellationToken = default)
     {
         var status = request.Status.Trim();
 
         if (!PlaceReviewStatuses.IsValid(status))
         {
-            return PlaceReviewResult.Failure("Invalid review status.");
+            return Result<PlaceReviewDto>.Failure(
+                "Invalid review status.",
+                errorCode: ResultErrorCode.Validation);
         }
 
         var review = await _dbContext.PlaceReviews
@@ -148,14 +173,16 @@ public class PlaceReviewService : IPlaceReviewService
 
         if (review is null)
         {
-            return PlaceReviewResult.Failure("Review not found.");
+            return Result<PlaceReviewDto>.Failure(
+                "Review not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         review.Status = status;
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return PlaceReviewResult.Success(Map(review), "Review status updated successfully.");
+        return Result<PlaceReviewDto>.Success(Map(review), "Review status updated successfully.");
     }
 
     private static PlaceReviewDto Map(PlaceReview review)

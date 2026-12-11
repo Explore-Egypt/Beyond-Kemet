@@ -8,7 +8,7 @@ namespace ExploreEgypt.Api.Controllers;
 [ApiController]
 [Route("api/place-fees")]
 [Authorize]
-public class PlaceFeesController : ControllerBase
+public class PlaceFeesController : ApiControllerBase
 {
     private readonly IPlaceFeeService _placeFeeService;
 
@@ -44,7 +44,7 @@ public class PlaceFeesController : ControllerBase
     {
         var result = await _placeFeeService.CreateAsync(request, cancellationToken);
 
-        return result.Succeeded ? Ok(result) : BadRequest(result);
+        return HandleResult(result);
     }
 
     [HttpPut("{id:guid}")]
@@ -53,7 +53,7 @@ public class PlaceFeesController : ControllerBase
     {
         var result = await _placeFeeService.UpdateAsync(id, request, cancellationToken);
 
-        return result.Succeeded ? Ok(result) : BadRequest(result);
+        return HandleResult(result);
     }
 
     [HttpDelete("{id:guid}")]
@@ -62,6 +62,6 @@ public class PlaceFeesController : ControllerBase
     {
         var result = await _placeFeeService.DeleteAsync(id, cancellationToken);
 
-        return result.Succeeded ? Ok(result) : BadRequest(result);
+        return HandleResult(result);
     }
 }

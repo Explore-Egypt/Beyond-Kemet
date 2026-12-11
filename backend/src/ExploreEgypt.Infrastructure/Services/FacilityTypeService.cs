@@ -3,6 +3,7 @@ using ExploreEgypt.Application.Features.Facilities.Interfaces;
 using ExploreEgypt.Domain.Entities.Catalog;
 using ExploreEgypt.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using ExploreEgypt.Application.Common.Results;
 
 namespace ExploreEgypt.Infrastructure.Services;
 
@@ -34,7 +35,7 @@ public class FacilityTypeService : IFacilityTypeService
         return facilityType is null ? null : Map(facilityType);
     }
 
-    public async Task<FacilityTypeResult> CreateAsync(CreateFacilityTypeRequest request, CancellationToken cancellationToken = default)
+    public async Task<Result<FacilityTypeDto>> CreateAsync(CreateFacilityTypeRequest request, CancellationToken cancellationToken = default)
     {
         var name = request.Name.Trim();
 
@@ -43,7 +44,9 @@ public class FacilityTypeService : IFacilityTypeService
 
         if (nameExists)
         {
-            return FacilityTypeResult.Failure("A facility type with the same name already exists.");
+            return Result<FacilityTypeDto>.Failure(
+                "A facility type with the same name already exists.",
+                errorCode: ResultErrorCode.Conflict);
         }
 
         var facilityType = new FacilityType
@@ -53,19 +56,22 @@ public class FacilityTypeService : IFacilityTypeService
         };
 
         _dbContext.FacilityTypes.Add(facilityType);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return FacilityTypeResult.Success(Map(facilityType), "Facility type created successfully.");
+        return Result<FacilityTypeDto>.Success(Map(facilityType), "Facility type created successfully.");
     }
 
-    public async Task<FacilityTypeResult> UpdateAsync(int facilityTypeId, UpdateFacilityTypeRequest request, CancellationToken cancellationToken = default)
+    public async Task<Result<FacilityTypeDto>> UpdateAsync(int facilityTypeId, UpdateFacilityTypeRequest request, CancellationToken cancellationToken = default)
     {
         var facilityType = await _dbContext.FacilityTypes
             .FirstOrDefaultAsync(x => x.FacilityTypeId == facilityTypeId, cancellationToken);
 
         if (facilityType is null)
         {
-            return FacilityTypeResult.Failure("Facility type not found.");
+            return Result<FacilityTypeDto>.Failure(
+                "Facility type not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         var name = request.Name.Trim();
@@ -75,25 +81,30 @@ public class FacilityTypeService : IFacilityTypeService
 
         if (nameExists)
         {
-            return FacilityTypeResult.Failure("A facility type with the same name already exists.");
+            return Result<FacilityTypeDto>.Failure(
+                "A facility type with the same name already exists.",
+                errorCode: ResultErrorCode.Conflict);
         }
 
         facilityType.Name = name;
+
         facilityType.Description = request.Description?.Trim() ?? string.Empty;
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return FacilityTypeResult.Success(Map(facilityType), "Facility type updated successfully.");
+        return Result<FacilityTypeDto>.Success(Map(facilityType), "Facility type updated successfully.");
     }
 
-    public async Task<FacilityTypeResult> DeleteAsync(int facilityTypeId, CancellationToken cancellationToken = default)
+    public async Task<Result<FacilityTypeDto>> DeleteAsync(int facilityTypeId, CancellationToken cancellationToken = default)
     {
         var facilityType = await _dbContext.FacilityTypes
             .FirstOrDefaultAsync(x => x.FacilityTypeId == facilityTypeId, cancellationToken);
 
         if (facilityType is null)
         {
-            return FacilityTypeResult.Failure("Facility type not found.");
+            return Result<FacilityTypeDto>.Failure(
+                "Facility type not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         var isUsed = await _dbContext.Facilities
@@ -101,17 +112,19 @@ public class FacilityTypeService : IFacilityTypeService
 
         if (isUsed)
         {
-            return FacilityTypeResult.Failure("Cannot delete this facility type because it is used by one or more facilities.");
+            return Result<FacilityTypeDto>.Failure(
+                "Cannot delete this facility type because it is used by one or more facilities.",
+                errorCode: ResultErrorCode.Conflict);
         }
 
         var dto = Map(facilityType);
 
         _dbContext.FacilityTypes.Remove(facilityType);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return FacilityTypeResult.Success(dto, "Facility type deleted successfully.");
+        return Result<FacilityTypeDto>.Success(dto, "Facility type deleted successfully.");
     }
-
     private static FacilityTypeDto Map(FacilityType facilityType)
     {
         return new FacilityTypeDto

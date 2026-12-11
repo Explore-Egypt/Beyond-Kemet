@@ -4,6 +4,7 @@ using ExploreEgypt.Domain.Entities.Engagement;
 using ExploreEgypt.Domain.Entities.Marketplace;
 using ExploreEgypt.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using ExploreEgypt.Application.Common.Results;
 
 namespace ExploreEgypt.Infrastructure.Services;
 
@@ -40,11 +41,13 @@ public class CompanyReviewService : ICompanyReviewService
         return review is null ? null : Map(review);
     }
 
-    public async Task<CompanyReviewResult> CreateAsync(Guid userId, CreateCompanyReviewRequest request, CancellationToken cancellationToken = default)
+    public async Task<Result<CompanyReviewDto>> CreateAsync(Guid userId, CreateCompanyReviewRequest request, CancellationToken cancellationToken = default)
     {
         if (request.Rating < 1 || request.Rating > 5)
         {
-            return CompanyReviewResult.Failure("Rating must be between 1 and 5.");
+            return Result<CompanyReviewDto>.Failure(
+                "Rating must be between 1 and 5.",
+                errorCode: ResultErrorCode.Validation);
         }
 
         var company = await _dbContext.Companies
@@ -52,11 +55,16 @@ public class CompanyReviewService : ICompanyReviewService
 
         if (company is null)
         {
-            return CompanyReviewResult.Failure("Company not found.");
+            return Result<CompanyReviewDto>.Failure(
+                "Company not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
+
         if (company.VerificationStatus != CompanyVerificationStatus.Approved)
         {
-            return CompanyReviewResult.Failure("This company is not approved.");
+            return Result<CompanyReviewDto>.Failure(
+                "This company is not approved.",
+                errorCode: ResultErrorCode.Conflict);
         }
 
         var alreadyReviewed = await _dbContext.CompanyReviews
@@ -64,7 +72,9 @@ public class CompanyReviewService : ICompanyReviewService
 
         if (alreadyReviewed)
         {
-            return CompanyReviewResult.Failure("You have already reviewed this company.");
+            return Result<CompanyReviewDto>.Failure(
+                "You have already reviewed this company.",
+                errorCode: ResultErrorCode.Conflict);
         }
 
         var review = new CompanyReview
@@ -77,12 +87,13 @@ public class CompanyReviewService : ICompanyReviewService
         };
 
         _dbContext.CompanyReviews.Add(review);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return CompanyReviewResult.Success(Map(review), "Review created successfully.");
+        return Result<CompanyReviewDto>.Success(Map(review), "Review created successfully.");
     }
 
-    public async Task<CompanyReviewResult> UpdateAsync(Guid userId, Guid reviewId, UpdateCompanyReviewRequest request, CancellationToken cancellationToken = default)
+    public async Task<Result<CompanyReviewDto>> UpdateAsync(Guid userId, Guid reviewId, UpdateCompanyReviewRequest request, CancellationToken cancellationToken = default)
     {
         var review = await _dbContext.CompanyReviews
             .Include(x => x.Company)
@@ -90,17 +101,23 @@ public class CompanyReviewService : ICompanyReviewService
 
         if (review is null)
         {
-            return CompanyReviewResult.Failure("Review not found.");
+            return Result<CompanyReviewDto>.Failure(
+                "Review not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         if (review.UserId != userId)
         {
-            return CompanyReviewResult.Failure("You can only update your own review.");
+            return Result<CompanyReviewDto>.Failure(
+                "You can only update your own review.",
+                errorCode: ResultErrorCode.Forbidden);
         }
 
         if (request.Rating < 1 || request.Rating > 5)
         {
-            return CompanyReviewResult.Failure("Rating must be between 1 and 5.");
+            return Result<CompanyReviewDto>.Failure(
+                "Rating must be between 1 and 5.",
+                errorCode: ResultErrorCode.Validation);
         }
 
         review.Rating = request.Rating;
@@ -108,10 +125,9 @@ public class CompanyReviewService : ICompanyReviewService
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return CompanyReviewResult.Success(Map(review), "Review updated successfully.");
+        return Result<CompanyReviewDto>.Success(Map(review), "Review updated successfully.");
     }
-
-    public async Task<CompanyReviewResult> DeleteAsync(Guid userId, Guid reviewId, CancellationToken cancellationToken = default)
+    public async Task<Result<CompanyReviewDto>> DeleteAsync(Guid userId, Guid reviewId, CancellationToken cancellationToken = default)
     {
         var review = await _dbContext.CompanyReviews
             .Include(x => x.Company)
@@ -119,29 +135,36 @@ public class CompanyReviewService : ICompanyReviewService
 
         if (review is null)
         {
-            return CompanyReviewResult.Failure("Review not found.");
+            return Result<CompanyReviewDto>.Failure(
+                "Review not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         if (review.UserId != userId)
         {
-            return CompanyReviewResult.Failure("You can only delete your own review.");
+            return Result<CompanyReviewDto>.Failure(
+                "You can only delete your own review.",
+                errorCode: ResultErrorCode.Forbidden);
         }
 
         var dto = Map(review);
 
         _dbContext.CompanyReviews.Remove(review);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return CompanyReviewResult.Success(dto, "Review deleted successfully.");
+        return Result<CompanyReviewDto>.Success(dto, "Review deleted successfully.");
     }
 
-    public async Task<CompanyReviewResult> UpdateStatusAsync(Guid reviewId, UpdateCompanyReviewStatusRequest request, CancellationToken cancellationToken = default)
+    public async Task<Result<CompanyReviewDto>> UpdateStatusAsync(Guid reviewId, UpdateCompanyReviewStatusRequest request, CancellationToken cancellationToken = default)
     {
         var status = request.Status.Trim();
 
         if (!CompanyReviewStatuses.IsValid(status))
         {
-            return CompanyReviewResult.Failure("Invalid review status.");
+            return Result<CompanyReviewDto>.Failure(
+                "Invalid review status.",
+                errorCode: ResultErrorCode.Validation);
         }
 
         var review = await _dbContext.CompanyReviews
@@ -150,14 +173,16 @@ public class CompanyReviewService : ICompanyReviewService
 
         if (review is null)
         {
-            return CompanyReviewResult.Failure("Review not found.");
+            return Result<CompanyReviewDto>.Failure(
+                "Review not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         review.Status = status;
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return CompanyReviewResult.Success(Map(review), "Review status updated successfully.");
+        return Result<CompanyReviewDto>.Success(Map(review), "Review status updated successfully.");
     }
 
     private static CompanyReviewDto Map(CompanyReview review)

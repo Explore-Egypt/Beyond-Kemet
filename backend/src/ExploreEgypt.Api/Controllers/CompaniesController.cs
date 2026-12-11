@@ -1,5 +1,4 @@
 ﻿
-using System.Security.Claims;
 using ExploreEgypt.Application.Features.Companies.DTOs;
 using ExploreEgypt.Application.Features.Companies.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -13,7 +12,7 @@ namespace ExploreEgypt.Api.Controllers;
 [ApiController]
 [Route("api/companies")]
 [Authorize]
-public class CompaniesController : ControllerBase
+public class CompaniesController : ApiControllerBase
 {
     private readonly ICompanyService _companyService;
 
@@ -24,12 +23,7 @@ public class CompaniesController : ControllerBase
         _companyService = companyService;
     }
 
-    private bool TryGetUserId(out Guid userId)
-    {
-        return Guid.TryParse(
-            User.FindFirstValue(ClaimTypes.NameIdentifier),
-            out userId);
-    }
+    
 
     private IActionResult HandleResult(OperationResult result)
     {
@@ -45,7 +39,7 @@ public class CompaniesController : ControllerBase
         [FromForm] RegisterCompanyForm request,
         CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!TryGetCurrentUserId(out var userId))
             return Unauthorized();
 
         var tourismError = await ValidateDocumentAsync(
@@ -100,7 +94,7 @@ public class CompaniesController : ControllerBase
             cancellationToken);
 
         if (!result.Succeeded)
-            return BadRequest(result);
+            return HandleResult(result);
 
         return StatusCode(StatusCodes.Status201Created, result);
     }
@@ -182,13 +176,13 @@ public class CompaniesController : ControllerBase
     public async Task<IActionResult> GetMyCompany(
         CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!TryGetCurrentUserId(out var userId))
             return Unauthorized();
 
         var result = await _companyService.GetMyCompanyAsync(
             userId, cancellationToken);
 
-        return result.Succeeded ? Ok(result.Data) : NotFound(result);
+        return result.Succeeded ? Ok(result.Data) : HandleResult(result);
     }
 
     /// <summary>Retrieves a company by its identifier.</summary>
@@ -248,7 +242,7 @@ public class CompaniesController : ControllerBase
         [FromBody] UpdateCompanyRequest request,
         CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!TryGetCurrentUserId(out var userId))
             return Unauthorized();
 
         return HandleResult(await _companyService.UpdateCompanyAsync(
@@ -262,13 +256,13 @@ public class CompaniesController : ControllerBase
     public async Task<IActionResult> GetMembers(
         CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!TryGetCurrentUserId(out var userId))
             return Unauthorized();
 
         var result = await _companyService.GetMembersAsync(
             userId, cancellationToken);
 
-        return result.Succeeded ? Ok(result.Data) : BadRequest(result);
+        return result.Succeeded ? Ok(result.Data) : HandleResult(result);
     }
 
     /// <summary>Adds a member to the current user’s company.</summary>
@@ -277,14 +271,14 @@ public class CompaniesController : ControllerBase
         [FromBody] AddCompanyMemberRequest request,
         CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!TryGetCurrentUserId(out var userId))
             return Unauthorized();
 
         var result = await _companyService.AddMemberAsync(
             userId, request, cancellationToken);
 
         if (!result.Succeeded)
-            return BadRequest(result);
+            return HandleResult(result);
 
         return StatusCode(StatusCodes.Status201Created, result);
     }
@@ -295,7 +289,7 @@ public class CompaniesController : ControllerBase
         Guid memberId,
         CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!TryGetCurrentUserId(out var userId))
             return Unauthorized();
 
         return HandleResult(await _companyService.RemoveMemberAsync(
@@ -319,7 +313,7 @@ public class CompaniesController : ControllerBase
 
         return result.Succeeded
             ? Ok(result.Data)
-            : NotFound(result);
+            : HandleResult(result);
     }
 
     /// <summary>Downloads a company registration document.</summary>
@@ -336,7 +330,7 @@ public class CompaniesController : ControllerBase
             cancellationToken);
 
         if (!result.Succeeded || result.Data is null)
-            return NotFound(result);
+            return HandleResult(result);
 
         return File(
             result.Data.Content,
@@ -352,7 +346,7 @@ public class CompaniesController : ControllerBase
         [FromBody] ReviewCompanyRequest request,
         CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var adminId))
+        if (!TryGetCurrentUserId(out var adminId))
             return Unauthorized();
 
         return HandleResult(await _companyService.ReviewCompanyAsync(
@@ -367,7 +361,7 @@ public class CompaniesController : ControllerBase
         [FromBody] CreateTourRequest request,
         CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!TryGetCurrentUserId(out var userId))
             return Unauthorized();
 
         var result = await _companyService.CreateTourAsync(
@@ -384,7 +378,7 @@ public class CompaniesController : ControllerBase
     public async Task<IActionResult> GetMyTours(
         CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!TryGetCurrentUserId(out var userId))
             return Unauthorized();
 
         var result = await _companyService.GetMyToursAsync(
@@ -425,7 +419,7 @@ public class CompaniesController : ControllerBase
         [FromBody] UpdateTourRequest request,
         CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!TryGetCurrentUserId(out var userId))
             return Unauthorized();
 
         return HandleResult(await _companyService.UpdateTourAsync(
@@ -438,7 +432,7 @@ public class CompaniesController : ControllerBase
         Guid tourId,
         CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!TryGetCurrentUserId(out var userId))
             return Unauthorized();
 
         return HandleResult(await _companyService.DeleteTourAsync(
@@ -451,7 +445,7 @@ public class CompaniesController : ControllerBase
         Guid tourId,
         CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!TryGetCurrentUserId(out var userId))
             return Unauthorized();
 
         return HandleResult(await _companyService.SetTourPublishedAsync(
@@ -464,7 +458,7 @@ public class CompaniesController : ControllerBase
         Guid tourId,
         CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!TryGetCurrentUserId(out var userId))
             return Unauthorized();
 
         return HandleResult(await _companyService.SetTourPublishedAsync(
@@ -492,7 +486,7 @@ public class CompaniesController : ControllerBase
         [FromBody] AddTourStopRequest request,
         CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!TryGetCurrentUserId(out var userId))
             return Unauthorized();
 
         var result = await _companyService.AddTourStopAsync(
@@ -512,7 +506,7 @@ public class CompaniesController : ControllerBase
         [FromBody] UpdateTourStopRequest request,
         CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!TryGetCurrentUserId(out var userId))
             return Unauthorized();
 
         return HandleResult(await _companyService.UpdateTourStopAsync(
@@ -526,7 +520,7 @@ public class CompaniesController : ControllerBase
         Guid stopId,
         CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!TryGetCurrentUserId(out var userId))
             return Unauthorized();
 
         return HandleResult(await _companyService.RemoveTourStopAsync(
@@ -540,7 +534,7 @@ public class CompaniesController : ControllerBase
         [FromBody] ReorderTourStopsRequest request,
         CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!TryGetCurrentUserId(out var userId))
             return Unauthorized();
 
         return HandleResult(await _companyService.ReorderTourStopsAsync(
@@ -556,7 +550,7 @@ public class CompaniesController : ControllerBase
         [FromBody] CreateDepartureRequest request,
         CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!TryGetCurrentUserId(out var userId))
             return Unauthorized();
 
         var result = await _companyService.CreateDepartureAsync(
@@ -599,7 +593,7 @@ public class CompaniesController : ControllerBase
         [FromBody] UpdateDepartureRequest request,
         CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!TryGetCurrentUserId(out var userId))
             return Unauthorized();
 
         return HandleResult(await _companyService.UpdateDepartureAsync(
@@ -612,7 +606,7 @@ public class CompaniesController : ControllerBase
         Guid departureId,
         CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!TryGetCurrentUserId(out var userId))
             return Unauthorized();
 
         return HandleResult(await _companyService.CancelDepartureAsync(
