@@ -329,7 +329,7 @@ public class CompaniesController : ApiControllerBase
             userId, request, cancellationToken);
 
         if (!result.Succeeded)
-            return BadRequest(result);
+            return HandleResult(result);
 
         return StatusCode(StatusCodes.Status201Created, result);
     }
@@ -345,7 +345,7 @@ public class CompaniesController : ApiControllerBase
         var result = await _companyService.GetMyToursAsync(
             userId, cancellationToken);
 
-        return result.Succeeded ? Ok(result.Data) : BadRequest(result);
+        return result.Succeeded ? Ok(result.Data) : HandleResult(result);
     }
 
     /// <summary>Retrieves published tours available to users.</summary>
@@ -357,7 +357,7 @@ public class CompaniesController : ApiControllerBase
         var result = await _companyService.GetPublishedToursAsync(
             cancellationToken);
 
-        return result.Succeeded ? Ok(result.Data) : BadRequest(result);
+        return result.Succeeded ? Ok(result.Data) : HandleResult(result);
     }
 
     /// <summary>Retrieves a tour by its identifier.</summary>
@@ -370,7 +370,7 @@ public class CompaniesController : ApiControllerBase
         var result = await _companyService.GetTourByIdAsync(
             tourId, cancellationToken);
 
-        return result.Succeeded ? Ok(result.Data) : NotFound(result);
+        return result.Succeeded ? Ok(result.Data) : HandleResult(result);
     }
 
     /// <summary>Updates tour.</summary>

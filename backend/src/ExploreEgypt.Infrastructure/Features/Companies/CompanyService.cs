@@ -683,15 +683,17 @@ public class CompanyService : ICompanyService
     // Tour Stops
     // =========================
 
-    public async Task<DataResult<List<TourStopDto>>> GetTourStopsAsync(
-        Guid tourId,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<List<TourStopDto>>> GetTourStopsAsync(
+    Guid tourId,
+    CancellationToken cancellationToken = default)
     {
         var exists = await _context.Tours
             .AnyAsync(t => t.TourId == tourId, cancellationToken);
 
         if (!exists)
-            return DataResult<List<TourStopDto>>.Failure("Tour not found.");
+            return Result<List<TourStopDto>>.Failure(
+                "Tour not found.",
+                errorCode: ResultErrorCode.NotFound);
 
         var stops = await _context.TourStops
             .Where(s => s.TourId == tourId)
@@ -705,25 +707,29 @@ public class CompanyService : ICompanyService
             })
             .ToListAsync(cancellationToken);
 
-        return DataResult<List<TourStopDto>>.Success(stops);
+        return Result<List<TourStopDto>>.Success(stops);
     }
 
-    public async Task<OperationResult> AddTourStopAsync(
-        Guid userId,
-        Guid tourId,
-        AddTourStopRequest request,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<bool>> AddTourStopAsync(
+     Guid userId,
+     Guid tourId,
+     AddTourStopRequest request,
+     CancellationToken cancellationToken = default)
     {
         var tour = await GetOwnedTourAsync(userId, tourId, cancellationToken);
 
         if (tour is null)
-            return OperationResult.Failure("Tour not found or access denied.");
+            return Result<bool>.Failure(
+                "Tour not found or access denied.",
+                errorCode: ResultErrorCode.NotFound);
 
         var placeExists = await _context.Places
             .AnyAsync(p => p.PlaceId == request.PlaceId, cancellationToken);
 
         if (!placeExists)
-            return OperationResult.Failure("Place not found.");
+            return Result<bool>.Failure(
+                "Place not found.",
+                errorCode: ResultErrorCode.NotFound);
 
         var orderExists = await _context.TourStops
             .AnyAsync(s =>
@@ -731,8 +737,9 @@ public class CompanyService : ICompanyService
                 cancellationToken);
 
         if (orderExists)
-            return OperationResult.Failure(
-                "This stop order is already used by another stop.");
+            return Result<bool>.Failure(
+                "This stop order is already used by another stop.",
+                errorCode: ResultErrorCode.Conflict);
 
         _context.TourStops.Add(new TourStop
         {
@@ -744,20 +751,22 @@ public class CompanyService : ICompanyService
 
         await _context.SaveChangesAsync(cancellationToken);
 
-        return OperationResult.Success("Tour stop added successfully.");
+        return Result<bool>.Success(true, "Tour stop added successfully.");
     }
 
-    public async Task<OperationResult> UpdateTourStopAsync(
-        Guid userId,
-        Guid tourId,
-        Guid stopId,
-        UpdateTourStopRequest request,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<bool>> UpdateTourStopAsync(
+     Guid userId,
+     Guid tourId,
+     Guid stopId,
+     UpdateTourStopRequest request,
+     CancellationToken cancellationToken = default)
     {
         var tour = await GetOwnedTourAsync(userId, tourId, cancellationToken);
 
         if (tour is null)
-            return OperationResult.Failure("Tour not found or access denied.");
+            return Result<bool>.Failure(
+                "Tour not found or access denied.",
+                errorCode: ResultErrorCode.NotFound);
 
         var stop = await _context.TourStops
             .FirstOrDefaultAsync(s =>
@@ -765,13 +774,17 @@ public class CompanyService : ICompanyService
                 cancellationToken);
 
         if (stop is null)
-            return OperationResult.Failure("Tour stop not found.");
+            return Result<bool>.Failure(
+                "Tour stop not found.",
+                errorCode: ResultErrorCode.NotFound);
 
         var placeExists = await _context.Places
             .AnyAsync(p => p.PlaceId == request.PlaceId, cancellationToken);
 
         if (!placeExists)
-            return OperationResult.Failure("Place not found.");
+            return Result<bool>.Failure(
+                "Place not found.",
+                errorCode: ResultErrorCode.NotFound);
 
         var orderExists = await _context.TourStops
             .AnyAsync(s =>
@@ -781,52 +794,59 @@ public class CompanyService : ICompanyService
                 cancellationToken);
 
         if (orderExists)
-            return OperationResult.Failure(
-                "This stop order is already used by another stop.");
+            return Result<bool>.Failure(
+                "This stop order is already used by another stop.",
+                errorCode: ResultErrorCode.Conflict);
 
         stop.PlaceId = request.PlaceId;
         stop.StopOrder = request.StopOrder;
 
         await _context.SaveChangesAsync(cancellationToken);
 
-        return OperationResult.Success("Tour stop updated successfully.");
+        return Result<bool>.Success(true, "Tour stop updated successfully.");
     }
-
-    public async Task<OperationResult> RemoveTourStopAsync(
-        Guid userId,
-        Guid tourId,
-        Guid stopId,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<bool>> RemoveTourStopAsync(
+     Guid userId,
+     Guid tourId,
+     Guid stopId,
+     CancellationToken cancellationToken = default)
     {
         var tour = await GetOwnedTourAsync(userId, tourId, cancellationToken);
 
         if (tour is null)
-            return OperationResult.Failure("Tour not found or access denied.");
+            return Result<bool>.Failure(
+                "Tour not found or access denied.",
+                errorCode: ResultErrorCode.NotFound);
 
         var stop = await _context.TourStops
-            .FirstOrDefaultAsync(s =>
-                s.TourStopId == stopId && s.TourId == tourId,
+            .FirstOrDefaultAsync(ts =>
+                ts.TourStopId == stopId && ts.TourId == tourId,
                 cancellationToken);
 
         if (stop is null)
-            return OperationResult.Failure("Tour stop not found.");
+            return Result<bool>.Failure(
+                "Tour stop not found.",
+                errorCode: ResultErrorCode.NotFound);
 
         _context.TourStops.Remove(stop);
+
         await _context.SaveChangesAsync(cancellationToken);
 
-        return OperationResult.Success("Tour stop removed successfully.");
+        return Result<bool>.Success(true, "Tour stop removed successfully.");
     }
 
-    public async Task<OperationResult> ReorderTourStopsAsync(
-        Guid userId,
-        Guid tourId,
-        ReorderTourStopsRequest request,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<bool>> ReorderTourStopsAsync(
+     Guid userId,
+     Guid tourId,
+     ReorderTourStopsRequest request,
+     CancellationToken cancellationToken = default)
     {
         var tour = await GetOwnedTourAsync(userId, tourId, cancellationToken);
 
         if (tour is null)
-            return OperationResult.Failure("Tour not found or access denied.");
+            return Result<bool>.Failure(
+                "Tour not found or access denied.",
+                errorCode: ResultErrorCode.NotFound);
 
         var stops = await _context.TourStops
             .Where(s => s.TourId == tourId)
@@ -836,17 +856,19 @@ public class CompanyService : ICompanyService
             request.TourStopIds.Distinct().Count() != stops.Count ||
             !request.TourStopIds.All(id => stops.Any(s => s.TourStopId == id)))
         {
-            return OperationResult.Failure(
-                "The supplied IDs must contain every tour stop exactly once.");
+            return Result<bool>.Failure(
+                "The supplied IDs must contain every tour stop exactly once.",
+                errorCode: ResultErrorCode.Validation);
         }
 
         if (stops.Count == 0)
-            return OperationResult.Success("There are no stops to reorder.");
+            return Result<bool>.Success(true, "There are no stops to reorder.");
 
         await using var transaction =
             await _context.Database.BeginTransactionAsync(cancellationToken);
 
         var maxOrder = stops.Max(s => s.StopOrder);
+
         var offset = checked(maxOrder + stops.Count + 1);
 
         foreach (var stop in stops)
@@ -863,11 +885,11 @@ public class CompanyService : ICompanyService
         }
 
         await _context.SaveChangesAsync(cancellationToken);
+
         await transaction.CommitAsync(cancellationToken);
 
-        return OperationResult.Success("Tour stops reordered successfully.");
+        return Result<bool>.Success(true, "Tour stops reordered successfully.");
     }
-
     // =========================
     // Departures
     // =========================
