@@ -45,8 +45,8 @@ public interface IPlaceCatalogService
     /// <summary>Creates a category and validates its optional parent category.</summary>
     /// <param name="request">The category name, description, and optional parent identifier.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns>The created category, or <see langword="null"/> if the parent is invalid.</returns>
-    Task<CategoryManagementResponse?> CreateCategoryAsync(
+    /// <returns>The created category, or a failure result if the parent is invalid.</returns>
+    Task<Result<CategoryManagementResponse>> CreateCategoryAsync(
         CategoryRequest request,
         CancellationToken cancellationToken = default);
 
@@ -55,7 +55,7 @@ public interface IPlaceCatalogService
     /// <param name="request">Replacement category name, description, and parent identifier.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the update operation.</returns>
-    Task<CategoryUpdateStatus> UpdateCategoryAsync(
+    Task<Result<bool>> UpdateCategoryAsync(
         int categoryId,
         CategoryRequest request,
         CancellationToken cancellationToken = default);
@@ -64,7 +64,7 @@ public interface IPlaceCatalogService
     /// <param name="categoryId">Identifier of the category to delete.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the delete operation.</returns>
-    Task<CategoryDeleteStatus> DeleteCategoryAsync(
+    Task<Result<bool>> DeleteCategoryAsync(
         int categoryId,
         CancellationToken cancellationToken = default);
 

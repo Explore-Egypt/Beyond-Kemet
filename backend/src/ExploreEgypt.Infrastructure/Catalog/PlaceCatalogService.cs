@@ -179,8 +179,8 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
     /// <summary>Creates a category and validates its optional parent category.</summary>
     /// <param name="request">The category name, description, and optional parent identifier.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns>The created category, or <see langword="null"/> if the parent is invalid.</returns>
-    public async Task<CategoryManagementResponse?> CreateCategoryAsync(
+    /// <returns>The created category, or a failure result if the parent is invalid.</returns>
+    public async Task<Result<CategoryManagementResponse>> CreateCategoryAsync(
         CategoryRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -193,7 +193,9 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
             if (!parentExists)
             {
-                return null;
+                return Result<CategoryManagementResponse>.Failure(
+                    "ParentCategoryId does not refer to an existing category.",
+                    errorCode: ResultErrorCode.NotFound);
             }
         }
 
@@ -205,15 +207,18 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
         };
 
         _dbContext.Categories.Add(category);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return new CategoryManagementResponse
-        {
-            CategoryId = category.CategoryId,
-            ParentCategoryId = category.ParentCategoryId,
-            Name = category.Name,
-            Description = category.Description
-        };
+        return Result<CategoryManagementResponse>.Success(
+            new CategoryManagementResponse
+            {
+                CategoryId = category.CategoryId,
+                ParentCategoryId = category.ParentCategoryId,
+                Name = category.Name,
+                Description = category.Description
+            },
+            "Category created successfully.");
     }
 
     /// <summary>Updates a category and prevents invalid or cyclic parent relationships.</summary>
@@ -221,7 +226,7 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
     /// <param name="request">Replacement category name, description, and parent identifier.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the update operation.</returns>
-    public async Task<CategoryUpdateStatus> UpdateCategoryAsync(
+    public async Task<Result<bool>> UpdateCategoryAsync(
         int categoryId,
         CategoryRequest request,
         CancellationToken cancellationToken = default)
@@ -231,7 +236,9 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
         if (category is null)
         {
-            return CategoryUpdateStatus.NotFound;
+            return Result<bool>.Failure(
+                "Category not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         if (request.ParentCategoryId.HasValue)
@@ -244,14 +251,18 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
                     cancellationToken);
 
             var ancestorId = request.ParentCategoryId;
+
             var visitedAncestorIds = new HashSet<int>();
+
             while (ancestorId.HasValue)
             {
                 if (ancestorId.Value == categoryId ||
                     !visitedAncestorIds.Add(ancestorId.Value) ||
                     !parentCategories.TryGetValue(ancestorId.Value, out var nextAncestorId))
                 {
-                    return CategoryUpdateStatus.InvalidParent;
+                    return Result<bool>.Failure(
+                        "ParentCategoryId is missing or creates a category cycle.",
+                        errorCode: ResultErrorCode.Validation);
                 }
 
                 ancestorId = nextAncestorId;
@@ -259,19 +270,21 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
         }
 
         category.ParentCategoryId = request.ParentCategoryId;
+
         category.Name = request.Name.Trim();
+
         category.Description = request.Description.Trim();
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return CategoryUpdateStatus.Updated;
+        return Result<bool>.Success(true, "Category updated successfully.");
     }
 
     /// <summary>Deletes a category that has no places or child categories.</summary>
     /// <param name="categoryId">Identifier of the category to delete.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the delete operation.</returns>
-    public async Task<CategoryDeleteStatus> DeleteCategoryAsync(
+    public async Task<Result<bool>> DeleteCategoryAsync(
         int categoryId,
         CancellationToken cancellationToken = default)
     {
@@ -280,7 +293,9 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
         if (category is null)
         {
-            return CategoryDeleteStatus.NotFound;
+            return Result<bool>.Failure(
+                "Category not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         var isInUse = await _dbContext.Places
@@ -290,13 +305,16 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
         if (isInUse)
         {
-            return CategoryDeleteStatus.InUse;
+            return Result<bool>.Failure(
+                "The category cannot be deleted while places or child categories use it.",
+                errorCode: ResultErrorCode.Conflict);
         }
 
         _dbContext.Categories.Remove(category);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return CategoryDeleteStatus.Deleted;
+        return Result<bool>.Success(true, "Category deleted successfully.");
     }
 
     /// <summary>Searches only published places and applies optional filters.</summary>
