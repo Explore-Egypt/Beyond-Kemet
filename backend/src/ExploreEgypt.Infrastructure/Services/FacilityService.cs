@@ -3,6 +3,7 @@ using ExploreEgypt.Application.Features.Facilities.Interfaces;
 using ExploreEgypt.Domain.Entities.Catalog;
 using ExploreEgypt.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using ExploreEgypt.Application.Common.Results;
 
 namespace ExploreEgypt.Infrastructure.Services;
 
@@ -36,11 +37,13 @@ public class FacilityService : IFacilityService
         return facility is null ? null : Map(facility);
     }
 
-    public async Task<FacilityResult> CreateAsync(CreateFacilityRequest request, CancellationToken cancellationToken = default)
+    public async Task<Result<FacilityDto>> CreateAsync(CreateFacilityRequest request, CancellationToken cancellationToken = default)
     {
         if ((request.Latitude is null) != (request.Longitude is null))
         {
-            return FacilityResult.Failure("Latitude and Longitude must be provided together.");
+            return Result<FacilityDto>.Failure(
+                "Latitude and Longitude must be provided together.",
+                errorCode: ResultErrorCode.Validation);
         }
 
         var facilityType = await _dbContext.FacilityTypes
@@ -48,7 +51,9 @@ public class FacilityService : IFacilityService
 
         if (facilityType is null)
         {
-            return FacilityResult.Failure("Facility type not found.");
+            return Result<FacilityDto>.Failure(
+                "Facility type not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         var facility = new Facility
@@ -61,12 +66,13 @@ public class FacilityService : IFacilityService
         };
 
         _dbContext.Facilities.Add(facility);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return FacilityResult.Success(Map(facility), "Facility created successfully.");
+        return Result<FacilityDto>.Success(Map(facility), "Facility created successfully.");
     }
 
-    public async Task<FacilityResult> UpdateAsync(Guid facilityId, UpdateFacilityRequest request, CancellationToken cancellationToken = default)
+    public async Task<Result<FacilityDto>> UpdateAsync(Guid facilityId, UpdateFacilityRequest request, CancellationToken cancellationToken = default)
     {
         var facility = await _dbContext.Facilities
             .Include(x => x.FacilityType)
@@ -74,12 +80,16 @@ public class FacilityService : IFacilityService
 
         if (facility is null)
         {
-            return FacilityResult.Failure("Facility not found.");
+            return Result<FacilityDto>.Failure(
+                "Facility not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         if ((request.Latitude is null) != (request.Longitude is null))
         {
-            return FacilityResult.Failure("Latitude and Longitude must be provided together.");
+            return Result<FacilityDto>.Failure(
+                "Latitude and Longitude must be provided together.",
+                errorCode: ResultErrorCode.Validation);
         }
 
         var facilityType = await _dbContext.FacilityTypes
@@ -87,7 +97,9 @@ public class FacilityService : IFacilityService
 
         if (facilityType is null)
         {
-            return FacilityResult.Failure("Facility type not found.");
+            return Result<FacilityDto>.Failure(
+                "Facility type not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         facility.FacilityType = facilityType;
@@ -98,10 +110,9 @@ public class FacilityService : IFacilityService
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return FacilityResult.Success(Map(facility), "Facility updated successfully.");
+        return Result<FacilityDto>.Success(Map(facility), "Facility updated successfully.");
     }
-
-    public async Task<FacilityResult> DeleteAsync(Guid facilityId, CancellationToken cancellationToken = default)
+    public async Task<Result<FacilityDto>> DeleteAsync(Guid facilityId, CancellationToken cancellationToken = default)
     {
         var facility = await _dbContext.Facilities
             .Include(x => x.FacilityType)
@@ -109,7 +120,9 @@ public class FacilityService : IFacilityService
 
         if (facility is null)
         {
-            return FacilityResult.Failure("Facility not found.");
+            return Result<FacilityDto>.Failure(
+                "Facility not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         var isUsed = await _dbContext.PlaceFacilities
@@ -117,17 +130,19 @@ public class FacilityService : IFacilityService
 
         if (isUsed)
         {
-            return FacilityResult.Failure("Cannot delete this facility because it is assigned to one or more places.");
+            return Result<FacilityDto>.Failure(
+                "Cannot delete this facility because it is assigned to one or more places.",
+                errorCode: ResultErrorCode.Conflict);
         }
 
         var dto = Map(facility);
 
         _dbContext.Facilities.Remove(facility);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return FacilityResult.Success(dto, "Facility deleted successfully.");
+        return Result<FacilityDto>.Success(dto, "Facility deleted successfully.");
     }
-
     private static FacilityDto Map(Facility facility)
     {
         return new FacilityDto
