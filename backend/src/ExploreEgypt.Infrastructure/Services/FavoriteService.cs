@@ -3,6 +3,7 @@ using ExploreEgypt.Application.Features.Favorites.Interfaces;
 using ExploreEgypt.Domain.Entities.Engagement;
 using ExploreEgypt.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using ExploreEgypt.Application.Common.Results;
 
 namespace ExploreEgypt.Infrastructure.Services;
 
@@ -27,14 +28,16 @@ public class FavoriteService : IFavoriteService
         return favorites.Select(Map).ToList();
     }
 
-    public async Task<FavoriteResult> AddAsync(Guid userId, AddFavoriteRequest request, CancellationToken cancellationToken = default)
+    public async Task<Result<FavoriteDto>> AddAsync(Guid userId, AddFavoriteRequest request, CancellationToken cancellationToken = default)
     {
         var place = await _dbContext.Places
             .FirstOrDefaultAsync(x => x.PlaceId == request.PlaceId, cancellationToken);
 
         if (place is null)
         {
-            return FavoriteResult.Failure("Place not found.");
+            return Result<FavoriteDto>.Failure(
+                "Place not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         var alreadyFavorite = await _dbContext.Favorites
@@ -42,7 +45,9 @@ public class FavoriteService : IFavoriteService
 
         if (alreadyFavorite)
         {
-            return FavoriteResult.Failure("This place is already in your favorites.");
+            return Result<FavoriteDto>.Failure(
+                "This place is already in your favorites.",
+                errorCode: ResultErrorCode.Conflict);
         }
 
         var favorite = new Favorite
@@ -52,12 +57,13 @@ public class FavoriteService : IFavoriteService
         };
 
         _dbContext.Favorites.Add(favorite);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return FavoriteResult.Success(Map(favorite), "Place added to favorites.");
+        return Result<FavoriteDto>.Success(Map(favorite), "Place added to favorites.");
     }
 
-    public async Task<FavoriteResult> RemoveAsync(Guid userId, Guid placeId, CancellationToken cancellationToken = default)
+    public async Task<Result<FavoriteDto>> RemoveAsync(Guid userId, Guid placeId, CancellationToken cancellationToken = default)
     {
         var favorite = await _dbContext.Favorites
             .Include(x => x.Place)
@@ -65,15 +71,18 @@ public class FavoriteService : IFavoriteService
 
         if (favorite is null)
         {
-            return FavoriteResult.Failure("Favorite not found.");
+            return Result<FavoriteDto>.Failure(
+                "Favorite not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         var dto = Map(favorite);
 
         _dbContext.Favorites.Remove(favorite);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return FavoriteResult.Success(dto, "Place removed from favorites.");
+        return Result<FavoriteDto>.Success(dto, "Place removed from favorites.");
     }
 
     private static FavoriteDto Map(Favorite favorite)

@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+﻿
 using ExploreEgypt.Application.Features.PlaceReviews.DTOs;
 using ExploreEgypt.Application.Features.PlaceReviews.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -9,7 +9,7 @@ namespace ExploreEgypt.Api.Controllers;
 [ApiController]
 [Route("api/place-reviews")]
 [Authorize]
-public class PlaceReviewsController : ControllerBase
+public class PlaceReviewsController : ApiControllerBase
 {
     private readonly IPlaceReviewService _placeReviewService;
 
@@ -49,7 +49,7 @@ public class PlaceReviewsController : ControllerBase
 
         var result = await _placeReviewService.CreateAsync(userId, request, cancellationToken);
 
-        return result.Succeeded ? Ok(result) : BadRequest(result);
+        return HandleResult(result);
     }
 
     [HttpPut("{id:guid}")]
@@ -62,7 +62,7 @@ public class PlaceReviewsController : ControllerBase
 
         var result = await _placeReviewService.UpdateAsync(userId, id, request, cancellationToken);
 
-        return result.Succeeded ? Ok(result) : BadRequest(result);
+        return HandleResult(result);
     }
 
     [HttpDelete("{id:guid}")]
@@ -75,7 +75,7 @@ public class PlaceReviewsController : ControllerBase
 
         var result = await _placeReviewService.DeleteAsync(userId, id, cancellationToken);
 
-        return result.Succeeded ? Ok(result) : BadRequest(result);
+        return HandleResult(result);
     }
 
     [HttpPatch("{id:guid}/status")]
@@ -84,13 +84,8 @@ public class PlaceReviewsController : ControllerBase
     {
         var result = await _placeReviewService.UpdateStatusAsync(id, request, cancellationToken);
 
-        return result.Succeeded ? Ok(result) : BadRequest(result);
+        return HandleResult(result);
     }
 
-    private bool TryGetCurrentUserId(out Guid userId)
-    {
-        var value = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-        return Guid.TryParse(value, out userId);
-    }
+    
 }

@@ -3,6 +3,7 @@ using ExploreEgypt.Application.Features.PlaceFees.Interfaces;
 using ExploreEgypt.Domain.Entities.Catalog;
 using ExploreEgypt.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using ExploreEgypt.Application.Common.Results;
 
 namespace ExploreEgypt.Infrastructure.Services;
 
@@ -37,16 +38,20 @@ public class PlaceFeeService : IPlaceFeeService
         return fee is null ? null : Map(fee);
     }
 
-    public async Task<PlaceFeeResult> CreateAsync(CreatePlaceFeeRequest request, CancellationToken cancellationToken = default)
+    public async Task<Result<PlaceFeeDto>> CreateAsync(CreatePlaceFeeRequest request, CancellationToken cancellationToken = default)
     {
         if (request.Amount < 0)
         {
-            return PlaceFeeResult.Failure("Amount cannot be negative.");
+            return Result<PlaceFeeDto>.Failure(
+                "Amount cannot be negative.",
+                errorCode: ResultErrorCode.Validation);
         }
 
         if (request.ValidFrom.HasValue && request.ValidTo.HasValue && request.ValidTo.Value < request.ValidFrom.Value)
         {
-            return PlaceFeeResult.Failure("ValidTo must be on or after ValidFrom.");
+            return Result<PlaceFeeDto>.Failure(
+                "ValidTo must be on or after ValidFrom.",
+                errorCode: ResultErrorCode.Validation);
         }
 
         var place = await _dbContext.Places
@@ -54,7 +59,9 @@ public class PlaceFeeService : IPlaceFeeService
 
         if (place is null)
         {
-            return PlaceFeeResult.Failure("Place not found.");
+            return Result<PlaceFeeDto>.Failure(
+                "Place not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         var fee = new PlaceFee
@@ -69,12 +76,13 @@ public class PlaceFeeService : IPlaceFeeService
         };
 
         _dbContext.PlaceFees.Add(fee);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return PlaceFeeResult.Success(Map(fee), "Place fee created successfully.");
+        return Result<PlaceFeeDto>.Success(Map(fee), "Place fee created successfully.");
     }
 
-    public async Task<PlaceFeeResult> UpdateAsync(Guid placeFeeId, UpdatePlaceFeeRequest request, CancellationToken cancellationToken = default)
+    public async Task<Result<PlaceFeeDto>> UpdateAsync(Guid placeFeeId, UpdatePlaceFeeRequest request, CancellationToken cancellationToken = default)
     {
         var fee = await _dbContext.PlaceFees
             .Include(x => x.Place)
@@ -82,17 +90,23 @@ public class PlaceFeeService : IPlaceFeeService
 
         if (fee is null)
         {
-            return PlaceFeeResult.Failure("Place fee not found.");
+            return Result<PlaceFeeDto>.Failure(
+                "Place fee not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         if (request.Amount < 0)
         {
-            return PlaceFeeResult.Failure("Amount cannot be negative.");
+            return Result<PlaceFeeDto>.Failure(
+                "Amount cannot be negative.",
+                errorCode: ResultErrorCode.Validation);
         }
 
         if (request.ValidFrom.HasValue && request.ValidTo.HasValue && request.ValidTo.Value < request.ValidFrom.Value)
         {
-            return PlaceFeeResult.Failure("ValidTo must be on or after ValidFrom.");
+            return Result<PlaceFeeDto>.Failure(
+                "ValidTo must be on or after ValidFrom.",
+                errorCode: ResultErrorCode.Validation);
         }
 
         fee.FeeName = request.FeeName.Trim();
@@ -104,10 +118,9 @@ public class PlaceFeeService : IPlaceFeeService
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return PlaceFeeResult.Success(Map(fee), "Place fee updated successfully.");
+        return Result<PlaceFeeDto>.Success(Map(fee), "Place fee updated successfully.");
     }
-
-    public async Task<PlaceFeeResult> DeleteAsync(Guid placeFeeId, CancellationToken cancellationToken = default)
+    public async Task<Result<PlaceFeeDto>> DeleteAsync(Guid placeFeeId, CancellationToken cancellationToken = default)
     {
         var fee = await _dbContext.PlaceFees
             .Include(x => x.Place)
@@ -115,17 +128,19 @@ public class PlaceFeeService : IPlaceFeeService
 
         if (fee is null)
         {
-            return PlaceFeeResult.Failure("Place fee not found.");
+            return Result<PlaceFeeDto>.Failure(
+                "Place fee not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         var dto = Map(fee);
 
         _dbContext.PlaceFees.Remove(fee);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return PlaceFeeResult.Success(dto, "Place fee deleted successfully.");
+        return Result<PlaceFeeDto>.Success(dto, "Place fee deleted successfully.");
     }
-
     private static PlaceFeeDto Map(PlaceFee fee)
     {
         return new PlaceFeeDto

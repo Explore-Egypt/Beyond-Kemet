@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+﻿
 using ExploreEgypt.Application.Features.CompanyReviews.DTOs;
 using ExploreEgypt.Application.Features.CompanyReviews.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -9,7 +9,7 @@ namespace ExploreEgypt.Api.Controllers;
 [ApiController]
 [Route("api/company-reviews")]
 [Authorize]
-public class CompanyReviewsController : ControllerBase
+public class CompanyReviewsController : ApiControllerBase
 {
     private readonly ICompanyReviewService _companyReviewService;
 
@@ -49,7 +49,7 @@ public class CompanyReviewsController : ControllerBase
 
         var result = await _companyReviewService.CreateAsync(userId, request, cancellationToken);
 
-        return result.Succeeded ? Ok(result) : BadRequest(result);
+        return HandleResult(result);
     }
 
     [HttpPut("{id:guid}")]
@@ -62,7 +62,7 @@ public class CompanyReviewsController : ControllerBase
 
         var result = await _companyReviewService.UpdateAsync(userId, id, request, cancellationToken);
 
-        return result.Succeeded ? Ok(result) : BadRequest(result);
+        return HandleResult(result);
     }
 
     [HttpDelete("{id:guid}")]
@@ -75,7 +75,7 @@ public class CompanyReviewsController : ControllerBase
 
         var result = await _companyReviewService.DeleteAsync(userId, id, cancellationToken);
 
-        return result.Succeeded ? Ok(result) : BadRequest(result);
+        return HandleResult(result);
     }
 
     [HttpPatch("{id:guid}/status")]
@@ -84,13 +84,8 @@ public class CompanyReviewsController : ControllerBase
     {
         var result = await _companyReviewService.UpdateStatusAsync(id, request, cancellationToken);
 
-        return result.Succeeded ? Ok(result) : BadRequest(result);
+        return HandleResult(result);
     }
 
-    private bool TryGetCurrentUserId(out Guid userId)
-    {
-        var value = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-        return Guid.TryParse(value, out userId);
-    }
+   
 }
