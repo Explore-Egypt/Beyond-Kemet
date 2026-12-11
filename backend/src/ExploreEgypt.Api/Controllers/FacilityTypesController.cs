@@ -8,7 +8,7 @@ namespace ExploreEgypt.Api.Controllers;
 [ApiController]
 [Route("api/facility-types")]
 [Authorize]
-public class FacilityTypesController : ControllerBase
+public class FacilityTypesController : ApiControllerBase
 {
     private readonly IFacilityTypeService _facilityTypeService;
 
@@ -44,7 +44,7 @@ public class FacilityTypesController : ControllerBase
     {
         var result = await _facilityTypeService.CreateAsync(request, cancellationToken);
 
-        return result.Succeeded ? Ok(result) : BadRequest(result);
+        return HandleResult(result);
     }
 
     [HttpPut("{id:int}")]
@@ -53,7 +53,7 @@ public class FacilityTypesController : ControllerBase
     {
         var result = await _facilityTypeService.UpdateAsync(id, request, cancellationToken);
 
-        return result.Succeeded ? Ok(result) : BadRequest(result);
+        return HandleResult(result);
     }
 
     [HttpDelete("{id:int}")]
@@ -62,6 +62,6 @@ public class FacilityTypesController : ControllerBase
     {
         var result = await _facilityTypeService.DeleteAsync(id, cancellationToken);
 
-        return result.Succeeded ? Ok(result) : BadRequest(result);
+        return HandleResult(result);
     }
 }
