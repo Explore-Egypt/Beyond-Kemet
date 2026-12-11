@@ -506,20 +506,22 @@ public class CompanyService : ICompanyService
     // Tours
     // =========================
 
-    public async Task<DataResult<Guid>> CreateTourAsync(
-        Guid userId,
-        CreateTourRequest request,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<Guid>> CreateTourAsync(
+    Guid userId,
+    CreateTourRequest request,
+    CancellationToken cancellationToken = default)
     {
         var company = await GetPrimaryCompanyAsync(userId, cancellationToken);
 
         if (company is null)
-            return DataResult<Guid>.Failure(
-                "Only the primary contact can create tours.");
+            return Result<Guid>.Failure(
+                "Only the primary contact can create tours.",
+                errorCode: ResultErrorCode.Forbidden);
 
         if (company.VerificationStatus != CompanyVerificationStatus.Approved)
-            return DataResult<Guid>.Failure(
-                "Your company must be approved before creating tours.");
+            return Result<Guid>.Failure(
+                "Your company must be approved before creating tours.",
+                errorCode: ResultErrorCode.Conflict);
 
         var tour = new Tour
         {
@@ -534,21 +536,23 @@ public class CompanyService : ICompanyService
         };
 
         _context.Tours.Add(tour);
+
         await _context.SaveChangesAsync(cancellationToken);
 
-        return DataResult<Guid>.Success(
+        return Result<Guid>.Success(
             tour.TourId, "Tour created successfully.");
     }
 
-    public async Task<DataResult<List<TourDto>>> GetMyToursAsync(
-        Guid userId,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<List<TourDto>>> GetMyToursAsync(
+    Guid userId,
+    CancellationToken cancellationToken = default)
     {
         var companyId = await GetMemberCompanyIdAsync(userId, cancellationToken);
 
         if (companyId is null)
-            return DataResult<List<TourDto>>.Failure(
-                "You are not a member of any company.");
+            return Result<List<TourDto>>.Failure(
+                "You are not a member of any company.",
+                errorCode: ResultErrorCode.NotFound);
 
         var tours = await _context.Tours
             .Where(t => t.CompanyId == companyId.Value)
@@ -556,11 +560,11 @@ public class CompanyService : ICompanyService
             .Select(TourProjection)
             .ToListAsync(cancellationToken);
 
-        return DataResult<List<TourDto>>.Success(tours);
+        return Result<List<TourDto>>.Success(tours);
     }
 
-    public async Task<DataResult<List<TourDto>>> GetPublishedToursAsync(
-        CancellationToken cancellationToken = default)
+    public async Task<Result<List<TourDto>>> GetPublishedToursAsync(
+     CancellationToken cancellationToken = default)
     {
         var tours = await _context.Tours
             .Where(t => t.IsPublished &&
@@ -569,12 +573,12 @@ public class CompanyService : ICompanyService
             .Select(TourProjection)
             .ToListAsync(cancellationToken);
 
-        return DataResult<List<TourDto>>.Success(tours);
+        return Result<List<TourDto>>.Success(tours);
     }
 
-    public async Task<DataResult<TourDto>> GetTourByIdAsync(
-        Guid tourId,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<TourDto>> GetTourByIdAsync(
+    Guid tourId,
+    CancellationToken cancellationToken = default)
     {
         var tour = await _context.Tours
             .Where(t => t.TourId == tourId && t.IsPublished &&
@@ -583,21 +587,25 @@ public class CompanyService : ICompanyService
             .FirstOrDefaultAsync(cancellationToken);
 
         if (tour is null)
-            return DataResult<TourDto>.Failure("Published tour not found.");
+            return Result<TourDto>.Failure(
+                "Published tour not found.",
+                errorCode: ResultErrorCode.NotFound);
 
-        return DataResult<TourDto>.Success(tour);
+        return Result<TourDto>.Success(tour);
     }
 
-    public async Task<OperationResult> UpdateTourAsync(
-        Guid userId,
-        Guid tourId,
-        UpdateTourRequest request,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<bool>> UpdateTourAsync(
+    Guid userId,
+    Guid tourId,
+    UpdateTourRequest request,
+    CancellationToken cancellationToken = default)
     {
         var tour = await GetOwnedTourAsync(userId, tourId, cancellationToken);
 
         if (tour is null)
-            return OperationResult.Failure("Tour not found or access denied.");
+            return Result<bool>.Failure(
+                "Tour not found or access denied.",
+                errorCode: ResultErrorCode.NotFound);
 
         tour.Title = request.Title.Trim();
         tour.Description = request.Description.Trim();
@@ -607,42 +615,46 @@ public class CompanyService : ICompanyService
 
         await _context.SaveChangesAsync(cancellationToken);
 
-        return OperationResult.Success("Tour updated successfully.");
+        return Result<bool>.Success(true, "Tour updated successfully.");
     }
-
-    public async Task<OperationResult> DeleteTourAsync(
-        Guid userId,
-        Guid tourId,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<bool>> DeleteTourAsync(
+    Guid userId,
+    Guid tourId,
+    CancellationToken cancellationToken = default)
     {
         var tour = await GetOwnedTourAsync(userId, tourId, cancellationToken);
 
         if (tour is null)
-            return OperationResult.Failure("Tour not found or access denied.");
+            return Result<bool>.Failure(
+                "Tour not found or access denied.",
+                errorCode: ResultErrorCode.NotFound);
 
         var hasDepartures = await _context.Departures
             .AnyAsync(d => d.TourId == tourId, cancellationToken);
 
         if (hasDepartures)
-            return OperationResult.Failure(
-                "A tour with departures cannot be deleted. Unpublish it instead.");
+            return Result<bool>.Failure(
+                "A tour with departures cannot be deleted. Unpublish it instead.",
+                errorCode: ResultErrorCode.Conflict);
 
         _context.Tours.Remove(tour);
+
         await _context.SaveChangesAsync(cancellationToken);
 
-        return OperationResult.Success("Tour deleted successfully.");
+        return Result<bool>.Success(true, "Tour deleted successfully.");
     }
-
-    public async Task<OperationResult> SetTourPublishedAsync(
-        Guid userId,
-        Guid tourId,
-        bool isPublished,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<bool>> SetTourPublishedAsync(
+     Guid userId,
+     Guid tourId,
+     bool isPublished,
+     CancellationToken cancellationToken = default)
     {
         var tour = await GetOwnedTourAsync(userId, tourId, cancellationToken);
 
         if (tour is null)
-            return OperationResult.Failure("Tour not found or access denied.");
+            return Result<bool>.Failure(
+                "Tour not found or access denied.",
+                errorCode: ResultErrorCode.NotFound);
 
         if (isPublished)
         {
@@ -653,14 +665,16 @@ public class CompanyService : ICompanyService
                     cancellationToken);
 
             if (!companyApproved)
-                return OperationResult.Failure(
-                    "Your company must be approved before publishing tours.");
+                return Result<bool>.Failure(
+                    "Your company must be approved before publishing tours.",
+                    errorCode: ResultErrorCode.Conflict);
         }
 
         tour.IsPublished = isPublished;
+
         await _context.SaveChangesAsync(cancellationToken);
 
-        return OperationResult.Success(
+        return Result<bool>.Success(true,
             isPublished ? "Tour published successfully."
                         : "Tour unpublished successfully.");
     }
