@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+﻿
 using ExploreEgypt.Application.Features.Favorites.DTOs;
 using ExploreEgypt.Application.Features.Favorites.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -9,7 +9,7 @@ namespace ExploreEgypt.Api.Controllers;
 [ApiController]
 [Route("api/favorites")]
 [Authorize]
-public class FavoritesController : ControllerBase
+public class FavoritesController : ApiControllerBase
 {
     private readonly IFavoriteService _favoriteService;
 
@@ -41,7 +41,7 @@ public class FavoritesController : ControllerBase
 
         var result = await _favoriteService.AddAsync(userId, request, cancellationToken);
 
-        return result.Succeeded ? Ok(result) : BadRequest(result);
+        return HandleResult(result);
     }
 
     [HttpDelete("{placeId:guid}")]
@@ -54,13 +54,8 @@ public class FavoritesController : ControllerBase
 
         var result = await _favoriteService.RemoveAsync(userId, placeId, cancellationToken);
 
-        return result.Succeeded ? Ok(result) : BadRequest(result);
+        return HandleResult(result);
     }
 
-    private bool TryGetCurrentUserId(out Guid userId)
-    {
-        var value = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-        return Guid.TryParse(value, out userId);
-    }
+    
 }
