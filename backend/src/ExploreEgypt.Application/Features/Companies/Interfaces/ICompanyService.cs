@@ -126,31 +126,27 @@ public interface ICompanyService
         CancellationToken cancellationToken = default);
     // Departures
     /// <summary>Creates a scheduled departure for a tour.</summary>
-    Task<DataResult<Guid>> CreateDepartureAsync(
-        Guid userId,
+    Task<Result<Guid>> CreateDepartureAsync(
+    Guid userId,
+    Guid tourId,
+    CreateDepartureRequest request,
+    CancellationToken cancellationToken = default);
+
+    Task<Result<List<DepartureDto>>> GetDeparturesAsync(
         Guid tourId,
-        CreateDepartureRequest request,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Retrieves the scheduled departures for a tour.</summary>
-    Task<DataResult<List<DepartureDto>>> GetDeparturesAsync(
-        Guid tourId,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>Retrieves a departure by its identifier.</summary>
-    Task<DataResult<DepartureDto>> GetDepartureByIdAsync(
+    Task<Result<DepartureDto>> GetDepartureByIdAsync(
         Guid departureId,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Updates a scheduled departure.</summary>
-    Task<OperationResult> UpdateDepartureAsync(
+    Task<Result<bool>> UpdateDepartureAsync(
         Guid userId,
         Guid departureId,
         UpdateDepartureRequest request,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Cancels a scheduled departure.</summary>
-    Task<OperationResult> CancelDepartureAsync(
+    Task<Result<bool>> CancelDepartureAsync(
         Guid userId,
         Guid departureId,
         CancellationToken cancellationToken = default);
