@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.IO;
 using System.Linq.Expressions;
+using ExploreEgypt.Application.Common.Results;
 
 namespace ExploreEgypt.Infrastructure.Features.Companies;
 
@@ -31,32 +32,32 @@ public class CompanyService : ICompanyService
     // Companies
     // =========================
 
-    public async Task<CompanyResult> RegisterCompanyAsync(
-        Guid userId,
-        CreateCompanyRequest request,
-        CompanyDocumentUpload tourismLicense,
-        CompanyDocumentUpload commercialRegistration,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<Guid>> RegisterCompanyAsync(
+    Guid userId,
+    CreateCompanyRequest request,
+    CompanyDocumentUpload tourismLicense,
+    CompanyDocumentUpload commercialRegistration,
+    CancellationToken cancellationToken = default)
     {
         var userExists = await _context.Users
             .AnyAsync(u => u.Id == userId, cancellationToken);
 
         if (!userExists)
-            return CompanyFailure("User not found.");
+            return Result<Guid>.Failure("User not found.", errorCode: ResultErrorCode.NotFound);
 
         var licenseExists = await _context.Companies
             .AnyAsync(c => c.LicenseNumber == request.LicenseNumber.Trim(),
                 cancellationToken);
 
         if (licenseExists)
-            return CompanyFailure("This license number is already registered.");
+            return Result<Guid>.Failure("This license number is already registered.", errorCode: ResultErrorCode.Conflict);
 
         var alreadyHasCompany = await _context.CompanyMembers
             .AnyAsync(cm => cm.UserId == userId && cm.IsPrimaryContact,
                 cancellationToken);
 
         if (alreadyHasCompany)
-            return CompanyFailure("You already own a company.");
+            return Result<Guid>.Failure("You already own a company.", errorCode: ResultErrorCode.Conflict);
 
         var company = new Company
         {
@@ -77,6 +78,7 @@ public class CompanyService : ICompanyService
         };
 
         string? tourismStoredName = null;
+
         string? commercialStoredName = null;
 
         try
@@ -119,21 +121,21 @@ public class CompanyService : ICompanyService
                 await _context.Database.BeginTransactionAsync(cancellationToken);
 
             _context.Companies.Add(company);
+
             _context.CompanyMembers.Add(member);
+
             _context.CompanyDocuments.AddRange(
                 tourismDocument,
                 commercialDocument);
 
             await _context.SaveChangesAsync(cancellationToken);
+
             await transaction.CommitAsync(cancellationToken);
 
-            return new CompanyResult
-            {
-                Succeeded = true,
-                CompanyId = company.CompanyId,
-                Message = "Company registered successfully with documents and is pending approval."
-            };
+            return Result<Guid>.Success(company.CompanyId, "Company registered successfully with documents and is pending approval.");
+
         }
+
         catch
         {
             if (tourismStoredName is not null)
@@ -152,14 +154,17 @@ public class CompanyService : ICompanyService
                     CancellationToken.None);
             }
 
-            return CompanyFailure(
-                "Company registration failed while saving documents. Please try again.");
+            return Result<Guid>.Failure(
+                "Company registration failed while saving documents. Please try again.",
+                errorCode: ResultErrorCode.Validation);
+
         }
+
     }
 
-    public async Task<DataResult<CompanyDetailsDto>> GetMyCompanyAsync(
-        Guid userId,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<CompanyDetailsDto>> GetMyCompanyAsync(
+    Guid userId,
+    CancellationToken cancellationToken = default)
     {
         var membership = await _context.CompanyMembers
             .Include(cm => cm.Company)
@@ -169,43 +174,46 @@ public class CompanyService : ICompanyService
             .FirstOrDefaultAsync(cancellationToken);
 
         if (membership is null)
-            return DataResult<CompanyDetailsDto>.Failure(
-                "You are not a member of any company.");
+            return Result<CompanyDetailsDto>.Failure(
+                "You are not a member of any company.",
+                errorCode: ResultErrorCode.NotFound);
 
-        return DataResult<CompanyDetailsDto>.Success(
+        return Result<CompanyDetailsDto>.Success(
             MapCompany(membership.Company, membership.IsPrimaryContact));
     }
-
-    public async Task<DataResult<CompanyDetailsDto>> GetCompanyByIdAsync(
-        Guid companyId,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<CompanyDetailsDto>> GetCompanyByIdAsync(
+    Guid companyId,
+    CancellationToken cancellationToken = default)
     {
         var company = await _context.Companies
             .FirstOrDefaultAsync(c => c.CompanyId == companyId,
                 cancellationToken);
 
         if (company is null)
-            return DataResult<CompanyDetailsDto>.Failure("Company not found.");
+            return Result<CompanyDetailsDto>.Failure(
+                "Company not found.",
+                errorCode: ResultErrorCode.NotFound);
 
-        return DataResult<CompanyDetailsDto>.Success(MapCompany(company, false));
+        return Result<CompanyDetailsDto>.Success(MapCompany(company, false));
     }
 
-    public async Task<OperationResult> UpdateCompanyAsync(
-        Guid userId,
-        UpdateCompanyRequest request,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<bool>> UpdateCompanyAsync(
+     Guid userId,
+     UpdateCompanyRequest request,
+     CancellationToken cancellationToken = default)
     {
         var company = await GetPrimaryCompanyAsync(userId, cancellationToken);
 
         if (company is null)
-            return OperationResult.Failure(
-                "You are not authorized to update a company.");
+            return Result<bool>.Failure(
+                "You are not authorized to update a company.",
+                errorCode: ResultErrorCode.Forbidden);
 
         company.Name = request.Name.Trim();
 
         await _context.SaveChangesAsync(cancellationToken);
 
-        return OperationResult.Success("Company updated successfully.");
+        return Result<bool>.Success(true, "Company updated successfully.");
     }
 
     // =========================
@@ -1047,13 +1055,5 @@ public class CompanyService : ICompanyService
         IsPublished = t.IsPublished
     };
 
-    private static CompanyResult CompanyFailure(string message)
-    {
-        return new CompanyResult
-        {
-            Succeeded = false,
-            Message = message,
-            Errors = new List<string> { message }
-        };
-    }
+    
 }

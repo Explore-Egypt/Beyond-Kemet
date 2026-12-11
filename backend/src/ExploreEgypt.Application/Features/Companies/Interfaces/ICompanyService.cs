@@ -1,5 +1,6 @@
 ﻿
 using ExploreEgypt.Application.Features.Companies.DTOs;
+using ExploreEgypt.Application.Common.Results;
 using ExploreEgypt.Domain.Entities.Marketplace;
 
 
@@ -10,25 +11,22 @@ public interface ICompanyService
 {
     // Companies
     /// <summary>Registers a company for a user and stores the required licenses.</summary>
-    Task<CompanyResult> RegisterCompanyAsync(
+    Task<Result<Guid>> RegisterCompanyAsync(
+      Guid userId,
+      CreateCompanyRequest request,
+      CompanyDocumentUpload tourismLicense,
+      CompanyDocumentUpload commercialRegistration,
+      CancellationToken cancellationToken = default);
+
+    Task<Result<CompanyDetailsDto>> GetMyCompanyAsync(
         Guid userId,
-        CreateCompanyRequest request,
-        CompanyDocumentUpload tourismLicense,
-        CompanyDocumentUpload commercialRegistration,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Retrieves the company associated with a user.</summary>
-    Task<DataResult<CompanyDetailsDto>> GetMyCompanyAsync(
-        Guid userId,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>Retrieves a company by its identifier.</summary>
-    Task<DataResult<CompanyDetailsDto>> GetCompanyByIdAsync(
+    Task<Result<CompanyDetailsDto>> GetCompanyByIdAsync(
         Guid companyId,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Updates the company associated with a user.</summary>
-    Task<OperationResult> UpdateCompanyAsync(
+    Task<Result<bool>> UpdateCompanyAsync(
         Guid userId,
         UpdateCompanyRequest request,
         CancellationToken cancellationToken = default);
