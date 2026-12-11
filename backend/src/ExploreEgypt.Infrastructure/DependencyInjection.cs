@@ -1,10 +1,12 @@
 using ExploreEgypt.Application.Features.Authentication.Interfaces;
 using ExploreEgypt.Application.Features.Booking.Interfaces;
 using ExploreEgypt.Application.Features.Places.Interfaces;
+using ExploreEgypt.Application.Features.Planner.Interfaces;
 using ExploreEgypt.Application.Features.Companies.Interfaces;
 using ExploreEgypt.Application.Features.Users.Interfaces;
 using ExploreEgypt.Infrastructure.Catalog;
 using ExploreEgypt.Infrastructure.Features.Companies;
+using ExploreEgypt.Infrastructure.Features.Planner;
 using ExploreEgypt.Infrastructure.Identity;
 using ExploreEgypt.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -72,6 +74,27 @@ public static class DependencyInjection
         services.AddScoped<ICompanyDocumentStorage, LocalCompanyDocumentStorage>();
         services.AddScoped<ICompanyService, CompanyService>();
         services.AddScoped<IBookingService, BookingService>();
+
+        services.AddScoped<IItineraryService, ItineraryService>();
+
+        // The planner is rule-based by default: no key, no network call, no cost.
+        // Setting Planner:Ai:ApiKey (user secrets or environment variable) switches
+        // the registered provider to OpenRouter. No key means no AI provider.
+        var plannerApiKey = configuration["Planner:Ai:ApiKey"];
+
+        if (!string.IsNullOrWhiteSpace(plannerApiKey))
+        {
+            services.AddHttpClient<
+                IAiTravelPlannerProvider,
+                OpenRouterTravelPlannerProvider>(client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(60);
+            });
+        }
+        else
+        {
+            services.AddScoped<IAiTravelPlannerProvider, RuleBasedTravelPlannerProvider>();
+        }
 
         return services;
     }
