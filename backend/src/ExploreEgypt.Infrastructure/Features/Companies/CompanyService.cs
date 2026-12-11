@@ -894,23 +894,26 @@ public class CompanyService : ICompanyService
     // Departures
     // =========================
 
-    public async Task<DataResult<Guid>> CreateDepartureAsync(
-        Guid userId,
-        Guid tourId,
-        CreateDepartureRequest request,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<Guid>> CreateDepartureAsync(
+     Guid userId,
+     Guid tourId,
+     CreateDepartureRequest request,
+     CancellationToken cancellationToken = default)
     {
         var tour = await GetOwnedTourAsync(userId, tourId, cancellationToken);
 
         if (tour is null)
-            return DataResult<Guid>.Failure("Tour not found or access denied.");
+            return Result<Guid>.Failure(
+                "Tour not found or access denied.",
+                errorCode: ResultErrorCode.NotFound);
 
         if (request.StartAt <= DateTime.UtcNow ||
             request.EndAt <= request.StartAt ||
             request.Capacity <= 0)
         {
-            return DataResult<Guid>.Failure(
-                "Start date must be in the future, end date must be after start date, and capacity must be positive.");
+            return Result<Guid>.Failure(
+                "Start date must be in the future, end date must be after start date, and capacity must be positive.",
+                errorCode: ResultErrorCode.Validation);
         }
 
         var departure = new Departure
@@ -924,21 +927,24 @@ public class CompanyService : ICompanyService
         };
 
         _context.Departures.Add(departure);
+
         await _context.SaveChangesAsync(cancellationToken);
 
-        return DataResult<Guid>.Success(
+        return Result<Guid>.Success(
             departure.DepartureId, "Departure created successfully.");
     }
 
-    public async Task<DataResult<List<DepartureDto>>> GetDeparturesAsync(
-        Guid tourId,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<List<DepartureDto>>> GetDeparturesAsync(
+     Guid tourId,
+     CancellationToken cancellationToken = default)
     {
         var tourExists = await _context.Tours
             .AnyAsync(t => t.TourId == tourId, cancellationToken);
 
         if (!tourExists)
-            return DataResult<List<DepartureDto>>.Failure("Tour not found.");
+            return Result<List<DepartureDto>>.Failure(
+                "Tour not found.",
+                errorCode: ResultErrorCode.NotFound);
 
         var departures = await _context.Departures
             .Where(d => d.TourId == tourId)
@@ -954,12 +960,12 @@ public class CompanyService : ICompanyService
             })
             .ToListAsync(cancellationToken);
 
-        return DataResult<List<DepartureDto>>.Success(departures);
+        return Result<List<DepartureDto>>.Success(departures);
     }
 
-    public async Task<DataResult<DepartureDto>> GetDepartureByIdAsync(
-        Guid departureId,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<DepartureDto>> GetDepartureByIdAsync(
+    Guid departureId,
+    CancellationToken cancellationToken = default)
     {
         var departure = await _context.Departures
             .Where(d => d.DepartureId == departureId)
@@ -975,16 +981,17 @@ public class CompanyService : ICompanyService
             .FirstOrDefaultAsync(cancellationToken);
 
         if (departure is null)
-            return DataResult<DepartureDto>.Failure("Departure not found.");
+            return Result<DepartureDto>.Failure(
+                "Departure not found.",
+                errorCode: ResultErrorCode.NotFound);
 
-        return DataResult<DepartureDto>.Success(departure);
+        return Result<DepartureDto>.Success(departure);
     }
-
-    public async Task<OperationResult> UpdateDepartureAsync(
-        Guid userId,
-        Guid departureId,
-        UpdateDepartureRequest request,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<bool>> UpdateDepartureAsync(
+    Guid userId,
+    Guid departureId,
+    UpdateDepartureRequest request,
+    CancellationToken cancellationToken = default)
     {
         var departure = await _context.Departures
             .Include(d => d.Tour)
@@ -992,24 +999,30 @@ public class CompanyService : ICompanyService
                 cancellationToken);
 
         if (departure is null)
-            return OperationResult.Failure("Departure not found.");
+            return Result<bool>.Failure(
+                "Departure not found.",
+                errorCode: ResultErrorCode.NotFound);
 
         var tour = await GetOwnedTourAsync(
             userId, departure.TourId, cancellationToken);
 
         if (tour is null)
-            return OperationResult.Failure("Access denied.");
+            return Result<bool>.Failure(
+                "Access denied.",
+                errorCode: ResultErrorCode.Forbidden);
 
         if (departure.Status != DepartureStatus.Open)
-            return OperationResult.Failure(
-                "Only open departures can be updated.");
+            return Result<bool>.Failure(
+                "Only open departures can be updated.",
+                errorCode: ResultErrorCode.Conflict);
 
         if (request.StartAt <= DateTime.UtcNow ||
             request.EndAt <= request.StartAt ||
             request.Capacity <= 0)
         {
-            return OperationResult.Failure(
-                "Invalid dates or capacity.");
+            return Result<bool>.Failure(
+                "Invalid dates or capacity.",
+                errorCode: ResultErrorCode.Validation);
         }
 
         departure.StartAt = request.StartAt;
@@ -1018,38 +1031,41 @@ public class CompanyService : ICompanyService
 
         await _context.SaveChangesAsync(cancellationToken);
 
-        return OperationResult.Success("Departure updated successfully.");
+        return Result<bool>.Success(true, "Departure updated successfully.");
     }
-
-    public async Task<OperationResult> CancelDepartureAsync(
-        Guid userId,
-        Guid departureId,
-        CancellationToken cancellationToken = default)
+    public async Task<Result<bool>> CancelDepartureAsync(
+     Guid userId,
+     Guid departureId,
+     CancellationToken cancellationToken = default)
     {
         var departure = await _context.Departures
             .FirstOrDefaultAsync(d => d.DepartureId == departureId,
                 cancellationToken);
 
         if (departure is null)
-            return OperationResult.Failure("Departure not found.");
+            return Result<bool>.Failure(
+                "Departure not found.",
+                errorCode: ResultErrorCode.NotFound);
 
         var tour = await GetOwnedTourAsync(
             userId, departure.TourId, cancellationToken);
 
         if (tour is null)
-            return OperationResult.Failure("Access denied.");
+            return Result<bool>.Failure(
+                "Access denied.",
+                errorCode: ResultErrorCode.Forbidden);
 
         if (departure.Status != DepartureStatus.Open)
-            return OperationResult.Failure(
-                "Only open departures can be cancelled.");
+            return Result<bool>.Failure(
+                "Only open departures can be cancelled.",
+                errorCode: ResultErrorCode.Conflict);
 
         departure.Status = DepartureStatus.Cancelled;
 
         await _context.SaveChangesAsync(cancellationToken);
 
-        return OperationResult.Success("Departure cancelled successfully.");
+        return Result<bool>.Success(true, "Departure cancelled successfully.");
     }
-
     // =========================
     // Private Helpers
     // =========================
