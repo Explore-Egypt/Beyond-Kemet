@@ -1,0 +1,185 @@
+@model ExploreEgypt.Mvc.Models.Companies.CompanyWorkspaceViewModel
+
+@{
+    ViewData["Title"] = "Company workspace";
+    var now = DateTime.UtcNow;
+    var allDepartures = Model.Departures.Values.SelectMany(items => items).ToArray();
+    var averageRating = Model.CompanyReviews.Count == 0 ? (double?)null : Model.CompanyReviews.Average(review => review.Rating);
+}
+
+<div class="company-workspace">
+    <header class="workspace-heading">
+        <div>
+            <p class="eyebrow eyebrow-dark">Company workspace</p>
+            <h1>@Model.Company.Name</h1>
+            <p>Manage your tour catalog and departure dates.</p>
+        </div>
+        <span class="company-status-badge status-approved">Approved company</span>
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Notice))
+    {
+        <div class="alert alert-info" role="status">@Model.Notice</div>
+    }
+
+    <section aria-labelledby="company-performance-heading">
+        <div class="section-heading"><div><p class="eyebrow eyebrow-dark">At a glance</p><h2 id="company-performance-heading">Your business overview</h2></div></div>
+        <div class="company-summary-grid" aria-label="Company performance summary">
+            <article><span>Published tours</span><strong>@Model.Tours.Count(item => item.IsPublished)</strong></article>
+            <article><span>Draft tours</span><strong>@Model.Tours.Count(item => !item.IsPublished)</strong></article>
+            <article><span>Upcoming departures</span><strong>@allDepartures.Count(item => item.StatusLabel == "Open" && item.StartAt > now)</strong></article>
+            <article><span>Completed departures</span><strong>@allDepartures.Count(item => item.StatusLabel != "Cancelled" && item.EndAt <= now)</strong></article>
+            <article><span>Cancelled departures</span><strong>@allDepartures.Count(item => item.StatusLabel == "Cancelled")</strong></article>
+            <article><span>Company rating</span><strong>@(averageRating?.ToString("0.0") ?? "—")<small> / 5 · @Model.CompanyReviews.Count reviews</small></strong></article>
+        </div>
+    </section>
+
+    <section class="settings-panel mb-4">
+        <h2>Create a tour</h2>
+        <p class="text-muted">New tours start as drafts. Add stops and departure dates before publishing.</p>
+        <form asp-action="CreateTour" method="post" class="workspace-form">
+            <div class="form-field"><label for="Title">Tour title</label><input id="Title" name="Title" class="form-control" required minlength="3" maxlength="200" /></div>
+            <div class="form-field"><label for="Description">Description</label><textarea id="Description" name="Description" class="form-control" rows="3" maxlength="4000"></textarea></div>
+            <div class="form-field"><label for="PricePerPerson">Price per person</label><input id="PricePerPerson" name="PricePerPerson" type="number" min="0" step="0.01" class="form-control" required /></div>
+            <div class="form-field"><label for="Currency">Currency</label><input id="Currency" name="Currency" value="EGP" minlength="3" maxlength="3" class="form-control" required /></div>
+            <div class="form-field"><label for="DurationDays">Duration in days</label><input id="DurationDays" name="DurationDays" type="number" min="1" max="365" value="1" class="form-control" required /></div>
+            <button type="submit" class="btn btn-terracotta">Create draft tour</button>
+        </form>
+    </section>
+
+    <section aria-labelledby="company-tours-heading">
+        <div class="section-heading"><div><p class="eyebrow eyebrow-dark">Your catalog</p><h2 id="company-tours-heading">Tours and departures</h2></div><span class="result-count">@Model.Tours.Count tours</span></div>
+        @if (Model.Tours.Count == 0)
+        {
+            <div class="empty-state"><h3>No tours yet</h3><p>Create your first draft above, then add itinerary stops and dates.</p></div>
+        }
+        else
+        {
+            <div class="company-tour-list">
+                @foreach (var tour in Model.Tours)
+                {
+                    var departures = Model.Departures.TryGetValue(tour.TourId, out var dates) ? dates : [];
+                    <article class="company-tour-card">
+                        <div class="company-tour-heading">
+                            <div><span class="company-status-badge @(tour.IsPublished ? "status-approved" : "status-pending")">@(tour.IsPublished ? "Published" : "Draft")</span><h3>@tour.Title</h3></div>
+                            <strong>@tour.PricePerPerson.ToString("N2") @tour.Currency <small>/ person</small></strong>
+                        </div>
+                        <p>@tour.Description</p>
+                        <p class="text-muted">@tour.DurationDays day@(tour.DurationDays == 1 ? "" : "s") · @departures.Count scheduled dates</p>
+                        <details class="departure-create-details">
+                            <summary>Edit tour information</summary>
+                            <form asp-action="UpdateTour" method="post" class="workspace-form mt-3">
+                                <input type="hidden" name="tourId" value="@tour.TourId" />
+                                <div class="form-field"><label for="title-@tour.TourId">Title</label><input id="title-@tour.TourId" name="Title" value="@tour.Title" minlength="3" maxlength="200" class="form-control" required /></div>
+                                <div class="form-field"><label for="price-@tour.TourId">Price per person</label><input id="price-@tour.TourId" name="PricePerPerson" type="number" min="0" step="0.01" value="@tour.PricePerPerson" class="form-control" required /></div>
+                                <div class="form-field"><label for="currency-@tour.TourId">Currency</label><input id="currency-@tour.TourId" name="Currency" value="@tour.Currency" minlength="3" maxlength="3" class="form-control" required /></div>
+                                <div class="form-field"><label for="duration-@tour.TourId">Duration in days</label><input id="duration-@tour.TourId" name="DurationDays" type="number" min="1" max="365" value="@tour.DurationDays" class="form-control" required /></div>
+                                <div class="form-field workspace-form-wide"><label for="description-@tour.TourId">Description</label><textarea id="description-@tour.TourId" name="Description" rows="3" maxlength="4000" class="form-control">@tour.Description</textarea></div>
+                                <button type="submit" class="btn btn-outline-ink">Save tour</button>
+                            </form>
+                        </details>
+                        <section class="tour-stops-section">
+                            <h4>Itinerary stops</h4>
+                            @if (Model.Stops.TryGetValue(tour.TourId, out var stops) && stops.Count > 0)
+                            {
+                                <ol class="tour-stop-list">
+                                    @for (var stopIndex = 0; stopIndex < stops.Count; stopIndex++)
+                                    {
+                                        var stop = stops[stopIndex];
+                                        <li>
+                                            <span>@stop.PlaceName</span><small>Stop @(stopIndex + 1)</small>
+                                            <div class="tour-stop-actions">
+                                                @if (stopIndex > 0)
+                                                {
+                                                    <form asp-action="MoveStop" method="post"><input type="hidden" name="tourId" value="@tour.TourId" /><input type="hidden" name="stopId" value="@stop.TourStopId" /><input type="hidden" name="direction" value="-1" /><button type="submit" aria-label="Move @stop.PlaceName earlier">↑</button></form>
+                                                }
+                                                @if (stopIndex < stops.Count - 1)
+                                                {
+                                                    <form asp-action="MoveStop" method="post"><input type="hidden" name="tourId" value="@tour.TourId" /><input type="hidden" name="stopId" value="@stop.TourStopId" /><input type="hidden" name="direction" value="1" /><button type="submit" aria-label="Move @stop.PlaceName later">↓</button></form>
+                                                }
+                                                <form asp-action="RemoveStop" method="post"><input type="hidden" name="tourId" value="@tour.TourId" /><input type="hidden" name="stopId" value="@stop.TourStopId" /><button type="submit" aria-label="Remove @stop.PlaceName from itinerary">Remove</button></form>
+                                            </div>
+                                        </li>
+                                    }
+                                </ol>
+                            }
+                            else
+                            {
+                                <p class="text-muted">No places have been added to this itinerary yet.</p>
+                            }
+                            @if (Model.AvailablePlaces.Count > 0)
+                            {
+                                var nextOrder = (stops?.Count ?? 0) + 1;
+                                <form asp-action="AddStop" method="post" class="workspace-form mt-3">
+                                    <input type="hidden" name="tourId" value="@tour.TourId" />
+                                    <div class="form-field"><label for="place-@tour.TourId">Published place</label><select id="place-@tour.TourId" name="PlaceId" class="form-select" required><option value="">Choose a place</option>@foreach (var place in Model.AvailablePlaces){<option value="@place.PlaceId">@place.Name · @place.GovernorateName</option>}</select></div>
+                                    <input type="hidden" name="StopOrder" value="@nextOrder" />
+                                    <button type="submit" class="btn btn-outline-ink">Add as stop @nextOrder</button>
+                                </form>
+                            }
+                        </section>
+                        <div class="tour-publish-actions">
+                            @if (tour.IsPublished)
+                            {
+                                <form asp-action="UnpublishTour" method="post">
+                                    <input type="hidden" name="tourId" value="@tour.TourId" />
+                                    <button type="submit" class="btn btn-outline-ink">Unpublish tour</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-action="PublishTour" method="post">
+                                    <input type="hidden" name="tourId" value="@tour.TourId" />
+                                    <button type="submit" class="btn btn-terracotta">Publish tour</button>
+                                </form>
+                            }
+                            @if (!tour.IsPublished)
+                            {
+                                <small>Publishing makes this tour visible to travelers.</small>
+                            }
+                        </div>
+                        @if (departures.Count > 0)
+                        {
+                            <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Starts</th><th>Ends</th><th>Capacity</th><th>Time remaining</th><th>Status</th></tr></thead><tbody>
+                            @foreach (var departure in departures.OrderBy(item => item.StartAt))
+                            {
+                                var displayStatus = departure.StatusLabel == "Cancelled" ? "Cancelled" : departure.EndAt <= now ? "Completed" : departure.StartAt <= now ? "In progress" : "Upcoming";
+                                var startsInDays = Math.Max(0, (int)Math.Ceiling((departure.StartAt - now).TotalDays));
+                                <tr><td>@departure.StartAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td><td>@departure.EndAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td><td>@departure.Capacity</td><td>@(displayStatus == "Upcoming" ? $"In {startsInDays} days" : displayStatus)</td><td>@displayStatus</td></tr>
+                            }
+                            </tbody></table></div>
+                        }
+                        <details class="departure-create-details">
+                            <summary>Add departure date</summary>
+                            <form asp-action="CreateDeparture" method="post" class="workspace-form mt-3">
+                                <input type="hidden" name="tourId" value="@tour.TourId" />
+                                <div class="form-field"><label for="start-@tour.TourId">Starts at</label><input id="start-@tour.TourId" name="StartAt" type="datetime-local" class="form-control" required /></div>
+                                <div class="form-field"><label for="end-@tour.TourId">Ends at</label><input id="end-@tour.TourId" name="EndAt" type="datetime-local" class="form-control" required /></div>
+                                <div class="form-field"><label for="capacity-@tour.TourId">Capacity</label><input id="capacity-@tour.TourId" name="Capacity" type="number" min="1" max="500" value="1" class="form-control" required /></div>
+                                <button type="submit" class="btn btn-outline-ink">Add date</button>
+                            </form>
+                        </details>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="settings-panel company-reviews-panel" aria-labelledby="company-reviews-heading">
+        <div class="section-heading"><div><p class="eyebrow eyebrow-dark">Traveler feedback</p><h2 id="company-reviews-heading">Company reviews</h2></div><span class="result-count">@(averageRating?.ToString("0.0") ?? "—") / 5 · @Model.CompanyReviews.Count reviews</span></div>
+        @if (Model.CompanyReviews.Count == 0)
+        {
+            <p class="text-muted mb-0">Reviews from travelers will appear here as they come in.</p>
+        }
+        else
+        {
+            <div class="company-review-grid">
+                @foreach (var review in Model.CompanyReviews.OrderByDescending(item => item.CreatedAt).Take(3))
+                {
+                    <article class="company-review-card"><div class="review-stars" aria-label="@review.Rating out of 5 stars">@string.Concat(Enumerable.Repeat("★", review.Rating))@string.Concat(Enumerable.Repeat("☆", 5 - review.Rating))</div><p>@review.Comment</p><small>@review.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</small></article>
+                }
+            </div>
+        }
+    </section>
+
+</div>

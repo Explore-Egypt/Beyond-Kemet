@@ -1,0 +1,251 @@
+@using System.Globalization
+@model ExploreEgypt.Mvc.Models.Places.PlaceDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.IsApiUnavailable ? "Place details" : Model.Name;
+    var latitude = Model.Latitude.ToString(CultureInfo.InvariantCulture);
+    var longitude = Model.Longitude.ToString(CultureInfo.InvariantCulture);
+    var primaryImage = Model.Images.FirstOrDefault(image => image.IsPrimary)
+        ?? Model.Images.FirstOrDefault();
+}
+
+@if (Model.IsApiUnavailable)
+{
+    <div class="alert alert-warning" role="alert">
+        The places service is unavailable. Make sure the Explore Egypt API is running, then try again.
+    </div>
+}
+else
+{
+    <p><a asp-controller="Home" asp-action="Index" class="text-link d-inline-block mb-3">&larr; Back to places</a></p>
+
+    <section class="place-detail-hero mb-5">
+        @if (!string.IsNullOrWhiteSpace(primaryImage?.ImageUrl))
+        {
+            <img class="place-detail-cover" src="@primaryImage.ImageUrl" alt="" aria-hidden="true" />
+        }
+        <div class="place-detail-shade" aria-hidden="true"></div>
+        <div class="place-detail-copy">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="badge text-bg-light">@Model.CategoryName</span>
+                <span class="badge text-bg-light">@Model.GovernorateName</span>
+            @if (Model.IsHiddenGem)
+            {
+                <span class="hidden-gem-badge">Hidden gem</span>
+            }
+            </div>
+            <p class="eyebrow mb-2">A place in the story of Egypt</p>
+            <h1>@Model.Name</h1>
+            <p class="lead mb-2">@Model.Address</p>
+            <p class="mb-0">@Model.Description</p>
+            <div class="mt-3">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form asp-controller="Traveler" asp-action="AddFavorite" method="post" class="d-inline">
+                        <input type="hidden" name="placeId" value="@Model.PlaceId" />
+                        <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                        <button type="submit" class="btn btn-sand">Add to favorites</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Home", new { id = Model.PlaceId })" class="btn btn-sand">Sign in to add favorites</a>
+                }
+            </div>
+        </div>
+    </section>
+
+    <section aria-labelledby="gallery-heading" class="mb-5">
+        <h2 id="gallery-heading" class="h3 mb-3">Photos</h2>
+        @if (Model.Images.Count == 0)
+        {
+            <p class="text-muted">No photos have been added for this place yet.</p>
+        }
+        else
+        {
+            <div class="row g-3">
+                @foreach (var image in Model.Images.OrderByDescending(image => image.IsPrimary).ThenBy(image => image.DisplayOrder))
+                {
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <figure class="place-gallery-item mb-0">
+                            <img src="@image.ImageUrl" alt="@image.AltText" loading="lazy" />
+                            @if (image.IsPrimary)
+                            {
+                                <figcaption class="small text-muted mt-2">Main photo</figcaption>
+                            }
+                        </figure>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <section aria-labelledby="fees-heading" class="mb-5 detail-panel p-4 p-lg-5">
+        <h2 id="fees-heading" class="h3 mb-3">Fees</h2>
+        @if (Model.Fees.Count == 0)
+        {
+            <p class="text-muted">No current fee information is available.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th scope="col">Fee</th>
+                            <th scope="col">Amount</th>
+                            <th scope="col">Valid dates</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var fee in Model.Fees)
+                        {
+                            <tr>
+                                <th scope="row">@fee.FeeName</th>
+                                <td>@fee.Amount.ToString("N2") @fee.Currency</td>
+                                <td>
+                                    @if (fee.ValidFrom.HasValue || fee.ValidTo.HasValue)
+                                    {
+                                        <span>@(fee.ValidFrom?.ToString("dd MMM yyyy") ?? "Any date")</span>
+                                        <span> – </span>
+                                        <span>@(fee.ValidTo?.ToString("dd MMM yyyy") ?? "Ongoing")</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Dates not specified</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section aria-labelledby="facilities-heading" class="mb-5 detail-panel p-4 p-lg-5">
+        <h2 id="facilities-heading" class="h3 mb-3">Nearby facilities</h2>
+        @if (Model.NearbyFacilities.Count == 0)
+        {
+            <p class="text-muted">No facility information is available.</p>
+        }
+        else
+        {
+            <div class="row g-3">
+                @foreach (var facility in Model.NearbyFacilities)
+                {
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <article class="card h-100">
+                            <div class="card-body">
+                                <h3 class="h5 card-title">@facility.Name</h3>
+                                <p class="card-text text-muted mb-0">@facility.FacilityType</p>
+                                @if (facility.DistanceKm is decimal distanceKm)
+                                {
+                                    <p class="small mt-2 mb-0">@distanceKm.ToString("0.##", CultureInfo.InvariantCulture) km away</p>
+                                }
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <section aria-labelledby="tours-heading" class="mb-5 tours-section">
+        <p class="eyebrow eyebrow-dark">Make a day of it</p>
+        <h2 id="tours-heading" class="h3 mb-3">Available trips to this place</h2>
+        @if (Model.AreToursUnavailable)
+        {
+            <p class="text-muted">Trip information is temporarily unavailable. Please try again later.</p>
+        }
+        else if (Model.AvailableTours.Count == 0)
+        {
+            <p class="text-muted">There are no published upcoming trips with available seats for this place yet.</p>
+        }
+        else
+        {
+            <div class="row g-3">
+                @foreach (var tour in Model.AvailableTours)
+                {
+                    <div class="col-12 col-lg-6">
+                        <article class="tour-card h-100">
+                            <p class="eyebrow eyebrow-dark mb-2">@tour.CompanyName</p>
+                            <h3 class="h5">@tour.Title</h3>
+                            <p>@tour.Description</p>
+                            <div class="tour-facts">
+                                <span>Starts @tour.StartAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</span>
+                                <span>@tour.DurationDays day(s)</span>
+                                <strong>@tour.PricePerPerson.ToString("N2") @tour.Currency / person</strong>
+                            </div>
+                            <a asp-controller="Tours" asp-action="Details" asp-route-id="@tour.TourId" class="btn btn-outline-ink mt-3">Tour details</a>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <section aria-labelledby="reviews-heading" class="mb-5 detail-panel p-4 p-lg-5">
+        <div class="section-heading">
+            <div><p class="eyebrow eyebrow-dark">Traveler stories</p><h2 id="reviews-heading" class="h3">Reviews</h2></div>
+            @if (Model.Reviews.Count > 0)
+            {
+                <span class="result-count">@Model.AverageRating.ToString("0.0") / 5 · @Model.Reviews.Count reviews</span>
+            }
+        </div>
+        @if (TempData["PlaceReviewNotice"] is string reviewNotice)
+        {
+            <div class="alert alert-success" role="status">@reviewNotice</div>
+        }
+        @if (TempData["PlaceReviewError"] is string reviewError)
+        {
+            <div class="alert alert-warning" role="alert">@reviewError</div>
+        }
+        @if (Model.AreReviewsUnavailable)
+        {
+            <p class="text-muted">Reviews are temporarily unavailable.</p>
+        }
+        else if (Model.Reviews.Count == 0)
+        {
+            <p class="text-muted">No traveler reviews have been added yet.</p>
+        }
+        else
+        {
+            <div class="place-review-list">
+                @foreach (var review in Model.Reviews)
+                {
+                    <article class="place-review-card">
+                        <div class="d-flex justify-content-between gap-3"><strong>Traveler</strong><span class="review-stars" aria-label="Rating @review.Rating out of 5">@string.Concat(Enumerable.Repeat("★", review.Rating))@string.Concat(Enumerable.Repeat("☆", 5 - review.Rating))</span></div>
+                        @if (!string.IsNullOrWhiteSpace(review.Comment)) { <p>@review.Comment</p> }
+                        <small>@review.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</small>
+                    </article>
+                }
+            </div>
+        }
+        @if (User.IsInRole("Traveler") && !Model.HasReviewed)
+        {
+            <form asp-controller="Reviews" asp-action="CreatePlaceReview" method="post" class="review-form">
+                <input type="hidden" name="PlaceId" value="@Model.PlaceId" />
+                <h3 class="h5">Share your experience</h3>
+                <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+                <div class="form-field"><label for="review-rating">Your rating</label><select id="review-rating" name="Rating" class="form-select" required><option value="">Choose a rating</option>@for (var rating = 5; rating >= 1; rating--){<option value="@rating">@rating out of 5</option>}</select></div>
+                <div class="form-field"><label for="review-comment">Comment (optional)</label><textarea id="review-comment" name="Comment" class="form-control" rows="4" maxlength="2000"></textarea></div>
+                <button type="submit" class="btn btn-terracotta">Submit review</button>
+            </form>
+        }
+        else if (User.Identity?.IsAuthenticated != true)
+        {
+            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Home", new { id = Model.PlaceId })" class="btn btn-outline-ink">Sign in as a traveler to review</a>
+        }
+        else if (Model.HasReviewed)
+        {
+            <p class="text-muted mb-0">You have already reviewed this place.</p>
+        }
+    </section>
+
+    <section class="d-flex flex-wrap gap-3">
+        <a asp-controller="Home" asp-action="Index" class="btn btn-terracotta">Browse all places</a>
+        <a href="https://www.openstreetmap.org/?mlat=@latitude&mlon=@longitude#map=15/@latitude/@longitude"
+           class="btn btn-outline-secondary" target="_blank" rel="noopener noreferrer">View on map</a>
+    </section>
+}
