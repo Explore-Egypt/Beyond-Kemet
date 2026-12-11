@@ -1,4 +1,5 @@
 using ExploreEgypt.Application.Features.Places.DTOs;
+using ExploreEgypt.Application.Common.Results;
 
 namespace ExploreEgypt.Application.Features.Places.Interfaces;
 
@@ -14,8 +15,8 @@ public interface IPlaceCatalogService
     /// <summary>Creates a governorate unless its name is already in use.</summary>
     /// <param name="request">The governorate name and description.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns>The created governorate, or <see langword="null"/> if the name exists.</returns>
-    Task<GovernorateResponse?> CreateGovernorateAsync(
+    /// <returns>The created governorate, or a failure result if the name exists.</returns>
+    Task<Result<GovernorateResponse>> CreateGovernorateAsync(
         GovernorateRequest request,
         CancellationToken cancellationToken = default);
 
@@ -24,7 +25,7 @@ public interface IPlaceCatalogService
     /// <param name="request">Replacement governorate name and description.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the update operation.</returns>
-    Task<GovernorateUpdateStatus> UpdateGovernorateAsync(
+    Task<Result<bool>> UpdateGovernorateAsync(
         int governorateId,
         GovernorateRequest request,
         CancellationToken cancellationToken = default);
@@ -33,16 +34,14 @@ public interface IPlaceCatalogService
     /// <param name="governorateId">Identifier of the governorate to delete.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the delete operation.</returns>
-    Task<GovernorateDeleteStatus> DeleteGovernorateAsync(
+    Task<Result<bool>> DeleteGovernorateAsync(
         int governorateId,
         CancellationToken cancellationToken = default);
-
     /// <summary>Gets categories for place-search filters.</summary>
     /// <param name="cancellationToken">Token used to cancel the query.</param>
     /// <returns>Categories ordered by name.</returns>
     Task<IReadOnlyList<CategoryLookupResponse>> GetCategoriesAsync(
         CancellationToken cancellationToken = default);
-
     /// <summary>Creates a category and validates its optional parent category.</summary>
     /// <param name="request">The category name, description, and optional parent identifier.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>

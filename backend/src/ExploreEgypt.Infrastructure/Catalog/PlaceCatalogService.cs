@@ -3,6 +3,7 @@ using ExploreEgypt.Application.Features.Places.Interfaces;
 using ExploreEgypt.Domain.Entities.Catalog;
 using ExploreEgypt.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using ExploreEgypt.Application.Common.Results;
 
 namespace ExploreEgypt.Infrastructure.Catalog;
 
@@ -39,18 +40,21 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
     /// <summary>Creates a governorate unless its name is already in use.</summary>
     /// <param name="request">The governorate name and description.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns>The created governorate, or <see langword="null"/> if the name exists.</returns>
-    public async Task<GovernorateResponse?> CreateGovernorateAsync(
+    /// <returns>The created governorate, or a failure result if the name exists.</returns>
+    public async Task<Result<GovernorateResponse>> CreateGovernorateAsync(
         GovernorateRequest request,
         CancellationToken cancellationToken = default)
     {
         var name = request.Name.Trim();
+
         var nameExists = await _dbContext.Governorates
             .AnyAsync(governorate => governorate.Name == name, cancellationToken);
 
         if (nameExists)
         {
-            return null;
+            return Result<GovernorateResponse>.Failure(
+                "A governorate with this name already exists.",
+                errorCode: ResultErrorCode.Conflict);
         }
 
         var governorate = new Governorate
@@ -60,14 +64,17 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
         };
 
         _dbContext.Governorates.Add(governorate);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return new GovernorateResponse
-        {
-            GovernorateId = governorate.GovernorateId,
-            Name = governorate.Name,
-            Description = governorate.Description
-        };
+        return Result<GovernorateResponse>.Success(
+            new GovernorateResponse
+            {
+                GovernorateId = governorate.GovernorateId,
+                Name = governorate.Name,
+                Description = governorate.Description
+            },
+            "Governorate created successfully.");
     }
 
     /// <summary>Updates a governorate's name and description.</summary>
@@ -75,7 +82,7 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
     /// <param name="request">Replacement governorate name and description.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the update operation.</returns>
-    public async Task<GovernorateUpdateStatus> UpdateGovernorateAsync(
+    public async Task<Result<bool>> UpdateGovernorateAsync(
         int governorateId,
         GovernorateRequest request,
         CancellationToken cancellationToken = default)
@@ -87,17 +94,22 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
         if (governorate is null)
         {
-            return GovernorateUpdateStatus.NotFound;
+            return Result<bool>.Failure(
+                "Governorate not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         var name = request.Name.Trim();
+
         var duplicateNameExists = await _dbContext.Governorates
             .AnyAsync(item => item.GovernorateId != governorateId && item.Name == name,
                 cancellationToken);
 
         if (duplicateNameExists)
         {
-            return GovernorateUpdateStatus.NameAlreadyExists;
+            return Result<bool>.Failure(
+                "A governorate with this name already exists.",
+                errorCode: ResultErrorCode.Conflict);
         }
 
         governorate.Name = name;
@@ -105,14 +117,14 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return GovernorateUpdateStatus.Updated;
+        return Result<bool>.Success(true, "Governorate updated successfully.");
     }
 
     /// <summary>Deletes a governorate that is not referenced by places.</summary>
     /// <param name="governorateId">Identifier of the governorate to delete.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the delete operation.</returns>
-    public async Task<GovernorateDeleteStatus> DeleteGovernorateAsync(
+    public async Task<Result<bool>> DeleteGovernorateAsync(
         int governorateId,
         CancellationToken cancellationToken = default)
     {
@@ -123,7 +135,9 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
         if (governorate is null)
         {
-            return GovernorateDeleteStatus.NotFound;
+            return Result<bool>.Failure(
+                "Governorate not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         var hasPlaces = await _dbContext.Places
@@ -131,13 +145,16 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
         if (hasPlaces)
         {
-            return GovernorateDeleteStatus.HasPlaces;
+            return Result<bool>.Failure(
+                "The governorate cannot be deleted while places use it.",
+                errorCode: ResultErrorCode.Conflict);
         }
 
         _dbContext.Governorates.Remove(governorate);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return GovernorateDeleteStatus.Deleted;
+        return Result<bool>.Success(true, "Governorate deleted successfully.");
     }
 
     /// <summary>Returns categories ordered by name and identifier.</summary>
