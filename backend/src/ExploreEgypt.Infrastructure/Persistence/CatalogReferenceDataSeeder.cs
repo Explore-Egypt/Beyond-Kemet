@@ -184,6 +184,7 @@ public static class CatalogReferenceDataSeeder
             if (placesByName.TryGetValue(sample.Name, out var existingPlace))
             {
                 existingPlace.IsPublished = true;
+                existingPlace.PublishedAt ??= DateTime.UtcNow;
                 continue;
             }
 
@@ -204,7 +205,8 @@ public static class CatalogReferenceDataSeeder
                 Latitude = sample.Latitude,
                 Longitude = sample.Longitude,
                 IsHiddenGem = sample.IsHiddenGem,
-                IsPublished = true
+                IsPublished = true,
+                PublishedAt = DateTime.UtcNow
             };
 
             dbContext.Places.Add(newPlace);

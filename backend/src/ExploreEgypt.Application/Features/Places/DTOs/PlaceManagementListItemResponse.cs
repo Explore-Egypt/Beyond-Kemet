@@ -33,6 +33,9 @@ public sealed class PlaceManagementListItemResponse
     /// <summary>Indicates whether the place is visible in public catalog queries.</summary>
     public bool IsPublished { get; init; }
 
+    /// <summary>UTC timestamp when the place was most recently published.</summary>
+    public DateTime? PublishedAt { get; init; }
+
     /// <summary>URL of the primary image, when one is configured.</summary>
     public string? PrimaryImageUrl { get; init; }
 }
