@@ -116,7 +116,7 @@ public interface IPlaceCatalogService
     /// <param name="request">The place information to save.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The identifier and publication state of the new place.</returns>
-    Task<CreatePlaceResponse?> CreatePlaceAsync(
+    Task<Result<CreatePlaceResponse>> CreatePlaceAsync(
         CreatePlaceRequest request,
         CancellationToken cancellationToken = default);
 
@@ -125,7 +125,7 @@ public interface IPlaceCatalogService
     /// <param name="request">The replacement values for editable place fields.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the update operation.</returns>
-    Task<UpdatePlaceStatus> UpdatePlaceAsync(
+    Task<Result<bool>> UpdatePlaceAsync(
         Guid placeId,
         UpdatePlaceRequest request,
         CancellationToken cancellationToken = default);
@@ -135,7 +135,7 @@ public interface IPlaceCatalogService
     /// <param name="isPublished">Whether the place should be published.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the publication-state operation.</returns>
-    Task<PlacePublicationStatus> SetPlacePublishedAsync(
+    Task<Result<bool>> SetPlacePublishedAsync(
         Guid placeId,
         bool isPublished,
         CancellationToken cancellationToken = default);
@@ -144,7 +144,7 @@ public interface IPlaceCatalogService
     /// <param name="placeId">Identifier of the place to delete.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the delete operation.</returns>
-    Task<PlaceDeleteStatus> DeletePlaceAsync(
+    Task<Result<bool>> DeletePlaceAsync(
         Guid placeId,
         CancellationToken cancellationToken = default);
 

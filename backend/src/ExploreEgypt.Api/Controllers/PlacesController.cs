@@ -8,7 +8,7 @@ namespace ExploreEgypt.Api.Controllers;
 /// <summary>Provides public catalog queries and administrator place-management endpoints.</summary>
 [ApiController]
 [Route("api/places")]
-public sealed class PlacesController : ControllerBase
+public sealed class PlacesController : ApiControllerBase
 {
     private readonly IPlaceCatalogService _placeCatalogService;
 
@@ -109,7 +109,7 @@ public sealed class PlacesController : ControllerBase
     /// <summary>Creates a place draft. Administrator access is required.</summary>
     /// <param name="request">The new place information.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns>The created draft, or 400 if its governorate or category does not exist.</returns>
+    /// <returns>The created draft, or 404 if its governorate or category does not exist.</returns>
     [HttpPost]
     [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> Create(
@@ -118,15 +118,16 @@ public sealed class PlacesController : ControllerBase
     {
         var result = await _placeCatalogService.CreatePlaceAsync(request, cancellationToken);
 
-        return result is null ? BadRequest("GovernorateId or CategoryId is invalid.") :
-            StatusCode(StatusCodes.Status201Created, result);
+        return result.Succeeded
+            ? StatusCode(StatusCodes.Status201Created, result)
+            : HandleResult(result);
     }
 
     /// <summary>Updates an existing place without changing its publication state.</summary>
     /// <param name="placeId">Identifier of the place to update.</param>
     /// <param name="request">Replacement values for editable place fields.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns>204 when updated, 404 when the place is missing, or 400 for invalid references.</returns>
+    /// <returns>200 when updated, 404 when the place is missing, or 404 for invalid references.</returns>
     [HttpPut("{placeId:guid}")]
     [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> Update(
@@ -139,20 +140,13 @@ public sealed class PlacesController : ControllerBase
             request,
             cancellationToken);
 
-        return result switch
-        {
-            UpdatePlaceStatus.Updated => NoContent(),
-            UpdatePlaceStatus.PlaceNotFound => NotFound(),
-            UpdatePlaceStatus.InvalidReferences =>
-                BadRequest("GovernorateId or CategoryId is invalid."),
-            _ => StatusCode(StatusCodes.Status500InternalServerError)
-        };
+        return HandleResult(result);
     }
 
     /// <summary>Publishes a place so it appears in public catalog queries.</summary>
     /// <param name="placeId">Identifier of the place to publish.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns>204 when published, or 404 if the place does not exist.</returns>
+    /// <returns>200 when published, or 404 if the place does not exist.</returns>
     [HttpPatch("{placeId:guid}/publish")]
     [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> Publish(
@@ -164,13 +158,13 @@ public sealed class PlacesController : ControllerBase
             isPublished: true,
             cancellationToken);
 
-        return result == PlacePublicationStatus.Updated ? NoContent() : NotFound();
+        return HandleResult(result);
     }
 
     /// <summary>Hides a place from public catalog queries.</summary>
     /// <param name="placeId">Identifier of the place to hide.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns>204 when hidden, or 404 if the place does not exist.</returns>
+    /// <returns>200 when hidden, or 404 if the place does not exist.</returns>
     [HttpPatch("{placeId:guid}/hide")]
     [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> Hide(
@@ -182,13 +176,13 @@ public sealed class PlacesController : ControllerBase
             isPublished: false,
             cancellationToken);
 
-        return result == PlacePublicationStatus.Updated ? NoContent() : NotFound();
+        return HandleResult(result);
     }
 
     /// <summary>Deletes a place that has no dependent user or tour records.</summary>
     /// <param name="placeId">Identifier of the place to delete.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns>204 when deleted, 404 when missing, or 409 when referenced.</returns>
+    /// <returns>200 when deleted, 404 when missing, or 409 when referenced.</returns>
     [HttpDelete("{placeId:guid}")]
     [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> Delete(
@@ -199,15 +193,9 @@ public sealed class PlacesController : ControllerBase
             placeId,
             cancellationToken);
 
-        return result switch
-        {
-            PlaceDeleteStatus.Deleted => NoContent(),
-            PlaceDeleteStatus.NotFound => NotFound(),
-            PlaceDeleteStatus.HasExternalReferences =>
-                Conflict("The place is referenced by tours, reviews, favorites, or itineraries."),
-            _ => StatusCode(StatusCodes.Status500InternalServerError)
-        };
+        return HandleResult(result);
     }
+    
 
     /// <summary>Attaches an image URL to a place. Administrator access is required.</summary>
     /// <param name="placeId">Identifier of the place receiving the image.</param>
