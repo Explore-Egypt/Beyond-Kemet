@@ -1,0 +1,37 @@
+@model ExploreEgypt.Mvc.Models.Admin.AdminCompaniesPageViewModel
+@{
+    ViewData["Title"] = "Companies";
+}
+<section class="admin-catalog-page">
+    <header class="workspace-heading"><div><p class="eyebrow eyebrow-dark">Administration</p><h1>Registered companies</h1><p>Review pending applications and see companies already registered.</p></div></header>
+    @if (!string.IsNullOrWhiteSpace(Model.Notice)) { <div class="alert alert-info" role="status">@Model.Notice</div> }
+    <form asp-action="Companies" method="get" class="admin-filter-form admin-company-lookup">
+        <div class="form-field"><label for="status">Application status</label><select id="status" name="status" class="form-select"><option value="all" selected="@(Model.Status == "all")">All companies</option><option value="Pending" selected="@(Model.Status == "Pending")">Needs review</option><option value="Approved" selected="@(Model.Status == "Approved")">Approved</option><option value="Rejected" selected="@(Model.Status == "Rejected")">Rejected</option></select></div>
+        <button type="submit" class="btn btn-terracotta">Filter</button>
+    </form>
+    <p class="result-count">@Model.TotalCount companies</p>
+    @if (Model.Items.Count == 0)
+    {
+        <div class="empty-state"><h2>No companies match this filter</h2></div>
+    }
+    else
+    {
+        <div class="admin-place-list">
+            @foreach (var company in Model.Items)
+            {
+                <article class="admin-place-card">
+                    <div><span class="company-status-badge status-@company.StatusLabel.ToLowerInvariant()">@company.StatusLabel</span><h2>@company.Name</h2><p>License: @company.LicenseNumber</p><small>Registered @company.CreatedAt.ToLocalTime().ToString("dd MMM yyyy") · @company.MemberCount members · @company.TourCount tours</small></div>
+                    <a asp-action="CompanyApplications" asp-route-companyId="@company.CompanyId" class="btn btn-outline-ink">@(company.StatusLabel == "Pending" ? "Review application" : "View record")</a>
+                </article>
+            }
+        </div>
+    }
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="catalog-pagination" aria-label="Company pages">
+            @if (Model.Page > 1) { <a asp-action="Companies" asp-route-status="@Model.Status" asp-route-page="@(Model.Page - 1)" class="btn btn-outline-ink">Previous</a> }
+            <span>Page @Model.Page of @Model.TotalPages</span>
+            @if (Model.Page < Model.TotalPages) { <a asp-action="Companies" asp-route-status="@Model.Status" asp-route-page="@(Model.Page + 1)" class="btn btn-outline-ink">Next</a> }
+        </nav>
+    }
+</section>

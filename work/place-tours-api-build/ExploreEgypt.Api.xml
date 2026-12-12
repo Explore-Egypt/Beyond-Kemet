@@ -1,0 +1,485 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>ExploreEgypt.Api</name>
+    </assembly>
+    <members>
+        <member name="T:ExploreEgypt.Api.BearerOpenApiTransformer">
+            <summary>Adds JWT authentication details to the generated OpenAPI document.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.BearerOpenApiTransformer.#ctor(Microsoft.AspNetCore.Authentication.IAuthenticationSchemeProvider)">
+            <summary>Adds JWT authentication details to the generated OpenAPI document.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.BearerOpenApiTransformer.TransformAsync(Microsoft.OpenApi.OpenApiDocument,Microsoft.AspNetCore.OpenApi.OpenApiDocumentTransformerContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:ExploreEgypt.Api.BearerOpenApiTransformer.TransformAsync(Microsoft.OpenApi.OpenApiOperation,Microsoft.AspNetCore.OpenApi.OpenApiOperationTransformerContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:ExploreEgypt.Api.Controllers.AuthController">
+            <summary>Handles public account registration, sign-in, and current-user requests.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.AuthController.#ctor(ExploreEgypt.Application.Features.Authentication.Interfaces.IAuthService)">
+            <summary>Creates the controller with the authentication service.</summary>
+            <param name="authService">Service used to authenticate and retrieve users.</param>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.AuthController.Register(ExploreEgypt.Application.Features.Authentication.DTOs.RegisterRequest)">
+            <summary>Registers a new traveler account.</summary>
+            <param name="request">Account details to register.</param>
+            <returns>The registration result.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.AuthController.Login(ExploreEgypt.Application.Features.Authentication.DTOs.LoginRequest)">
+            <summary>Authenticates a user and returns an access token.</summary>
+            <param name="request">Email and password credentials.</param>
+            <returns>The authentication result and token when successful.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.AuthController.GetCurrentUser">
+            <summary>Gets the profile for the authenticated user.</summary>
+            <returns>The current user's profile.</returns>
+        </member>
+        <member name="T:ExploreEgypt.Api.Controllers.BookingsController">
+            <summary>
+            Provides API endpoints for managing bookings.
+            </summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.BookingsController.#ctor(ExploreEgypt.Application.Features.Booking.Interfaces.IBookingService)">
+            <summary>
+            Initializes a new instance of the BookingsController class.
+            </summary>
+            <param name="bookingService">The booking application service.</param>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.BookingsController.CreateBooking(ExploreEgypt.Application.Features.Booking.DTOs.CreateBookingRequest,System.Threading.CancellationToken)">
+            <summary>
+            Creates a booking request for the authenticated traveler.
+            </summary>
+            <param name="request">The booking details.</param>
+            <param name="cancellationToken">A token to cancel the operation.</param>
+            <returns>The created booking or an error response.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.BookingsController.GetMyBookings(System.Threading.CancellationToken)">
+            <summary>
+            Retrieves all bookings belonging to the authenticated traveler.
+            </summary>
+            <param name="cancellationToken">A token to cancel the operation.</param>
+            <returns>The traveler's bookings.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.BookingsController.GetCompanyBookings(System.Threading.CancellationToken)">
+            <summary>Retrieves bookings for tours owned by the signed-in company.</summary>
+            <param name="cancellationToken">A token to cancel the database query.</param>
+            <returns>The company's booking requests.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.BookingsController.DecideBooking(System.Guid,ExploreEgypt.Application.Features.Booking.DTOs.BookingDecisionRequest,System.Threading.CancellationToken)">
+            <summary>
+            Accepts or rejects a booking request on behalf of a company member.
+            </summary>
+            <param name="bookingId">The unique identifier of the booking.</param>
+            <param name="request">The company's decision.</param>
+            <param name="cancellationToken">A token to cancel the operation.</param>
+            <returns>The updated booking or an error response.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.BookingsController.TryGetCurrentUserId(System.Guid@)">
+            <summary>
+            Attempts to retrieve the authenticated user's identifier.
+            </summary>
+            <param name="userId">The parsed user identifier.</param>
+            <returns>True if the identifier is valid; otherwise, false.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.BookingsController.CancelBooking(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Cancels a booking owned by the authenticated traveler.
+            </summary>
+            <param name="bookingId">The unique identifier of the booking.</param>
+            <param name="cancellationToken">A token to cancel the operation.</param>
+            <returns>The result of the cancellation operation.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.BookingsController.HandleResult``1(ExploreEgypt.Application.Common.Results.Result{``0})">
+            <summary>
+            Converts an application result into the appropriate HTTP response.
+            </summary>
+            <typeparam name="T">The type of data returned by the operation.</typeparam>
+            <param name="result">The application operation result.</param>
+            <returns>The corresponding HTTP response.</returns>
+        </member>
+        <member name="T:ExploreEgypt.Api.Controllers.CategoriesController">
+            <summary>Provides public category lookups and administrator management operations.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CategoriesController.#ctor(ExploreEgypt.Application.Features.Places.Interfaces.IPlaceCatalogService)">
+            <summary>Creates the controller with the place catalog service.</summary>
+            <param name="placeCatalogService">Service used to query and manage categories.</param>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CategoriesController.GetAll(System.Threading.CancellationToken)">
+            <summary>Gets all categories ordered by name.</summary>
+            <param name="cancellationToken">Token used to cancel the database query.</param>
+            <returns>The available categories, including their parent identifiers.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CategoriesController.Create(ExploreEgypt.Application.Features.Places.DTOs.CategoryRequest,System.Threading.CancellationToken)">
+            <summary>Creates a category. Administrator access is required.</summary>
+            <param name="request">The category name, description, and optional parent identifier.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>The created category, or 400 if its parent does not exist.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CategoriesController.Update(System.Int32,ExploreEgypt.Application.Features.Places.DTOs.CategoryRequest,System.Threading.CancellationToken)">
+            <summary>Updates a category. Administrator access is required.</summary>
+            <param name="categoryId">Identifier of the category to update.</param>
+            <param name="request">Replacement category information.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>204 when updated, 404 when missing, or 400 for an invalid parent.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CategoriesController.Delete(System.Int32,System.Threading.CancellationToken)">
+            <summary>Deletes an unused category. Administrator access is required.</summary>
+            <param name="categoryId">Identifier of the category to delete.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>204 when deleted, 404 when missing, or 409 while it is in use.</returns>
+        </member>
+        <member name="T:ExploreEgypt.Api.Controllers.CompaniesController">
+            <summary>Provides API endpoints for companies, tours, tour stops, and departures.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.#ctor(ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService)">
+            <summary>Initializes the controller with the company service.</summary>
+            <param name="companyService">Service that handles company and tour operations.</param>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.RegisterCompany(ExploreEgypt.Api.Models.Companies.RegisterCompanyForm,System.Threading.CancellationToken)">
+            <summary>Registers a company and uploads its required registration documents.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.GetMyCompany(System.Threading.CancellationToken)">
+            <summary>Retrieves the company associated with the current user.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.GetCompanyById(System.Guid,System.Threading.CancellationToken)">
+            <summary>Retrieves a company by its identifier.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.GetCompaniesForManagement(System.String,System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Lists registered companies for administrator review.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.GetToursForManagement(System.Nullable{System.Boolean},System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Lists published and unpublished tours for administrator oversight.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.UpdateCompany(ExploreEgypt.Application.Features.Companies.DTOs.UpdateCompanyRequest,System.Threading.CancellationToken)">
+            <summary>Updates company.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.GetMembers(System.Threading.CancellationToken)">
+            <summary>Retrieves the members of the current user’s company.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.AddMember(ExploreEgypt.Application.Features.Companies.DTOs.AddCompanyMemberRequest,System.Threading.CancellationToken)">
+            <summary>Adds a member to the current user’s company.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.RemoveMember(System.Guid,System.Threading.CancellationToken)">
+            <summary>Removes member.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.GetCompanyDocuments(System.Guid,System.Threading.CancellationToken)">
+            <summary>Retrieves a company’s registration documents for review.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.DownloadCompanyDocument(System.Guid,System.Guid,System.Threading.CancellationToken)">
+            <summary>Downloads a company registration document.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.ReviewCompany(System.Guid,ExploreEgypt.Application.Features.Companies.DTOs.ReviewCompanyRequest,System.Threading.CancellationToken)">
+            <summary>Records an administrator’s company verification decision.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.CreateTour(ExploreEgypt.Application.Features.Companies.DTOs.CreateTourRequest,System.Threading.CancellationToken)">
+            <summary>Creates tour.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.GetMyTours(System.Threading.CancellationToken)">
+            <summary>Retrieves tours owned by the current user’s company.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.GetPublishedTours(System.Threading.CancellationToken)">
+            <summary>Retrieves published tours available to users.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.GetTourById(System.Guid,System.Threading.CancellationToken)">
+            <summary>Retrieves a tour by its identifier.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.UpdateTour(System.Guid,ExploreEgypt.Application.Features.Companies.DTOs.UpdateTourRequest,System.Threading.CancellationToken)">
+            <summary>Updates tour.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.DeleteTour(System.Guid,System.Threading.CancellationToken)">
+            <summary>Deletes tour.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.PublishTour(System.Guid,System.Threading.CancellationToken)">
+            <summary>Publishes tour.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.UnpublishTour(System.Guid,System.Threading.CancellationToken)">
+            <summary>Unpublishes tour.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.GetTourStops(System.Guid,System.Threading.CancellationToken)">
+            <summary>Retrieves the places included in a tour.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.AddTourStop(System.Guid,ExploreEgypt.Application.Features.Companies.DTOs.AddTourStopRequest,System.Threading.CancellationToken)">
+            <summary>Adds a place as a stop on a tour.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.UpdateTourStop(System.Guid,System.Guid,ExploreEgypt.Application.Features.Companies.DTOs.UpdateTourStopRequest,System.Threading.CancellationToken)">
+            <summary>Updates tour stop.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.RemoveTourStop(System.Guid,System.Guid,System.Threading.CancellationToken)">
+            <summary>Removes tour stop.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.ReorderTourStops(System.Guid,ExploreEgypt.Application.Features.Companies.DTOs.ReorderTourStopsRequest,System.Threading.CancellationToken)">
+            <summary>Changes the order of a tour’s stops.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.CreateDeparture(System.Guid,ExploreEgypt.Application.Features.Companies.DTOs.CreateDepartureRequest,System.Threading.CancellationToken)">
+            <summary>Creates departure.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.GetDepartures(System.Guid,System.Threading.CancellationToken)">
+            <summary>Retrieves departures scheduled for a tour.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.GetDepartureById(System.Guid,System.Threading.CancellationToken)">
+            <summary>Retrieves a departure by its identifier.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.UpdateDeparture(System.Guid,ExploreEgypt.Application.Features.Companies.DTOs.UpdateDepartureRequest,System.Threading.CancellationToken)">
+            <summary>Updates departure.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.CompaniesController.CancelDeparture(System.Guid,System.Threading.CancellationToken)">
+            <summary>Cancels departure.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Api.Controllers.GovernoratesController">
+            <summary>Provides public governorate lookups and administrator management operations.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.GovernoratesController.#ctor(ExploreEgypt.Application.Features.Places.Interfaces.IPlaceCatalogService)">
+            <summary>Creates the controller with the place catalog service.</summary>
+            <param name="placeCatalogService">Service used to query and manage governorates.</param>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.GovernoratesController.GetAll(System.Threading.CancellationToken)">
+            <summary>Gets all governorates ordered by name.</summary>
+            <param name="cancellationToken">Token used to cancel the database query.</param>
+            <returns>The available governorates.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.GovernoratesController.Create(ExploreEgypt.Application.Features.Places.DTOs.GovernorateRequest,System.Threading.CancellationToken)">
+            <summary>Creates a governorate. Administrator access is required.</summary>
+            <param name="request">The governorate name and description.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>The created governorate, or 409 if its name already exists.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.GovernoratesController.Update(System.Int32,ExploreEgypt.Application.Features.Places.DTOs.GovernorateRequest,System.Threading.CancellationToken)">
+            <summary>Updates a governorate. Administrator access is required.</summary>
+            <param name="governorateId">Identifier of the governorate to update.</param>
+            <param name="request">Replacement governorate name and description.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>204 when updated, 404 when missing, or 409 when the name is taken.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.GovernoratesController.Delete(System.Int32,System.Threading.CancellationToken)">
+            <summary>Deletes an unused governorate. Administrator access is required.</summary>
+            <param name="governorateId">Identifier of the governorate to delete.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>204 when deleted, 404 when missing, or 409 while places use it.</returns>
+        </member>
+        <member name="T:ExploreEgypt.Api.Controllers.PlacesController">
+            <summary>Provides public catalog queries and administrator place-management endpoints.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.PlacesController.#ctor(ExploreEgypt.Application.Features.Places.Interfaces.IPlaceCatalogService)">
+            <summary>Creates the controller with the place catalog service.</summary>
+            <param name="placeCatalogService">Service used to query the public place catalog.</param>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.PlacesController.Search(System.String,System.Nullable{System.Int32},System.Nullable{System.Int32},System.Nullable{System.Boolean},System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Searches published places with optional filters and pagination.</summary>
+            <param name="search">Text to match against a place name, description, or address.</param>
+            <param name="governorateId">Optional governorate filter.</param>
+            <param name="categoryId">Optional category filter.</param>
+            <param name="isHiddenGem">Optional filter for hidden-gem places.</param>
+            <param name="page">One-based page number; values below one are normalized to one.</param>
+            <param name="pageSize">Requested page size, capped at 50.</param>
+            <param name="cancellationToken">Token used to cancel the database query.</param>
+            <returns>A page of matching published places.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.PlacesController.GetForManagement(System.String,System.Nullable{System.Int32},System.Nullable{System.Int32},System.Nullable{System.Boolean},System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Searches all places for administrators, including unpublished drafts.</summary>
+            <param name="search">Optional text filter.</param>
+            <param name="governorateId">Optional governorate filter.</param>
+            <param name="categoryId">Optional category filter.</param>
+            <param name="isPublished">Optional publication-state filter.</param>
+            <param name="page">One-based page number.</param>
+            <param name="pageSize">Requested page size, capped at 50.</param>
+            <param name="cancellationToken">Token used to cancel the database query.</param>
+            <returns>A page of places visible to administrators.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.PlacesController.GetRecentlyPublished(System.Int32,System.Threading.CancellationToken)">
+            <summary>Gets the most recently published places for the administrator dashboard.</summary>
+            <param name="take">Maximum number of places to return, capped at 20.</param>
+            <param name="cancellationToken">Token used to cancel the database query.</param>
+            <returns>The latest published places known to have a publication timestamp.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.PlacesController.GetById(System.Guid,System.Threading.CancellationToken)">
+            <summary>Gets the public details for one published place.</summary>
+            <param name="placeId">Unique identifier of the place.</param>
+            <param name="cancellationToken">Token used to cancel the database query.</param>
+            <returns>The place details, or 404 when the place is missing or unpublished.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.PlacesController.Create(ExploreEgypt.Application.Features.Places.DTOs.CreatePlaceRequest,System.Threading.CancellationToken)">
+            <summary>Creates a place draft. Administrator access is required.</summary>
+            <param name="request">The new place information.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>The created draft, or 400 if its governorate or category does not exist.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.PlacesController.Update(System.Guid,ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceRequest,System.Threading.CancellationToken)">
+            <summary>Updates an existing place without changing its publication state.</summary>
+            <param name="placeId">Identifier of the place to update.</param>
+            <param name="request">Replacement values for editable place fields.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>204 when updated, 404 when the place is missing, or 400 for invalid references.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.PlacesController.Publish(System.Guid,System.Threading.CancellationToken)">
+            <summary>Publishes a place so it appears in public catalog queries.</summary>
+            <param name="placeId">Identifier of the place to publish.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>204 when published, or 404 if the place does not exist.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.PlacesController.Hide(System.Guid,System.Threading.CancellationToken)">
+            <summary>Hides a place from public catalog queries.</summary>
+            <param name="placeId">Identifier of the place to hide.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>204 when hidden, or 404 if the place does not exist.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.PlacesController.Delete(System.Guid,System.Threading.CancellationToken)">
+            <summary>Deletes a place that has no dependent user or tour records.</summary>
+            <param name="placeId">Identifier of the place to delete.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>204 when deleted, 404 when missing, or 409 when referenced.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.PlacesController.AddImage(System.Guid,ExploreEgypt.Application.Features.Places.DTOs.AddPlaceImageRequest,System.Threading.CancellationToken)">
+            <summary>Attaches an image URL to a place. Administrator access is required.</summary>
+            <param name="placeId">Identifier of the place receiving the image.</param>
+            <param name="request">Image URL and display settings.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>The created image, or 404 if the place does not exist.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.PlacesController.UpdateImage(System.Guid,System.Guid,ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceImageRequest,System.Threading.CancellationToken)">
+            <summary>Updates an image attached to a place. Administrator access is required.</summary>
+            <param name="placeId">Identifier of the place that owns the image.</param>
+            <param name="placeImageId">Identifier of the image to update.</param>
+            <param name="request">Replacement image URL and display settings.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>204 when updated, or 404 when the place or image is missing.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.PlacesController.DeleteImage(System.Guid,System.Guid,System.Threading.CancellationToken)">
+            <summary>Deletes an image attached to a place. Administrator access is required.</summary>
+            <param name="placeId">Identifier of the place that owns the image.</param>
+            <param name="placeImageId">Identifier of the image to delete.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>204 when deleted, or 404 if the image does not exist for this place.</returns>
+        </member>
+        <member name="T:ExploreEgypt.Api.Controllers.PlaceToursController">
+            <summary>Provides public tour departures associated with a place.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.PlaceToursController.#ctor(ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService)">
+            <summary>Creates the controller with the company and tour service.</summary>
+            <param name="companyService">Service used to retrieve matching tour departures.</param>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.PlaceToursController.GetAvailableTours(System.Guid,System.Threading.CancellationToken)">
+            <summary>Gets upcoming published tour departures that include a place and have seats available.</summary>
+            <param name="placeId">Identifier of the place included in a tour itinerary.</param>
+            <param name="cancellationToken">Token used to cancel the query.</param>
+            <returns>Matching departures, including tour, company, price, and remaining seats.</returns>
+        </member>
+        <member name="T:ExploreEgypt.Api.Controllers.UsersController">
+            <summary>Handles profile operations and administrator user management.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.UsersController.#ctor(ExploreEgypt.Application.Features.Users.Interfaces.IUserManagementService)">
+            <summary>Creates the controller with the user-management service.</summary>
+            <param name="userManagementService">Service used to manage user accounts.</param>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.UsersController.GetMyProfile">
+            <summary>Gets the authenticated user's profile.</summary>
+            <returns>The current user's profile.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.UsersController.UpdateMyProfile(ExploreEgypt.Application.Features.Users.DTOs.UpdateMyProfileRequest)">
+            <summary>Updates the authenticated user's profile.</summary>
+            <param name="request">Profile fields to update.</param>
+            <returns>The result of the profile update.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.UsersController.ChangeMyPassword(ExploreEgypt.Application.Features.Users.DTOs.ChangeMyPasswordRequest)">
+            <summary>Changes the authenticated user's password.</summary>
+            <param name="request">Current and replacement passwords.</param>
+            <returns>The result of the password change.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.UsersController.GetUsers(System.String,System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Searches users and returns a page of results. Admin only.</summary>
+            <param name="search">Optional text filter.</param>
+            <param name="page">One-based page number.</param>
+            <param name="pageSize">Number of users per page.</param>
+            <param name="cancellationToken">Token used to cancel the query.</param>
+            <returns>A page of user records.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.UsersController.GetTravelerCount(System.Threading.CancellationToken)">
+            <summary>Counts accounts assigned the Traveler role. Admin only.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.UsersController.GetUserById(System.Guid,System.Threading.CancellationToken)">
+            <summary>Gets a user by identifier. Admin only.</summary>
+            <param name="userId">Identifier of the user to retrieve.</param>
+            <param name="cancellationToken">Token used to cancel the query.</param>
+            <returns>The requested user, or 404 if not found.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.UsersController.UpdateUserStatus(System.Guid,ExploreEgypt.Application.Features.Users.DTOs.UpdateUserStatusRequest)">
+            <summary>Enables or disables a user account. Admin only.</summary>
+            <param name="userId">Identifier of the user to update.</param>
+            <param name="request">Requested account status.</param>
+            <returns>The result of the status update.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Api.Controllers.UsersController.UpdateUserRoles(System.Guid,ExploreEgypt.Application.Features.Users.DTOs.UpdateUserRolesRequest,System.Threading.CancellationToken)">
+            <summary>Replaces the roles assigned to a user. Admin only.</summary>
+            <param name="userId">Identifier of the user to update.</param>
+            <param name="request">Requested role names.</param>
+            <param name="cancellationToken">Token used to cancel the operation.</param>
+            <returns>The result of the role update.</returns>
+        </member>
+        <member name="T:ExploreEgypt.Api.Models.Companies.RegisterCompanyForm">
+            <summary>Represents register company data.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Api.Models.Companies.RegisterCompanyForm.Name">
+            <summary>Gets or sets the name.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Api.Models.Companies.RegisterCompanyForm.LicenseNumber">
+            <summary>Gets or sets the license number.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Api.Models.Companies.RegisterCompanyForm.TourismLicense">
+            <summary>Gets or sets the tourism license.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Api.Models.Companies.RegisterCompanyForm.CommercialRegistration">
+            <summary>Gets or sets the commercial registration.</summary>
+        </member>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type)">
+            <summary>
+            Generates a documentation comment ID for a type.
+            Example: T:Namespace.Outer+Inner`1 becomes T:Namespace.Outer.Inner`1
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.PropertyInfo)">
+            <summary>
+            Generates a documentation comment ID for a property.
+            Example: P:Namespace.ContainingType.PropertyName or for an indexer P:Namespace.ContainingType.Item(System.Int32)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type,System.String)">
+            <summary>
+            Generates a documentation comment ID for a property given its container type and property name.
+            Example: P:Namespace.ContainingType.PropertyName
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.MethodInfo)">
+            <summary>
+            Generates a documentation comment ID for a method (or constructor).
+            For example:
+              M:Namespace.ContainingType.MethodName(ParamType1,ParamType2)~ReturnType
+              M:Namespace.ContainingType.#ctor(ParamType)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.GetTypeDocId(System.Type,System.Boolean,System.Boolean)">
+            <summary>
+            Generates a documentation ID string for a type.
+            This method handles nested types (replacing '+' with '.'),
+            generic types, arrays, pointers, by-ref types, and generic parameters.
+            The <paramref name="includeGenericArguments"/> flag controls whether
+            constructed generic type arguments are emitted, while <paramref name="omitGenericArity"/>
+            controls whether the generic arity marker (e.g. "`1") is appended.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.NormalizeDocId(System.String)">
+            <summary>
+            Normalizes a documentation comment ID to match the compiler-style format.
+            Strips the return type suffix for ordinary methods but retains it for conversion operators.
+            </summary>
+            <param name="docId">The documentation comment ID to normalize.</param>
+            <returns>The normalized documentation comment ID.</returns>
+        </member>
+    </members>
+</doc>

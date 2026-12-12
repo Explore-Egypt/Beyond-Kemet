@@ -1,0 +1,5 @@
+@model string
+@{
+    ViewData["Title"] = "Company workspace";
+}
+<section class="empty-state"><p class="eyebrow eyebrow-dark">Company workspace</p><h1>We couldn't load your company data.</h1><p>@Model</p><a asp-controller="Account" asp-action="Dashboard" class="btn btn-outline-ink">Back to my account</a></section>

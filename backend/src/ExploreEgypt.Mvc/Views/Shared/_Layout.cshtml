@@ -1,0 +1,84 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] | Beyond Kemet</title>
+    <meta name="description" content="Discover Egypt's ancient wonders, cultural experiences, and memorable journeys with Beyond Kemet." />
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ExploreEgypt.Mvc.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark site-nav" aria-label="Main navigation">
+            <div class="container site-container">
+                <a class="navbar-brand fw-bold d-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark" aria-hidden="true">☥</span><span>BEYOND <em>KEMET</em></span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Discover Egypt</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Tours" asp-action="Index">Journeys</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">About</a>
+                        </li>
+                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Traveler") && !User.IsInRole("Company") && !User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Itineraries" asp-action="Index">My plans</a></li>
+                        }
+                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Traveler") && !User.IsInRole("Company") && !User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item"><a class="nav-link partner-nav-link" asp-controller="Company" asp-action="Apply">Partner with us</a></li>
+                        }
+                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Company"))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Company" asp-action="Workspace">Company workspace</a></li>
+                        }
+                    </ul>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a asp-controller="Account" asp-action="Dashboard" class="account-nav-link" aria-label="Open your account dashboard" title="My account">
+                            <span class="account-avatar" aria-hidden="true">@(string.IsNullOrWhiteSpace(User.Identity.Name) ? "B" : User.Identity.Name[..1].ToUpperInvariant())</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <div class="nav-account d-flex align-items-center gap-3">
+                            <a asp-controller="Account" asp-action="Login" class="nav-sign-in">Sign in</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container site-container page-back-bar">
+        <button type="button" class="page-back-button" data-back-button data-fallback-url="/" aria-label="Go back to the previous page">← Back</button>
+    </div>
+    <div class="container site-container">
+        <main role="main" class="py-4">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="site-footer">
+        <div class="container site-container d-flex flex-wrap justify-content-between gap-2">
+            <span>© @DateTime.UtcNow.Year Beyond Kemet · Stories carved in stone</span>
+            <a asp-controller="Home" asp-action="PhotoCredits">Photo credits</a>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

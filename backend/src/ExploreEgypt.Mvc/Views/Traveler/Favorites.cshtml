@@ -1,0 +1,65 @@
+@model ExploreEgypt.Mvc.Models.Traveler.FavoritesPageViewModel
+
+@{
+    ViewData["Title"] = "Favorites";
+}
+
+<section class="collection-hero mb-5">
+    <p class="eyebrow">Your personal collection</p>
+    <h1>Your favorite places.</h1>
+    <p>Keep the places you love close at hand.</p>
+</section>
+
+@if (TempData["TravelerNotice"] is string notice)
+{
+    <div class="alert alert-success" role="status">@notice</div>
+}
+@if (TempData["TravelerError"] is string error)
+{
+    <div class="alert alert-warning" role="alert">@error</div>
+}
+
+@if (Model.IsApiUnavailable)
+{
+    <div class="alert alert-warning" role="alert">Your favorites are temporarily unavailable. Please try again.</div>
+}
+else if (Model.Items.Count == 0)
+{
+    <div class="empty-state">
+        <span class="empty-state-icon" aria-hidden="true">♡</span>
+        <h2>No favorites yet</h2>
+        <p>Save a place while exploring, and it will be waiting here for you.</p>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-terracotta">Discover places</a>
+    </div>
+}
+else
+{
+    <div class="destination-grid">
+        @foreach (var place in Model.Items)
+        {
+            <article class="destination-card">
+                <a asp-controller="Home" asp-action="Details" asp-route-id="@place.PlaceId" class="destination-image-link" aria-label="View @place.PlaceName">
+                    @if (!string.IsNullOrWhiteSpace(place.PrimaryImageUrl))
+                    {
+                        <img class="destination-image" src="@place.PrimaryImageUrl" alt="@place.PlaceName" loading="lazy" />
+                    }
+                    else
+                    {
+                        <div class="destination-placeholder"><span>Beyond Kemet</span></div>
+                    }
+                </a>
+                <div class="destination-content">
+                    <div class="destination-meta">@(string.IsNullOrWhiteSpace(place.GovernorateName) ? "Egypt" : place.GovernorateName)</div>
+                    <h2>@place.PlaceName</h2>
+                    <div class="destination-footer">
+                        <a asp-controller="Home" asp-action="Details" asp-route-id="@place.PlaceId" class="text-link">View place <span aria-hidden="true">→</span></a>
+                        <form asp-action="RemoveFavorite" method="post" class="m-0">
+                            <input type="hidden" name="placeId" value="@place.PlaceId" />
+                            <button type="submit" class="btn btn-outline-ink btn-sm">Remove</button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+}

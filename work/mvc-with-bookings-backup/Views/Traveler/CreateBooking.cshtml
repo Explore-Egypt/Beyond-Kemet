@@ -1,0 +1,41 @@
+@model ExploreEgypt.Mvc.Models.Traveler.CreateBookingPageViewModel
+
+@{
+    ViewData["Title"] = "Request a place";
+}
+
+<p><a asp-controller="Tours" asp-action="Details" asp-route-id="@Model.TourId" class="text-link d-inline-block mb-3">&larr; Back to tour</a></p>
+
+<section class="booking-form-shell">
+    <div class="booking-summary">
+        <p class="eyebrow">Your selected journey</p>
+        <h1>@Model.TourTitle</h1>
+        <p>@Model.StartAt.ToLocalTime().ToString("dddd, dd MMMM yyyy · HH:mm")</p>
+        <div class="booking-summary-price">@Model.PricePerPerson.ToString("N2") @Model.Currency <small>per traveler</small></div>
+        <p class="booking-note">This sends a booking request to the tour company. The request must be accepted before your place is confirmed.</p>
+    </div>
+    <div class="booking-form-panel">
+        <p class="eyebrow eyebrow-dark">Request seats</p>
+        <h2>How many are traveling?</h2>
+        <form asp-action="CreateBooking" method="post" class="auth-form">
+            <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+            <input asp-for="DepartureId" type="hidden" />
+            <input asp-for="TourId" type="hidden" />
+            <input asp-for="TourTitle" type="hidden" />
+            <input asp-for="StartAt" type="hidden" />
+            <input asp-for="EndAt" type="hidden" />
+            <input asp-for="PricePerPerson" type="hidden" />
+            <input asp-for="Currency" type="hidden" />
+            <div class="form-field">
+                <label asp-for="ParticipantCount"></label>
+                <input asp-for="ParticipantCount" class="form-control" min="1" max="20" />
+                <span asp-validation-for="ParticipantCount" class="field-error"></span>
+            </div>
+            <button type="submit" class="btn btn-terracotta w-100">Send booking request</button>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

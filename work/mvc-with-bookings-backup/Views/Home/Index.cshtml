@@ -1,0 +1,156 @@
+@model ExploreEgypt.Mvc.Models.Places.PlaceSearchPageViewModel
+
+@{
+    ViewData["Title"] = "Explore Egypt";
+    var featuredPlace = Model.Items.FirstOrDefault(place => place.Name.Contains("Grand Egyptian Museum", StringComparison.OrdinalIgnoreCase))
+        ?? Model.Items.FirstOrDefault();
+}
+
+<section class="travel-hero mb-5">
+    @if (!string.IsNullOrWhiteSpace(featuredPlace?.PrimaryImageUrl))
+    {
+            <img class="travel-hero-image" src="@featuredPlace.PrimaryImageUrl" alt="@featuredPlace.Name" />
+    }
+    <div class="travel-hero-shade"></div>
+    <div class="travel-hero-content">
+        <p class="eyebrow">A journey through timeless Egypt</p>
+        <h1>Where every place tells a story.</h1>
+        <p class="hero-description">Explore ancient wonders, remarkable museums, and quiet escapes along the Nile and the sea.</p>
+
+        <form asp-controller="Home" asp-action="Index" method="get" class="destination-search" role="search">
+            <label for="place-search" class="visually-hidden">Search places</label>
+            <input id="place-search" type="search" name="search" value="@Model.Search" placeholder="Search a destination..." />
+            <label for="governorate-filter" class="visually-hidden">Governorate</label>
+            <select id="governorate-filter" name="governorateId">
+                <option value="">All governorates</option>
+                @foreach (var option in Model.Governorates)
+                {
+                    <option value="@option.Id" selected="@(Model.GovernorateId == option.Id)">@option.Name</option>
+                }
+            </select>
+            <label for="category-filter" class="visually-hidden">Category</label>
+            <select id="category-filter" name="categoryId">
+                <option value="">All categories</option>
+                @foreach (var option in Model.Categories)
+                {
+                    <option value="@option.Id" selected="@(Model.CategoryId == option.Id)">@option.Name</option>
+                }
+            </select>
+            <label for="hidden-gem-filter" class="visually-hidden">Hidden gem filter</label>
+            <select id="hidden-gem-filter" name="isHiddenGem">
+                <option value="">All places</option>
+                <option value="true" selected="@(Model.IsHiddenGem == true)">Hidden gems</option>
+                <option value="false" selected="@(Model.IsHiddenGem == false)">Popular places</option>
+            </select>
+            <button type="submit" class="btn btn-sand">Explore</button>
+        </form>
+
+        <a class="hero-link" href="#places">Discover destinations <span aria-hidden="true">↓</span></a>
+    </div>
+    @if (featuredPlace is not null)
+    {
+        <div class="hero-caption">
+            <span>Featured destination</span>
+            <strong>@featuredPlace.Name</strong>
+            <span>@featuredPlace.GovernorateName, Egypt</span>
+        </div>
+    }
+</section>
+
+<section id="places" class="places-section">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow eyebrow-dark">Curated for curious travelers</p>
+            <h2>Places to discover</h2>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.Search) || Model.GovernorateId.HasValue || Model.CategoryId.HasValue || Model.IsHiddenGem.HasValue)
+        {
+            <a asp-controller="Home" asp-action="Index" class="clear-search">Clear search <span aria-hidden="true">×</span></a>
+        }
+        else if (!Model.IsApiUnavailable)
+        {
+            <span class="result-count">@Model.TotalCount destinations</span>
+        }
+    </div>
+
+    @if (Model.IsApiUnavailable)
+    {
+        <div class="alert alert-warning" role="alert">
+            The places service is unavailable. Start the Explore Egypt API, then refresh this page.
+        </div>
+    }
+    else if (Model.Items.Count == 0)
+    {
+        <div class="empty-state">
+            <span class="empty-state-icon" aria-hidden="true">⌕</span>
+            <h3>No places found</h3>
+            <p>Try another destination name or clear your search.</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-terracotta">Show all places</a>
+        </div>
+    }
+    else
+    {
+        <div class="destination-grid">
+            @foreach (var place in Model.Items)
+            {
+                <article class="destination-card">
+                    <a asp-controller="Home" asp-action="Details" asp-route-id="@place.PlaceId" class="destination-image-link" aria-label="View details for @place.Name">
+                        @if (!string.IsNullOrWhiteSpace(place.PrimaryImageUrl))
+                        {
+                            <img class="destination-image" src="@place.PrimaryImageUrl" alt="@place.Name" loading="lazy" />
+                            <div class="destination-image-fallback" aria-hidden="true">Photo unavailable</div>
+                        }
+                        else
+                        {
+                            <div class="destination-placeholder" aria-label="No photo available">
+                                <span>Explore Egypt</span>
+                            </div>
+                        }
+                        <span class="image-arrow" aria-hidden="true">↗</span>
+                    </a>
+                    <div class="destination-content">
+                        <div class="destination-meta">
+                            @if (place.IsHiddenGem)
+                            {
+                                <span class="hidden-gem-badge">Hidden gem</span>
+                                <span class="meta-dot" aria-hidden="true">·</span>
+                            }
+                            <span>@place.CategoryName</span>
+                            <span class="meta-dot" aria-hidden="true">·</span>
+                            <span>@place.GovernorateName</span>
+                        </div>
+                        <h3>@place.Name</h3>
+                        <p>@place.Description</p>
+                        <div class="destination-footer">
+                            <span class="destination-address">@place.Address</span>
+                            <a asp-controller="Home" asp-action="Details" asp-route-id="@place.PlaceId" class="text-link">View details <span aria-hidden="true">→</span></a>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="pagination-bar" aria-label="Place pages">
+                @if (Model.Page > 1)
+                {
+                    <a asp-controller="Home" asp-action="Index" asp-route-search="@Model.Search" asp-route-governorateId="@Model.GovernorateId" asp-route-categoryId="@Model.CategoryId" asp-route-isHiddenGem="@Model.IsHiddenGem" asp-route-page="@(Model.Page - 1)" class="btn btn-outline-ink">← Previous</a>
+                }
+                else
+                {
+                    <span></span>
+                }
+                <span>Page <strong>@Model.Page</strong> of <strong>@Model.TotalPages</strong></span>
+                @if (Model.Page < Model.TotalPages)
+                {
+                    <a asp-controller="Home" asp-action="Index" asp-route-search="@Model.Search" asp-route-governorateId="@Model.GovernorateId" asp-route-categoryId="@Model.CategoryId" asp-route-isHiddenGem="@Model.IsHiddenGem" asp-route-page="@(Model.Page + 1)" class="btn btn-outline-ink">Next →</a>
+                }
+                else
+                {
+                    <span></span>
+                }
+            </nav>
+        }
+    }
+</section>

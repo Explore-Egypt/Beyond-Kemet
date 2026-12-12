@@ -1,0 +1,36 @@
+@model ExploreEgypt.Mvc.Models.Admin.AdminToursPageViewModel
+@{
+    ViewData["Title"] = "Tours management";
+}
+<section class="admin-catalog-page">
+    <header class="workspace-heading"><div><p class="eyebrow eyebrow-dark">Administration</p><h1>All tours</h1><p>Track tours created by registered companies and whether each is public.</p></div></header>
+    <form asp-action="Tours" method="get" class="admin-filter-form admin-company-lookup">
+        <div class="form-field"><label for="publication">Publication state</label><select id="publication" name="publication" class="form-select"><option value="all" selected="@(Model.Publication == "all")">All tours</option><option value="published" selected="@(Model.Publication == "published")">Published</option><option value="unpublished" selected="@(Model.Publication == "unpublished")">Draft / unpublished</option></select></div>
+        <button type="submit" class="btn btn-terracotta">Filter</button>
+    </form>
+    <p class="result-count">@Model.TotalCount tours</p>
+    @if (Model.Items.Count == 0)
+    {
+        <div class="empty-state"><h2>No tours match this filter</h2></div>
+    }
+    else
+    {
+        <div class="admin-place-list">
+            @foreach (var tour in Model.Items)
+            {
+                <article class="admin-place-card">
+                    <div><span class="company-status-badge @(tour.IsPublished ? "status-approved" : "status-pending")">@(tour.IsPublished ? "Published" : "Draft / unpublished")</span><h2>@tour.Title</h2><p>@tour.CompanyName · @tour.PricePerPerson.ToString("N2") @tour.Currency per person</p><small>@tour.DurationDays days · @tour.StopCount stops · @tour.DepartureCount departures</small></div>
+                    @if (tour.IsPublished) { <a asp-controller="Tours" asp-action="Details" asp-route-id="@tour.TourId" class="btn btn-outline-ink">View public page</a> }
+                </article>
+            }
+        </div>
+    }
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="catalog-pagination" aria-label="Tour pages">
+            @if (Model.Page > 1) { <a asp-action="Tours" asp-route-publication="@Model.Publication" asp-route-page="@(Model.Page - 1)" class="btn btn-outline-ink">Previous</a> }
+            <span>Page @Model.Page of @Model.TotalPages</span>
+            @if (Model.Page < Model.TotalPages) { <a asp-action="Tours" asp-route-publication="@Model.Publication" asp-route-page="@(Model.Page + 1)" class="btn btn-outline-ink">Next</a> }
+        </nav>
+    }
+</section>

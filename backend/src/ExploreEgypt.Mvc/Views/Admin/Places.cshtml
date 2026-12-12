@@ -1,0 +1,56 @@
+@model ExploreEgypt.Mvc.Models.Admin.AdminPlacesPageViewModel
+@{
+    ViewData["Title"] = "Manage places";
+    var publication = ViewData["Publication"]?.ToString() ?? "all";
+}
+
+<section class="admin-catalog-page">
+    <header class="workspace-heading"><div><p class="eyebrow eyebrow-dark">Administration</p><h1>Places catalog</h1><p>Review, create, update, publish, hide, or remove catalog places.</p></div><a asp-action="CreatePlace" class="btn btn-terracotta">Add a place</a></header>
+    @if (!string.IsNullOrWhiteSpace(Model.Notice)) { <div class="alert alert-info" role="status">@Model.Notice</div> }
+    <form asp-action="Places" method="get" class="admin-filter-form">
+        <div class="form-field"><label for="search">Search places</label><input id="search" name="search" value="@Model.Search" class="form-control" /></div>
+        <div class="form-field"><label for="publication">Publication state</label><select id="publication" name="publication" class="form-select"><option value="all" selected="@(publication == "all")">All places</option><option value="published" selected="@(publication == "published")">Published</option><option value="unpublished" selected="@(publication == "unpublished")">Draft / hidden</option></select></div>
+        <button type="submit" class="btn btn-terracotta">Filter</button>
+    </form>
+    <p class="result-count">@Model.TotalCount places</p>
+    @if (Model.Items.Count == 0)
+    {
+        <div class="empty-state"><h2>No places match these filters</h2></div>
+    }
+    else
+    {
+        <div class="admin-place-list">
+            @foreach (var place in Model.Items)
+            {
+                <article class="admin-place-card">
+                    <div><span class="company-status-badge @(place.IsPublished ? "status-approved" : "status-pending")">@(place.IsPublished ? "Published" : "Draft / hidden")</span><h2>@place.Name</h2><p>@place.GovernorateName · @place.CategoryName</p><small>@place.Address</small></div>
+                    <form asp-action="SetPlacePublished" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="PlaceId" value="@place.PlaceId" />
+                        <input type="hidden" name="IsPublished" value="@(!place.IsPublished)" />
+                        <input type="hidden" name="search" value="@Model.Search" />
+                        <input type="hidden" name="publication" value="@publication" />
+                        <input type="hidden" name="page" value="@Model.Page" />
+                        <button type="submit" class="btn @(place.IsPublished ? "btn-outline-ink" : "btn-terracotta")">@(place.IsPublished ? "Hide place" : "Publish place")</button>
+                    </form>
+                    <div class="d-flex gap-2 mt-2">
+                        <a asp-action="EditPlace" asp-route-id="@place.PlaceId" class="btn btn-outline-ink btn-sm">Edit details</a>
+                        <form asp-action="DeletePlace" method="post" onsubmit="return confirm('Delete this place? Places linked to tours, reviews, favorites, or itineraries cannot be deleted.');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="placeId" value="@place.PlaceId" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                        </form>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="catalog-pagination" aria-label="Place pages">
+            @if (Model.Page > 1) { <a asp-action="Places" asp-route-search="@Model.Search" asp-route-publication="@publication" asp-route-page="@(Model.Page - 1)" class="btn btn-outline-ink">Previous</a> }
+            <span>Page @Model.Page of @Model.TotalPages</span>
+            @if (Model.Page < Model.TotalPages) { <a asp-action="Places" asp-route-search="@Model.Search" asp-route-publication="@publication" asp-route-page="@(Model.Page + 1)" class="btn btn-outline-ink">Next</a> }
+        </nav>
+    }
+</section>

@@ -1,0 +1,150 @@
+@model ExploreEgypt.Mvc.Models.Tours.TourDetailsPageViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<p><a asp-action="Index" class="text-link d-inline-block mb-3">&larr; Back to tours</a></p>
+
+<section class="tour-detail-hero mb-5">
+    <div class="tour-detail-ornament" aria-hidden="true">☥</div>
+    <p class="eyebrow">A journey through Egypt</p>
+    <h1>@Model.Title</h1>
+    <p class="tour-detail-description">@Model.Description</p>
+    <div class="tour-detail-facts">
+        <span>@Model.DurationDays day@(Model.DurationDays == 1 ? string.Empty : "s")</span>
+        <strong>@Model.PricePerPerson.ToString("N2") @Model.Currency <small>/ person</small></strong>
+    </div>
+</section>
+
+@if (Model.HasPartialData)
+{
+    <div class="alert alert-info" role="status">Some stop names are temporarily unavailable. The tour itinerary is still shown.</div>
+}
+
+<section class="mb-5">
+    <p class="eyebrow eyebrow-dark">The route</p>
+    <h2 class="section-title">Places along the way</h2>
+    @if (Model.Stops.Count == 0)
+    {
+        <p class="text-muted">The itinerary has not been published yet.</p>
+    }
+    else
+    {
+        <ol class="tour-itinerary">
+            @foreach (var stop in Model.Stops)
+            {
+                <li>
+                    <span class="itinerary-number">@stop.StopOrder.ToString("00")</span>
+                    <div>
+                        <a asp-controller="Home" asp-action="Details" asp-route-id="@stop.PlaceId" class="itinerary-place">@stop.PlaceName</a>
+                        @if (!string.IsNullOrWhiteSpace(stop.GovernorateName))
+                        {
+                            <span class="itinerary-location">@stop.GovernorateName, Egypt</span>
+                        }
+                    </div>
+                </li>
+            }
+        </ol>
+    }
+</section>
+
+<section class="tours-section mb-5" aria-labelledby="departures-heading">
+    <p class="eyebrow eyebrow-dark">Choose a date</p>
+    <h2 id="departures-heading" class="h3 mb-3">Upcoming departures</h2>
+    @if (TempData["BookingNotice"] is string bookingNotice) { <div class="alert alert-success" role="status">@bookingNotice</div> }
+    @if (TempData["BookingError"] is string bookingError) { <div class="alert alert-warning" role="alert">@bookingError</div> }
+    @if (Model.Departures.Count == 0)
+    {
+        <p class="text-muted mb-0">No upcoming dates are available for this tour yet.</p>
+    }
+    else
+    {
+        <div class="departure-grid">
+            @foreach (var departure in Model.Departures.OrderBy(item => item.StartAt))
+            {
+                <article class="departure-card">
+                    <div>
+                        <strong>@departure.StartAt.ToLocalTime().ToString("ddd, dd MMM yyyy")</strong>
+                        <span>@departure.StartAt.ToLocalTime().ToString("HH:mm") – @departure.EndAt.ToLocalTime().ToString("HH:mm")</span>
+                    </div>
+                    <div class="departure-booking-actions">
+                        <span class="text-muted">@departure.AvailableSeats seat@(departure.AvailableSeats == 1 ? "" : "s") available</span>
+                        @if (departure.AvailableSeats > 0 && User.IsInRole("Traveler"))
+                        {
+                            <form asp-controller="Traveler" asp-action="CreateBooking" method="post" class="departure-booking-form">
+                                <input type="hidden" name="DepartureId" value="@departure.DepartureId" />
+                                <input type="hidden" name="returnUrl" value="@Url.Action("Details", "Tours", new { id = Model.TourId })" />
+                                <label class="visually-hidden" for="traveler-count-@departure.DepartureId">Number of travelers</label>
+                                <input id="traveler-count-@departure.DepartureId" name="ParticipantCount" type="number" min="1" max="@departure.AvailableSeats" value="1" class="form-control" aria-label="Number of travelers" />
+                                <button type="submit" class="btn btn-terracotta">Request booking</button>
+                            </form>
+                        }
+                        else if (departure.AvailableSeats > 0 && User.Identity?.IsAuthenticated != true)
+                        {
+                            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Tours", new { id = Model.TourId })" class="btn btn-outline-ink">Sign in to book</a>
+                        }
+                        else if (departure.AvailableSeats <= 0)
+                        {
+                            <span class="badge text-bg-secondary">Fully booked</span>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>
+
+<section aria-labelledby="company-reviews-heading" class="mb-5 detail-panel p-4 p-lg-5">
+    <div class="section-heading">
+        <div><p class="eyebrow eyebrow-dark">Traveler stories</p><h2 id="company-reviews-heading" class="h3">Company reviews</h2></div>
+        @if (Model.CompanyReviews.Count > 0)
+        {
+            <span class="result-count">@Model.CompanyReviews.Average(review => review.Rating).ToString("0.0") / 5 · @Model.CompanyReviews.Count reviews</span>
+        }
+    </div>
+    @if (TempData["CompanyReviewNotice"] is string companyReviewNotice) { <div class="alert alert-success" role="status">@companyReviewNotice</div> }
+    @if (TempData["CompanyReviewError"] is string companyReviewError) { <div class="alert alert-warning" role="alert">@companyReviewError</div> }
+    @if (Model.AreCompanyReviewsUnavailable)
+    {
+        <p class="text-muted">Company reviews are temporarily unavailable.</p>
+    }
+    else if (Model.CompanyReviews.Count == 0)
+    {
+        <p class="text-muted">No traveler reviews have been added for this company yet.</p>
+    }
+    else
+    {
+        <div class="place-review-list">
+            @foreach (var review in Model.CompanyReviews)
+            {
+                <article class="place-review-card">
+                    <div class="d-flex justify-content-between gap-3"><strong>Traveler</strong><span class="review-stars" aria-label="Rating @review.Rating out of 5">@string.Concat(Enumerable.Repeat("★", review.Rating))@string.Concat(Enumerable.Repeat("☆", 5 - review.Rating))</span></div>
+                    @if (!string.IsNullOrWhiteSpace(review.Comment)) { <p>@review.Comment</p> }
+                    <small>@review.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</small>
+                </article>
+            }
+        </div>
+    }
+    @if (User.IsInRole("Traveler") && !Model.HasReviewedCompany)
+    {
+        <form asp-controller="Reviews" asp-action="CreateCompanyReview" method="post" class="review-form">
+            <input type="hidden" name="CompanyId" value="@Model.CompanyId" />
+            <input type="hidden" name="tourId" value="@Model.TourId" />
+            <h3 class="h5">Review this company</h3>
+            <div class="form-field"><label for="company-review-rating">Your rating</label><select id="company-review-rating" name="Rating" class="form-select" required><option value="">Choose a rating</option>@for (var rating = 5; rating >= 1; rating--){<option value="@rating">@rating out of 5</option>}</select></div>
+            <div class="form-field"><label for="company-review-comment">Comment (optional)</label><textarea id="company-review-comment" name="Comment" class="form-control" rows="4" maxlength="2000"></textarea></div>
+            <button type="submit" class="btn btn-terracotta">Submit company review</button>
+        </form>
+    }
+    else if (User.Identity?.IsAuthenticated != true)
+    {
+        <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Tours", new { id = Model.TourId })" class="btn btn-outline-ink">Sign in as a traveler to review</a>
+    }
+    else if (Model.HasReviewedCompany)
+    {
+        <p class="text-muted mb-0">You have already reviewed this company.</p>
+    }
+</section>
+
+<a asp-controller="Home" asp-action="Index" class="btn btn-outline-ink">Continue exploring</a>

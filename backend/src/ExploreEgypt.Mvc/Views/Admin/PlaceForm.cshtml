@@ -1,0 +1,76 @@
+@model ExploreEgypt.Mvc.Models.Admin.AdminPlaceFormViewModel
+@{
+    var isEdit = Model.PlaceId != Guid.Empty;
+    ViewData["Title"] = isEdit ? "Edit place" : "Add a place";
+}
+
+<section class="detail-panel p-4 p-lg-5 mb-4">
+    <p class="eyebrow eyebrow-dark">Administration · Places</p>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3"><div><h1 class="section-title">@(isEdit ? "Edit place details" : "Add a place")</h1><p class="text-muted mb-0">Manage the catalog information and image gallery. New places start unpublished as drafts.</p></div><a asp-action="Places" class="btn btn-outline-ink">Back to places</a></div>
+</section>
+@if (!string.IsNullOrWhiteSpace(Model.Notice)) { <div class="alert alert-info" role="status">@Model.Notice</div> }
+
+<form asp-action="@(isEdit ? "EditPlace" : "CreatePlace")" method="post" class="itinerary-form">
+    @Html.AntiForgeryToken()
+    <input asp-for="PlaceId" type="hidden" />
+    <input asp-for="PrimaryImageId" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-warning" role="alert"></div>
+    @if (isEdit) { <p><span class="company-status-badge @(Model.IsPublished ? "status-approved" : "status-pending")">@(Model.IsPublished ? "Published" : "Draft / hidden")</span> Publication status is managed separately.</p> }
+    <div class="itinerary-form-grid">
+        <div class="form-field"><label asp-for="Name">Place name</label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger"></span></div>
+        <div class="form-field"><label asp-for="GovernorateId">Governorate</label><select asp-for="GovernorateId" class="form-select"><option value="">Choose a governorate</option>@foreach (var option in Model.Governorates) { <option value="@option.Id">@option.Name</option> }</select><span asp-validation-for="GovernorateId" class="text-danger"></span></div>
+        <div class="form-field"><label asp-for="CategoryId">Category</label><select asp-for="CategoryId" class="form-select"><option value="">Choose a category</option>@foreach (var option in Model.Categories) { <option value="@option.Id">@option.Name</option> }</select><span asp-validation-for="CategoryId" class="text-danger"></span></div>
+        <div class="form-field"><label asp-for="Address"></label><input asp-for="Address" class="form-control" /><span asp-validation-for="Address" class="text-danger"></span></div>
+        <div class="form-field"><label asp-for="Latitude"></label><input asp-for="Latitude" class="form-control" type="number" step="0.000001" min="-90" max="90" /><span asp-validation-for="Latitude" class="text-danger"></span></div>
+        <div class="form-field"><label asp-for="Longitude"></label><input asp-for="Longitude" class="form-control" type="number" step="0.000001" min="-180" max="180" /><span asp-validation-for="Longitude" class="text-danger"></span></div>
+        <div class="form-field full-width"><label asp-for="Description"></label><textarea asp-for="Description" class="form-control" rows="5"></textarea><span asp-validation-for="Description" class="text-danger"></span></div>
+        <div class="form-field"><label asp-for="ImageUrl">Primary image URL</label><input asp-for="ImageUrl" class="form-control" type="url" placeholder="https://..." /><span asp-validation-for="ImageUrl" class="text-danger"></span><small>Use a publicly accessible image URL. The API does not upload files from this form.</small></div>
+        <div class="form-field"><label asp-for="ImageAltText">Image description (alt text)</label><input asp-for="ImageAltText" class="form-control" maxlength="500" /></div>
+        <label class="itinerary-checkbox"><input asp-for="IsHiddenGem" /><span><strong>Hidden gem</strong><small>Mark this destination as a less-visited discovery.</small></span></label>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-4"><button type="submit" class="btn btn-terracotta">@(isEdit ? "Save place" : "Create draft")</button><a asp-action="Places" class="btn btn-outline-ink">Cancel</a></div>
+</form>
+
+@if (isEdit)
+{
+    <section class="detail-panel p-4 p-lg-5 mt-4" aria-labelledby="place-gallery-heading">
+        <p class="eyebrow eyebrow-dark">Place media</p>
+        <h2 id="place-gallery-heading" class="section-title">Photo gallery</h2>
+        <p class="text-muted">Add publicly accessible image URLs. Use “Make primary” to choose the image shown first. This form links URLs; it does not upload files from your computer.</p>
+        @if (Model.Images.Count > 0)
+        {
+            <div class="admin-place-images">
+                @foreach (var image in Model.Images)
+                {
+                    <article class="admin-place-image-card">
+                        <img src="@image.ImageUrl" alt="@(string.IsNullOrWhiteSpace(image.AltText) ? "Place photo" : image.AltText)" loading="lazy" />
+                        <div class="admin-place-image-info">
+                            <p class="mb-2">@(string.IsNullOrWhiteSpace(image.AltText) ? "No image description" : image.AltText)</p>
+                            @if (image.IsPrimary) { <span class="company-status-badge status-approved">Primary image</span> }
+                            else
+                            {
+                                <form asp-action="SetPrimaryPlaceImage" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()<input type="hidden" name="placeId" value="@Model.PlaceId" /><input type="hidden" name="imageId" value="@image.PlaceImageId" />
+                                    <button type="submit" class="btn btn-sm btn-outline-ink">Make primary</button>
+                                </form>
+                            }
+                            <form asp-action="DeletePlaceImage" method="post" class="d-inline" onsubmit="return confirm('Remove this image from the place?');">
+                                @Html.AntiForgeryToken()<input type="hidden" name="placeId" value="@Model.PlaceId" /><input type="hidden" name="imageId" value="@image.PlaceImageId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                            </form>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+        else { <p class="text-muted">No images have been added to this place yet.</p> }
+        <form asp-action="AddPlaceImage" method="post" class="admin-place-image-add mt-4">
+            @Html.AntiForgeryToken()<input type="hidden" name="placeId" value="@Model.PlaceId" />
+            <div class="form-field"><label for="additionalImageUrl">Additional image URL</label><input id="additionalImageUrl" name="imageUrl" class="form-control" type="url" required maxlength="2048" placeholder="https://..." /></div>
+            <div class="form-field"><label for="additionalImageAltText">Image description (alt text)</label><input id="additionalImageAltText" name="altText" class="form-control" maxlength="500" /></div>
+            <button type="submit" class="btn btn-terracotta">Add image</button>
+        </form>
+    </section>
+}
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

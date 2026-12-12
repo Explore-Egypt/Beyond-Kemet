@@ -1,0 +1,89 @@
+@ExploreEgypt.Api_HostAddress = http://localhost:5081
+
+GET {{ExploreEgypt.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+###
+
+POST https://localhost:7064/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin.local@example.com",
+  "password": "GradAdmin01EX"
+}
+
+###
+
+GET https://localhost:7064/api/places/management?isPublished=true&page=1&pageSize=20
+Authorization: Bearer {{adminToken}}
+Accept: application/json
+###
+
+PATCH https://localhost:7064/api/places/f8312240-fff5-4b4d-8d03-08df516666a4/publish
+Authorization: Bearer {{adminToken}}
+
+###
+PATCH https://localhost:7064/api/places/526018f6-93d1-4050-8d04-08df516666a4/publish
+Authorization: Bearer {{adminToken}}
+
+###
+PATCH https://localhost:7064/api/places/42c8b134-4396-4e1a-8d01-08df516666a4/publish
+Authorization: Bearer {{adminToken}}
+
+###
+
+PATCH https://localhost:7064/api/places/31e898d0-4dd7-420c-8d03-08df516666a4/publish
+Authorization: Bearer {{adminToken}}
+
+###
+PATCH https://localhost:7064/api/places/f4cc184c-7ca3-4d28-8d02-08df516666a4/publish 
+Authorization: Bearer {{adminToken}}
+
+###
+
+PATCH https://localhost:7064/api/places/31e898d0-4dd7-420c-8d03-08df516666a4/publish
+Authorization: Bearer {{adminToken}}
+
+###
+GET https://localhost:7064/api/places/management?isPublished=false&page=1&pageSize=20
+Authorization: Bearer {{adminToken}}
+Accept: application/json
+###
+PATCH https://localhost:7064/api/places/31e898d0-4dd7-420c-8d00-08df516666a4/publish
+Authorization: Bearer {{adminToken}}
+
+###
+
+PATCH https://localhost:7064/api/places/f4cc184c-7ca3-4d28-8d02-08df516666a4/hide
+Authorization: Bearer {{adminToken}}
+
+###
+
+POST https://localhost:7064/api/places/31e898d0-4dd7-420c-8d00-08df516666a4/images
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg/1200px-Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg",
+  "altText": "The Great Pyramid of Giza",
+  "isPrimary": true,
+  "displayOrder": 0
+}
+
+###
+GET https://localhost:7064/api/places/management?search=Grand%20Egyptian%20Museum&isPublished=false&page=1&pageSize=20
+Authorization: Bearer {{adminToken}}
+
+###
+PATCH https://localhost:7064/api/places/5b8a19c8-d253-494b-15be-08df520d49c8/publish
+Authorization: Bearer {{adminToken}}
+
+###
+GET https://localhost:7064/api/places/management?search=Wadi%20Al-Hitan&isPublished=false&page=1&pageSize=20
+Authorization: Bearer {{adminToken}}
+
+###
+PATCH https://localhost:7064/api/places/f94d6c6e-2fac-45d4-15bf-08df520d49c8/publish
+Authorization: Bearer {{adminToken}}
