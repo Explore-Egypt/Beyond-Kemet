@@ -8,7 +8,7 @@ namespace ExploreEgypt.Api.Controllers;
 /// <summary>Provides public category lookups and administrator management operations.</summary>
 [ApiController]
 [Route("api/categories")]
-public sealed class CategoriesController : ControllerBase
+public sealed class CategoriesController : ApiControllerBase
 {
     private readonly IPlaceCatalogService _placeCatalogService;
 
@@ -36,27 +36,27 @@ public sealed class CategoriesController : ControllerBase
     /// <summary>Creates a category. Administrator access is required.</summary>
     /// <param name="request">The category name, description, and optional parent identifier.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns>The created category, or 400 if its parent does not exist.</returns>
+    /// <returns>The created category, or 404 if its parent does not exist.</returns>
     [HttpPost]
     [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> Create(
         [FromBody] CategoryRequest request,
         CancellationToken cancellationToken)
     {
-        var category = await _placeCatalogService.CreateCategoryAsync(
+        var result = await _placeCatalogService.CreateCategoryAsync(
             request,
             cancellationToken);
 
-        return category is null
-            ? BadRequest("ParentCategoryId does not refer to an existing category.")
-            : StatusCode(StatusCodes.Status201Created, category);
+        return result.Succeeded
+            ? StatusCode(StatusCodes.Status201Created, result)
+            : HandleResult(result);
     }
 
     /// <summary>Updates a category. Administrator access is required.</summary>
     /// <param name="categoryId">Identifier of the category to update.</param>
     /// <param name="request">Replacement category information.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns>204 when updated, 404 when missing, or 400 for an invalid parent.</returns>
+    /// <returns>200 when updated, 404 when missing, or 400 for an invalid parent.</returns>
     [HttpPut("{categoryId:int}")]
     [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> Update(
@@ -69,20 +69,13 @@ public sealed class CategoriesController : ControllerBase
             request,
             cancellationToken);
 
-        return result switch
-        {
-            CategoryUpdateStatus.Updated => NoContent(),
-            CategoryUpdateStatus.NotFound => NotFound(),
-            CategoryUpdateStatus.InvalidParent =>
-                BadRequest("ParentCategoryId is missing or creates a category cycle."),
-            _ => StatusCode(StatusCodes.Status500InternalServerError)
-        };
+        return HandleResult(result);
     }
 
     /// <summary>Deletes an unused category. Administrator access is required.</summary>
     /// <param name="categoryId">Identifier of the category to delete.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns>204 when deleted, 404 when missing, or 409 while it is in use.</returns>
+    /// <returns>200 when deleted, 404 when missing, or 409 while it is in use.</returns>
     [HttpDelete("{categoryId:int}")]
     [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> Delete(
@@ -93,13 +86,6 @@ public sealed class CategoriesController : ControllerBase
             categoryId,
             cancellationToken);
 
-        return result switch
-        {
-            CategoryDeleteStatus.Deleted => NoContent(),
-            CategoryDeleteStatus.NotFound => NotFound(),
-            CategoryDeleteStatus.InUse =>
-                Conflict("The category cannot be deleted while places or child categories use it."),
-            _ => StatusCode(StatusCodes.Status500InternalServerError)
-        };
+        return HandleResult(result);
     }
 }
