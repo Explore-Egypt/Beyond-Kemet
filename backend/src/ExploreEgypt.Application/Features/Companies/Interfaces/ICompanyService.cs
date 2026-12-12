@@ -92,6 +92,16 @@ public interface ICompanyService
     Task<Result<List<TourDto>>> GetPublishedToursAsync(
         CancellationToken cancellationToken = default);
 
+    /// <summary>Searches future, available departures across all approved companies.</summary>
+    Task<IReadOnlyList<PublicTourOfferDto>> SearchPublicTourOffersAsync(
+        decimal? minPrice,
+        decimal? maxPrice,
+        string? currency,
+        DateOnly? departureFrom,
+        DateOnly? departureTo,
+        int? governorateId,
+        CancellationToken cancellationToken = default);
+
     /// <summary>Gets upcoming available departures for published tours that visit a place.</summary>
     /// <param name="placeId">Identifier of the place included as a tour stop.</param>
     /// <param name="cancellationToken">Token used to cancel the query.</param>

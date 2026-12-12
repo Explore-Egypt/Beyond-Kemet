@@ -97,6 +97,7 @@ public class BookingService : IBookingService
         var response = new BookingResponse
         {
             BookingId = booking.BookingId,
+            TourId = departure.Tour.TourId,
             DepartureId = booking.DepartureId,
             TourTitle = departure.Tour.Title,
             StartAt = departure.StartAt,
@@ -211,6 +212,7 @@ public class BookingService : IBookingService
         var response = new BookingResponse
         {
             BookingId = booking.BookingId,
+            TourId = booking.Departure.Tour.TourId,
             DepartureId = booking.DepartureId,
             TourTitle = booking.Departure.Tour.Title,
             StartAt = booking.Departure.StartAt,
@@ -253,6 +255,7 @@ public class BookingService : IBookingService
         var responses = bookings.Select(booking => new BookingResponse
         {
             BookingId = booking.BookingId,
+            TourId = booking.Departure.Tour.TourId,
             DepartureId = booking.DepartureId,
             TourTitle = booking.Departure.Tour.Title,
             StartAt = booking.Departure.StartAt,
@@ -294,6 +297,7 @@ public class BookingService : IBookingService
             .Select(booking => new BookingResponse
             {
                 BookingId = booking.BookingId,
+                TourId = booking.Departure.Tour.TourId,
                 DepartureId = booking.DepartureId,
                 TourTitle = booking.Departure.Tour.Title,
                 StartAt = booking.Departure.StartAt,
@@ -362,6 +366,7 @@ public class BookingService : IBookingService
         var response = new BookingResponse
         {
             BookingId = booking.BookingId,
+            TourId = booking.Departure.Tour.TourId,
             DepartureId = booking.DepartureId,
             TourTitle = booking.Departure.Tour.Title,
             StartAt = booking.Departure.StartAt,

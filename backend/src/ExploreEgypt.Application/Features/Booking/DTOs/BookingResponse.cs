@@ -10,6 +10,9 @@ namespace ExploreEgypt.Application.Features.Booking.DTOs
        
         public Guid BookingId { get; set; }
 
+        /// <summary>Identifier of the booked tour.</summary>
+        public Guid TourId { get; set; }
+
         
         public Guid DepartureId { get; set; }
 
