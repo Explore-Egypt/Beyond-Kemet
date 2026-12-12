@@ -82,7 +82,7 @@ public class CompanyReviewService : ICompanyReviewService
             UserId = userId,
             Company = company,
             Rating = request.Rating,
-            Comment = request.Comment.Trim(),
+            Comment = request.Comment?.Trim() ?? string.Empty,
             Status = CompanyReviewStatuses.Approved
         };
 
@@ -121,7 +121,7 @@ public class CompanyReviewService : ICompanyReviewService
         }
 
         review.Rating = request.Rating;
-        review.Comment = request.Comment.Trim();
+        review.Comment = request.Comment?.Trim() ?? string.Empty;
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 

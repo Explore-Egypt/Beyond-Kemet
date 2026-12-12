@@ -12,5 +12,5 @@ public class CreateCompanyReviewRequest
     public int Rating { get; set; }
 
     [StringLength(2000)]
-    public string Comment { get; set; } = string.Empty;
+    public string? Comment { get; set; } = string.Empty;
 }

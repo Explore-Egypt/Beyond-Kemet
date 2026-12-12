@@ -50,7 +50,11 @@ public sealed class ReviewsController : Controller
     {
         if (!ModelState.IsValid)
         {
-            TempData["CompanyReviewError"] = "Choose a rating from one to five before submitting.";
+            TempData["CompanyReviewError"] = ModelState.Values
+                .SelectMany(entry => entry.Errors)
+                .Select(error => error.ErrorMessage)
+                .FirstOrDefault(message => !string.IsNullOrWhiteSpace(message))
+                ?? "Choose a rating from one to five before submitting.";
             return RedirectToAction("Details", "Tours", new { id = tourId });
         }
 

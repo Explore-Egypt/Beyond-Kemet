@@ -119,7 +119,7 @@ public sealed class CompanyReviewFormViewModel
     public int Rating { get; set; }
     /// <summary>Optional review text.</summary>
     [System.ComponentModel.DataAnnotations.StringLength(2000)]
-    public string Comment { get; set; } = string.Empty;
+    public string? Comment { get; set; } = string.Empty;
 }
 
 /// <summary>Optional catalog information used by the public tour list.</summary>
