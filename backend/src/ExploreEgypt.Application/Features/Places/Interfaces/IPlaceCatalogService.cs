@@ -1,3 +1,4 @@
+using ExploreEgypt.Application.Common.Results;
 using ExploreEgypt.Application.Features.Places.DTOs;
 
 namespace ExploreEgypt.Application.Features.Places.Interfaces;
@@ -14,8 +15,8 @@ public interface IPlaceCatalogService
     /// <summary>Creates a governorate unless its name is already in use.</summary>
     /// <param name="request">The governorate name and description.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns>The created governorate, or <see langword="null"/> if the name exists.</returns>
-    Task<GovernorateResponse?> CreateGovernorateAsync(
+    /// <returns>The created governorate, or a failure result if the name exists.</returns>
+    Task<Result<GovernorateResponse>> CreateGovernorateAsync(
         GovernorateRequest request,
         CancellationToken cancellationToken = default);
 
@@ -24,7 +25,7 @@ public interface IPlaceCatalogService
     /// <param name="request">Replacement governorate name and description.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the update operation.</returns>
-    Task<GovernorateUpdateStatus> UpdateGovernorateAsync(
+    Task<Result<bool>> UpdateGovernorateAsync(
         int governorateId,
         GovernorateRequest request,
         CancellationToken cancellationToken = default);
@@ -33,7 +34,7 @@ public interface IPlaceCatalogService
     /// <param name="governorateId">Identifier of the governorate to delete.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the delete operation.</returns>
-    Task<GovernorateDeleteStatus> DeleteGovernorateAsync(
+    Task<Result<bool>> DeleteGovernorateAsync(
         int governorateId,
         CancellationToken cancellationToken = default);
 
@@ -46,8 +47,8 @@ public interface IPlaceCatalogService
     /// <summary>Creates a category and validates its optional parent category.</summary>
     /// <param name="request">The category name, description, and optional parent identifier.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns>The created category, or <see langword="null"/> if the parent is invalid.</returns>
-    Task<CategoryManagementResponse?> CreateCategoryAsync(
+    /// <returns>The created category, or a failure result if the parent is invalid.</returns>
+    Task<Result<CategoryManagementResponse>> CreateCategoryAsync(
         CategoryRequest request,
         CancellationToken cancellationToken = default);
 
@@ -56,7 +57,7 @@ public interface IPlaceCatalogService
     /// <param name="request">Replacement category name, description, and parent identifier.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the update operation.</returns>
-    Task<CategoryUpdateStatus> UpdateCategoryAsync(
+    Task<Result<bool>> UpdateCategoryAsync(
         int categoryId,
         CategoryRequest request,
         CancellationToken cancellationToken = default);
@@ -65,7 +66,7 @@ public interface IPlaceCatalogService
     /// <param name="categoryId">Identifier of the category to delete.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the delete operation.</returns>
-    Task<CategoryDeleteStatus> DeleteCategoryAsync(
+    Task<Result<bool>> DeleteCategoryAsync(
         int categoryId,
         CancellationToken cancellationToken = default);
 
@@ -117,7 +118,7 @@ public interface IPlaceCatalogService
     /// <param name="request">The place information to save.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The identifier and publication state of the new place.</returns>
-    Task<CreatePlaceResponse?> CreatePlaceAsync(
+    Task<Result<CreatePlaceResponse>> CreatePlaceAsync(
         CreatePlaceRequest request,
         CancellationToken cancellationToken = default);
 
@@ -126,7 +127,7 @@ public interface IPlaceCatalogService
     /// <param name="request">The replacement values for editable place fields.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the update operation.</returns>
-    Task<UpdatePlaceStatus> UpdatePlaceAsync(
+    Task<Result<bool>> UpdatePlaceAsync(
         Guid placeId,
         UpdatePlaceRequest request,
         CancellationToken cancellationToken = default);
@@ -136,7 +137,7 @@ public interface IPlaceCatalogService
     /// <param name="isPublished">Whether the place should be published.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the publication-state operation.</returns>
-    Task<PlacePublicationStatus> SetPlacePublishedAsync(
+    Task<Result<bool>> SetPlacePublishedAsync(
         Guid placeId,
         bool isPublished,
         CancellationToken cancellationToken = default);
@@ -145,7 +146,7 @@ public interface IPlaceCatalogService
     /// <param name="placeId">Identifier of the place to delete.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the delete operation.</returns>
-    Task<PlaceDeleteStatus> DeletePlaceAsync(
+    Task<Result<bool>> DeletePlaceAsync(
         Guid placeId,
         CancellationToken cancellationToken = default);
 
@@ -153,8 +154,8 @@ public interface IPlaceCatalogService
     /// <param name="placeId">Identifier of the place receiving the image.</param>
     /// <param name="request">Image URL, accessibility text, and display settings.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns>The created image, or <see langword="null"/> if the place does not exist.</returns>
-    Task<AddPlaceImageResponse?> AddPlaceImageAsync(
+    /// <returns>The created image, or a failure result if the place does not exist.</returns>
+    Task<Result<AddPlaceImageResponse>> AddPlaceImageAsync(
         Guid placeId,
         AddPlaceImageRequest request,
         CancellationToken cancellationToken = default);
@@ -165,7 +166,7 @@ public interface IPlaceCatalogService
     /// <param name="request">Replacement image URL and display settings.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the update operation.</returns>
-    Task<UpdatePlaceImageStatus> UpdatePlaceImageAsync(
+    Task<Result<bool>> UpdatePlaceImageAsync(
         Guid placeId,
         Guid placeImageId,
         UpdatePlaceImageRequest request,
@@ -175,11 +176,9 @@ public interface IPlaceCatalogService
     /// <param name="placeId">Identifier of the place that owns the image.</param>
     /// <param name="placeImageId">Identifier of the image to delete.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns><see langword="true"/> if the image was deleted; otherwise, <see langword="false"/>.</returns>
-    Task<bool> DeletePlaceImageAsync(
+    /// <returns>The outcome of the delete operation.</returns>
+    Task<Result<bool>> DeletePlaceImageAsync(
         Guid placeId,
         Guid placeImageId,
         CancellationToken cancellationToken = default);
-
-
 }
