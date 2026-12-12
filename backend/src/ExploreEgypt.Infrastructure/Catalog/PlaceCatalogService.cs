@@ -3,6 +3,7 @@ using ExploreEgypt.Application.Features.Places.Interfaces;
 using ExploreEgypt.Domain.Entities.Catalog;
 using ExploreEgypt.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using ExploreEgypt.Application.Common.Results;
 
 namespace ExploreEgypt.Infrastructure.Catalog;
 
@@ -39,18 +40,21 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
     /// <summary>Creates a governorate unless its name is already in use.</summary>
     /// <param name="request">The governorate name and description.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns>The created governorate, or <see langword="null"/> if the name exists.</returns>
-    public async Task<GovernorateResponse?> CreateGovernorateAsync(
+    /// <returns>The created governorate, or a failure result if the name exists.</returns>
+    public async Task<Result<GovernorateResponse>> CreateGovernorateAsync(
         GovernorateRequest request,
         CancellationToken cancellationToken = default)
     {
         var name = request.Name.Trim();
+
         var nameExists = await _dbContext.Governorates
             .AnyAsync(governorate => governorate.Name == name, cancellationToken);
 
         if (nameExists)
         {
-            return null;
+            return Result<GovernorateResponse>.Failure(
+                "A governorate with this name already exists.",
+                errorCode: ResultErrorCode.Conflict);
         }
 
         var governorate = new Governorate
@@ -60,14 +64,17 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
         };
 
         _dbContext.Governorates.Add(governorate);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return new GovernorateResponse
-        {
-            GovernorateId = governorate.GovernorateId,
-            Name = governorate.Name,
-            Description = governorate.Description
-        };
+        return Result<GovernorateResponse>.Success(
+            new GovernorateResponse
+            {
+                GovernorateId = governorate.GovernorateId,
+                Name = governorate.Name,
+                Description = governorate.Description
+            },
+            "Governorate created successfully.");
     }
 
     /// <summary>Updates a governorate's name and description.</summary>
@@ -75,7 +82,7 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
     /// <param name="request">Replacement governorate name and description.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the update operation.</returns>
-    public async Task<GovernorateUpdateStatus> UpdateGovernorateAsync(
+    public async Task<Result<bool>> UpdateGovernorateAsync(
         int governorateId,
         GovernorateRequest request,
         CancellationToken cancellationToken = default)
@@ -87,17 +94,22 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
         if (governorate is null)
         {
-            return GovernorateUpdateStatus.NotFound;
+            return Result<bool>.Failure(
+                "Governorate not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         var name = request.Name.Trim();
+
         var duplicateNameExists = await _dbContext.Governorates
             .AnyAsync(item => item.GovernorateId != governorateId && item.Name == name,
                 cancellationToken);
 
         if (duplicateNameExists)
         {
-            return GovernorateUpdateStatus.NameAlreadyExists;
+            return Result<bool>.Failure(
+                "A governorate with this name already exists.",
+                errorCode: ResultErrorCode.Conflict);
         }
 
         governorate.Name = name;
@@ -105,14 +117,14 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return GovernorateUpdateStatus.Updated;
+        return Result<bool>.Success(true, "Governorate updated successfully.");
     }
 
     /// <summary>Deletes a governorate that is not referenced by places.</summary>
     /// <param name="governorateId">Identifier of the governorate to delete.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the delete operation.</returns>
-    public async Task<GovernorateDeleteStatus> DeleteGovernorateAsync(
+    public async Task<Result<bool>> DeleteGovernorateAsync(
         int governorateId,
         CancellationToken cancellationToken = default)
     {
@@ -123,7 +135,9 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
         if (governorate is null)
         {
-            return GovernorateDeleteStatus.NotFound;
+            return Result<bool>.Failure(
+                "Governorate not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         var hasPlaces = await _dbContext.Places
@@ -131,13 +145,16 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
         if (hasPlaces)
         {
-            return GovernorateDeleteStatus.HasPlaces;
+            return Result<bool>.Failure(
+                "The governorate cannot be deleted while places use it.",
+                errorCode: ResultErrorCode.Conflict);
         }
 
         _dbContext.Governorates.Remove(governorate);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return GovernorateDeleteStatus.Deleted;
+        return Result<bool>.Success(true, "Governorate deleted successfully.");
     }
 
     /// <summary>Returns categories ordered by name and identifier.</summary>
@@ -162,8 +179,8 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
     /// <summary>Creates a category and validates its optional parent category.</summary>
     /// <param name="request">The category name, description, and optional parent identifier.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns>The created category, or <see langword="null"/> if the parent is invalid.</returns>
-    public async Task<CategoryManagementResponse?> CreateCategoryAsync(
+    /// <returns>The created category, or a failure result if the parent is invalid.</returns>
+    public async Task<Result<CategoryManagementResponse>> CreateCategoryAsync(
         CategoryRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -176,7 +193,9 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
             if (!parentExists)
             {
-                return null;
+                return Result<CategoryManagementResponse>.Failure(
+                    "ParentCategoryId does not refer to an existing category.",
+                    errorCode: ResultErrorCode.NotFound);
             }
         }
 
@@ -188,15 +207,18 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
         };
 
         _dbContext.Categories.Add(category);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return new CategoryManagementResponse
-        {
-            CategoryId = category.CategoryId,
-            ParentCategoryId = category.ParentCategoryId,
-            Name = category.Name,
-            Description = category.Description
-        };
+        return Result<CategoryManagementResponse>.Success(
+            new CategoryManagementResponse
+            {
+                CategoryId = category.CategoryId,
+                ParentCategoryId = category.ParentCategoryId,
+                Name = category.Name,
+                Description = category.Description
+            },
+            "Category created successfully.");
     }
 
     /// <summary>Updates a category and prevents invalid or cyclic parent relationships.</summary>
@@ -204,7 +226,7 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
     /// <param name="request">Replacement category name, description, and parent identifier.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the update operation.</returns>
-    public async Task<CategoryUpdateStatus> UpdateCategoryAsync(
+    public async Task<Result<bool>> UpdateCategoryAsync(
         int categoryId,
         CategoryRequest request,
         CancellationToken cancellationToken = default)
@@ -214,7 +236,9 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
         if (category is null)
         {
-            return CategoryUpdateStatus.NotFound;
+            return Result<bool>.Failure(
+                "Category not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         if (request.ParentCategoryId.HasValue)
@@ -227,14 +251,18 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
                     cancellationToken);
 
             var ancestorId = request.ParentCategoryId;
+
             var visitedAncestorIds = new HashSet<int>();
+
             while (ancestorId.HasValue)
             {
                 if (ancestorId.Value == categoryId ||
                     !visitedAncestorIds.Add(ancestorId.Value) ||
                     !parentCategories.TryGetValue(ancestorId.Value, out var nextAncestorId))
                 {
-                    return CategoryUpdateStatus.InvalidParent;
+                    return Result<bool>.Failure(
+                        "ParentCategoryId is missing or creates a category cycle.",
+                        errorCode: ResultErrorCode.Validation);
                 }
 
                 ancestorId = nextAncestorId;
@@ -242,19 +270,21 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
         }
 
         category.ParentCategoryId = request.ParentCategoryId;
+
         category.Name = request.Name.Trim();
+
         category.Description = request.Description.Trim();
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return CategoryUpdateStatus.Updated;
+        return Result<bool>.Success(true, "Category updated successfully.");
     }
 
     /// <summary>Deletes a category that has no places or child categories.</summary>
     /// <param name="categoryId">Identifier of the category to delete.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the delete operation.</returns>
-    public async Task<CategoryDeleteStatus> DeleteCategoryAsync(
+    public async Task<Result<bool>> DeleteCategoryAsync(
         int categoryId,
         CancellationToken cancellationToken = default)
     {
@@ -263,7 +293,9 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
         if (category is null)
         {
-            return CategoryDeleteStatus.NotFound;
+            return Result<bool>.Failure(
+                "Category not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         var isInUse = await _dbContext.Places
@@ -273,13 +305,16 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
         if (isInUse)
         {
-            return CategoryDeleteStatus.InUse;
+            return Result<bool>.Failure(
+                "The category cannot be deleted while places or child categories use it.",
+                errorCode: ResultErrorCode.Conflict);
         }
 
         _dbContext.Categories.Remove(category);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return CategoryDeleteStatus.Deleted;
+        return Result<bool>.Success(true, "Category deleted successfully.");
     }
 
     /// <summary>Searches only published places and applies optional filters.</summary>
@@ -507,19 +542,22 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
     /// <summary>Creates a place draft after validating its governorate and category.</summary>
     /// <param name="request">The place information to save.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns>The new place identifier, or <see langword="null"/> if a lookup is missing.</returns>
-    public async Task<CreatePlaceResponse?> CreatePlaceAsync(
+    /// <returns>The new place identifier, or a failure result if a lookup is missing.</returns>
+    public async Task<Result<CreatePlaceResponse>> CreatePlaceAsync(
         CreatePlaceRequest request,
         CancellationToken cancellationToken = default)
     {
         var governorateExists = await _dbContext.Governorates
             .AnyAsync(x => x.GovernorateId == request.GovernorateId, cancellationToken);
+
         var categoryExists = await _dbContext.Categories
             .AnyAsync(x => x.CategoryId == request.CategoryId, cancellationToken);
 
         if (!governorateExists || !categoryExists)
         {
-            return null;
+            return Result<CreatePlaceResponse>.Failure(
+                "GovernorateId or CategoryId is invalid.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         var place = new ExploreEgypt.Domain.Entities.Catalog.Place
@@ -537,13 +575,16 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
         };
 
         _dbContext.Places.Add(place);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return new CreatePlaceResponse
-        {
-            PlaceId = place.PlaceId,
-            IsPublished = place.IsPublished
-        };
+        return Result<CreatePlaceResponse>.Success(
+            new CreatePlaceResponse
+            {
+                PlaceId = place.PlaceId,
+                IsPublished = place.IsPublished
+            },
+            "Place created successfully.");
     }
 
     /// <summary>Updates a place without changing its publication state.</summary>
@@ -551,7 +592,7 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
     /// <param name="request">The replacement values for editable place fields.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the update operation.</returns>
-    public async Task<UpdatePlaceStatus> UpdatePlaceAsync(
+    public async Task<Result<bool>> UpdatePlaceAsync(
         Guid placeId,
         UpdatePlaceRequest request,
         CancellationToken cancellationToken = default)
@@ -561,17 +602,22 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
         if (place is null)
         {
-            return UpdatePlaceStatus.PlaceNotFound;
+            return Result<bool>.Failure(
+                "Place not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         var governorateExists = await _dbContext.Governorates
             .AnyAsync(x => x.GovernorateId == request.GovernorateId, cancellationToken);
+
         var categoryExists = await _dbContext.Categories
             .AnyAsync(x => x.CategoryId == request.CategoryId, cancellationToken);
 
         if (!governorateExists || !categoryExists)
         {
-            return UpdatePlaceStatus.InvalidReferences;
+            return Result<bool>.Failure(
+                "GovernorateId or CategoryId is invalid.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         place.GovernorateId = request.GovernorateId;
@@ -585,7 +631,7 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return UpdatePlaceStatus.Updated;
+        return Result<bool>.Success(true, "Place updated successfully.");
     }
 
     /// <summary>Sets whether a place is visible in the public catalog.</summary>
@@ -593,7 +639,7 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
     /// <param name="isPublished">Whether the place should be published.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the publication-state operation.</returns>
-    public async Task<PlacePublicationStatus> SetPlacePublishedAsync(
+    public async Task<Result<bool>> SetPlacePublishedAsync(
         Guid placeId,
         bool isPublished,
         CancellationToken cancellationToken = default)
@@ -603,7 +649,9 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
         if (place is null)
         {
-            return PlacePublicationStatus.NotFound;
+            return Result<bool>.Failure(
+                "Place not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         if (place.IsPublished != isPublished)
@@ -612,14 +660,16 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
             await _dbContext.SaveChangesAsync(cancellationToken);
         }
 
-        return PlacePublicationStatus.Updated;
+        return Result<bool>.Success(
+            true,
+            isPublished ? "Place published successfully." : "Place hidden successfully.");
     }
 
     /// <summary>Deletes a place only when no external records reference it.</summary>
     /// <param name="placeId">Identifier of the place to delete.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the delete operation.</returns>
-    public async Task<PlaceDeleteStatus> DeletePlaceAsync(
+    public async Task<Result<bool>> DeletePlaceAsync(
         Guid placeId,
         CancellationToken cancellationToken = default)
     {
@@ -628,57 +678,55 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
         if (place is null)
         {
-            return PlaceDeleteStatus.NotFound;
+            return Result<bool>.Failure(
+                "Place not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         var hasTourStops = await _dbContext.TourStops
             .AnyAsync(item => item.PlaceId == placeId, cancellationToken);
+
         var hasReviews = await _dbContext.PlaceReviews
             .AnyAsync(item => item.PlaceId == placeId, cancellationToken);
+
         var hasFavorites = await _dbContext.Favorites
             .AnyAsync(item => item.PlaceId == placeId, cancellationToken);
+
         var hasItineraryItems = await _dbContext.ItineraryItems
             .AnyAsync(item => item.PlaceId == placeId, cancellationToken);
 
         if (hasTourStops || hasReviews || hasFavorites || hasItineraryItems)
         {
-            return PlaceDeleteStatus.HasExternalReferences;
+            return Result<bool>.Failure(
+                "The place is referenced by tours, reviews, favorites, or itineraries.",
+                errorCode: ResultErrorCode.Conflict);
         }
 
         _dbContext.Places.Remove(place);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return PlaceDeleteStatus.Deleted;
+        return Result<bool>.Success(true, "Place deleted successfully.");
     }
 
     /// <summary>Attaches an image URL to a place and maintains its primary-image rule.</summary>
-    /// <param name="placeId">Identifier of the place receiving the image.</param>
-    /// <param name="request">Image URL, accessibility text, and display settings.</param>
+    /// <param name="placeId">Identifier of the place that owns the image.</param>
+    /// <param name="request">The image URL, alternative text, and display metadata.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns>The created image, or <see langword="null"/> if the place does not exist.</returns>
-    public async Task<AddPlaceImageResponse?> AddPlaceImageAsync(
+    /// <returns>The created image, or a failure result if the place does not exist.</returns>
+    public async Task<Result<AddPlaceImageResponse>> AddPlaceImageAsync(
         Guid placeId,
         AddPlaceImageRequest request,
         CancellationToken cancellationToken = default)
     {
         var placeExists = await _dbContext.Places
-            .AnyAsync(place => place.PlaceId == placeId, cancellationToken);
+            .AnyAsync(item => item.PlaceId == placeId, cancellationToken);
 
         if (!placeExists)
         {
-            return null;
-        }
-
-        await using var transaction = await _dbContext.Database
-            .BeginTransactionAsync(cancellationToken);
-
-        if (request.IsPrimary)
-        {
-            await _dbContext.PlaceImages
-                .Where(image => image.PlaceId == placeId && image.IsPrimary)
-                .ExecuteUpdateAsync(
-                    setters => setters.SetProperty(image => image.IsPrimary, false),
-                    cancellationToken);
+            return Result<AddPlaceImageResponse>.Failure(
+                "Place not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         var image = new PlaceImage
@@ -691,39 +739,57 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
             DisplayOrder = request.DisplayOrder
         };
 
+        await using var transaction = await _dbContext.Database
+            .BeginTransactionAsync(cancellationToken);
+
+        if (request.IsPrimary)
+        {
+            await _dbContext.PlaceImages
+                .Where(item => item.PlaceId == placeId && item.IsPrimary)
+                .ExecuteUpdateAsync(
+                    update => update.SetProperty(item => item.IsPrimary, false),
+                    cancellationToken);
+        }
+
         _dbContext.PlaceImages.Add(image);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
+
         await transaction.CommitAsync(cancellationToken);
 
-        return new AddPlaceImageResponse
-        {
-            PlaceImageId = image.PlaceImageId,
-            PlaceId = image.PlaceId,
-            ImageUrl = image.ImageUrl,
-            AltText = image.AltText,
-            IsPrimary = image.IsPrimary,
-            DisplayOrder = image.DisplayOrder
-        };
+        return Result<AddPlaceImageResponse>.Success(
+            new AddPlaceImageResponse
+            {
+                PlaceImageId = image.PlaceImageId,
+                PlaceId = image.PlaceId,
+                ImageUrl = image.ImageUrl,
+                AltText = image.AltText,
+                IsPrimary = image.IsPrimary,
+                DisplayOrder = image.DisplayOrder
+            },
+            "Place image added successfully.");
     }
 
-    /// <summary>Updates an image and maintains the place's single-primary-image rule.</summary>
+    /// <summary>Updates an image attached to a place.</summary>
     /// <param name="placeId">Identifier of the place that owns the image.</param>
     /// <param name="placeImageId">Identifier of the image to update.</param>
-    /// <param name="request">Replacement image URL and display settings.</param>
+    /// <param name="request">Replacement image URL, alternative text, and display metadata.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the update operation.</returns>
-    public async Task<UpdatePlaceImageStatus> UpdatePlaceImageAsync(
+    public async Task<Result<bool>> UpdatePlaceImageAsync(
         Guid placeId,
         Guid placeImageId,
         UpdatePlaceImageRequest request,
         CancellationToken cancellationToken = default)
     {
         var placeExists = await _dbContext.Places
-            .AnyAsync(place => place.PlaceId == placeId, cancellationToken);
+            .AnyAsync(item => item.PlaceId == placeId, cancellationToken);
 
         if (!placeExists)
         {
-            return UpdatePlaceImageStatus.PlaceNotFound;
+            return Result<bool>.Failure(
+                "Place not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         var image = await _dbContext.PlaceImages
@@ -733,7 +799,9 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
         if (image is null)
         {
-            return UpdatePlaceImageStatus.ImageNotFound;
+            return Result<bool>.Failure(
+                "Place image not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         await using var transaction = await _dbContext.Database
@@ -746,7 +814,7 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
                     item.PlaceImageId != placeImageId &&
                     item.IsPrimary)
                 .ExecuteUpdateAsync(
-                    setters => setters.SetProperty(item => item.IsPrimary, false),
+                    update => update.SetProperty(item => item.IsPrimary, false),
                     cancellationToken);
         }
 
@@ -756,17 +824,18 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
         image.DisplayOrder = request.DisplayOrder;
 
         await _dbContext.SaveChangesAsync(cancellationToken);
+
         await transaction.CommitAsync(cancellationToken);
 
-        return UpdatePlaceImageStatus.Updated;
+        return Result<bool>.Success(true, "Place image updated successfully.");
     }
 
-    /// <summary>Deletes an image and promotes the next image if the primary was removed.</summary>
+    /// <summary>Deletes an image attached to a place.</summary>
     /// <param name="placeId">Identifier of the place that owns the image.</param>
     /// <param name="placeImageId">Identifier of the image to delete.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns><see langword="true"/> if the image was deleted; otherwise, <see langword="false"/>.</returns>
-    public async Task<bool> DeletePlaceImageAsync(
+    /// <returns>The outcome of the delete operation.</returns>
+    public async Task<Result<bool>> DeletePlaceImageAsync(
         Guid placeId,
         Guid placeImageId,
         CancellationToken cancellationToken = default)
@@ -778,13 +847,14 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
         if (image is null)
         {
-            return false;
+            return Result<bool>.Failure(
+                "Place image not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
-        var replacementPrimary = image.IsPrimary
+        var replacementPrimaryImage = image.IsPrimary
             ? await _dbContext.PlaceImages
-                .Where(item => item.PlaceId == placeId &&
-                    item.PlaceImageId != placeImageId)
+                .Where(item => item.PlaceId == placeId && item.PlaceImageId != placeImageId)
                 .OrderBy(item => item.DisplayOrder)
                 .ThenBy(item => item.PlaceImageId)
                 .FirstOrDefaultAsync(cancellationToken)
@@ -794,18 +864,19 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
             .BeginTransactionAsync(cancellationToken);
 
         _dbContext.PlaceImages.Remove(image);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        if (replacementPrimary is not null)
+        if (replacementPrimaryImage is not null)
         {
-            replacementPrimary.IsPrimary = true;
+            replacementPrimaryImage.IsPrimary = true;
+
             await _dbContext.SaveChangesAsync(cancellationToken);
         }
 
         await transaction.CommitAsync(cancellationToken);
 
-        return true;
+        return Result<bool>.Success(true, "Place image deleted successfully.");
     }
-
 
 }

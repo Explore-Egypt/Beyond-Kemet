@@ -64,32 +64,38 @@ public interface ICompanyService
     // Tours
     /// <summary>Creates a tour for a user's company.</summary>
     Task<Result<Guid>> CreateTourAsync(
-    Guid userId,
-    CreateTourRequest request,
-    CancellationToken cancellationToken = default);
+        Guid userId,
+        CreateTourRequest request,
+        CancellationToken cancellationToken = default);
 
+    /// <summary>Retrieves tours belonging to a user's company.</summary>
     Task<Result<List<TourDto>>> GetMyToursAsync(
         Guid userId,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Retrieves tours that are published for public discovery.</summary>
     Task<Result<List<TourDto>>> GetPublishedToursAsync(
         CancellationToken cancellationToken = default);
 
+    /// <summary>Retrieves a tour by its identifier.</summary>
     Task<Result<TourDto>> GetTourByIdAsync(
         Guid tourId,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Updates a tour owned by a user's company.</summary>
     Task<Result<bool>> UpdateTourAsync(
         Guid userId,
         Guid tourId,
         UpdateTourRequest request,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Deletes a tour owned by a user's company.</summary>
     Task<Result<bool>> DeleteTourAsync(
         Guid userId,
         Guid tourId,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Changes whether a tour owned by a user's company is published.</summary>
     Task<Result<bool>> SetTourPublishedAsync(
         Guid userId,
         Guid tourId,
