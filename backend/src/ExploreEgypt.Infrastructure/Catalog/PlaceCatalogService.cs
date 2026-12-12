@@ -481,6 +481,38 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
         };
     }
 
+    public async Task<PlaceManagementDetailsResponse?> GetPlaceForManagementAsync(
+        Guid placeId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Places
+            .AsNoTracking()
+            .Where(place => place.PlaceId == placeId)
+            .Select(place => new PlaceManagementDetailsResponse
+            {
+                PlaceId = place.PlaceId,
+                GovernorateId = place.GovernorateId,
+                CategoryId = place.CategoryId,
+                Name = place.Name,
+                Description = place.Description,
+                Address = place.Address,
+                Latitude = place.Latitude,
+                Longitude = place.Longitude,
+                IsHiddenGem = place.IsHiddenGem,
+                IsPublished = place.IsPublished,
+                Images = place.Images.OrderBy(image => image.DisplayOrder)
+                    .Select(image => new PlaceManagementImageResponse
+                    {
+                        PlaceImageId = image.PlaceImageId,
+                        ImageUrl = image.ImageUrl,
+                        AltText = image.AltText,
+                        IsPrimary = image.IsPrimary,
+                        DisplayOrder = image.DisplayOrder
+                    }).ToList()
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
     /// <summary>Gets recently published places with a known publication timestamp.</summary>
     public async Task<IReadOnlyList<PlaceManagementListItemResponse>> GetRecentlyPublishedPlacesAsync(
         int take,
