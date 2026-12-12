@@ -36,6 +36,10 @@
                         {
                             <li class="nav-item"><a class="nav-link partner-nav-link" asp-controller="Company" asp-action="Apply">Partner with us</a></li>
                         }
+                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Company"))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Company" asp-action="Workspace">Company workspace</a></li>
+                        }
                     </ul>
                     @if (User.Identity?.IsAuthenticated == true)
                     {
@@ -47,7 +51,6 @@
                     {
                         <div class="nav-account d-flex align-items-center gap-3">
                             <a asp-controller="Account" asp-action="Login" class="nav-sign-in">Sign in</a>
-                            <a asp-controller="Account" asp-action="Register" class="btn btn-sand nav-register">Join us</a>
                         </div>
                     }
                 </div>

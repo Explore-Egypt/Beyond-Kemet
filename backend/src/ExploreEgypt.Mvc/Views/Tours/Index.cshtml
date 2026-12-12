@@ -11,10 +11,24 @@
 </section>
 
 <section aria-labelledby="tours-heading" class="places-section">
+    <section class="tour-search-panel mb-4" aria-labelledby="tour-search-heading">
+        <div><p class="eyebrow eyebrow-dark">Compare verified companies</p><h2 id="tour-search-heading" class="h3">Find a trip that fits your plans</h2></div>
+        <form asp-action="Index" method="get" class="tour-search-form">
+            <div class="form-field"><label for="minPrice">Minimum price per person</label><input id="minPrice" name="minPrice" type="number" min="0" step="0.01" value="@Model.Filters.MinPrice" class="form-control" placeholder="No minimum" /></div>
+            <div class="form-field"><label for="maxPrice">Maximum price per person</label><input id="maxPrice" name="maxPrice" type="number" min="0" step="0.01" value="@Model.Filters.MaxPrice" class="form-control" placeholder="No maximum" /></div>
+            <div class="form-field"><label for="currency">Price currency</label><select id="currency" name="currency" class="form-select"><option selected="@(Model.Filters.Currency == "EGP")">EGP</option><option selected="@(Model.Filters.Currency == "USD")">USD</option><option selected="@(Model.Filters.Currency == "EUR")">EUR</option></select></div>
+            <div class="form-field"><label for="departureFrom">Departure from</label><input id="departureFrom" name="departureFrom" type="date" value="@Model.Filters.DepartureFrom?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+            <div class="form-field"><label for="departureTo">Departure to</label><input id="departureTo" name="departureTo" type="date" value="@Model.Filters.DepartureTo?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+            <div class="form-field"><label for="governorateId">Destination</label><select id="governorateId" name="governorateId" class="form-select"><option value="">All Egypt</option>@foreach (var governorate in Model.Governorates){<option value="@governorate.Id" selected="@(Model.Filters.GovernorateId == governorate.Id)">@governorate.Name</option>}</select></div>
+            <div class="tour-search-actions"><button type="submit" class="btn btn-terracotta">Search trips</button><a asp-action="Index" class="btn btn-outline-ink">Clear filters</a></div>
+        </form>
+        @if (!string.IsNullOrWhiteSpace(Model.ValidationMessage)) { <div class="alert alert-warning mt-3 mb-0" role="alert">@Model.ValidationMessage</div> }
+    </section>
+
     <div class="section-heading">
         <div>
             <p class="eyebrow eyebrow-dark">Choose a journey</p>
-            <h2 id="tours-heading">Published tours</h2>
+            <h2 id="tours-heading">Available trips across companies</h2>
         </div>
         @if (!Model.IsApiUnavailable)
         {
@@ -30,9 +44,9 @@
     {
         <div class="empty-state">
             <span class="empty-state-icon" aria-hidden="true">✧</span>
-            <h3>New journeys are on their way</h3>
-            <p>There are no published tours to show right now. Explore the places while local companies prepare their trips.</p>
-            <a asp-controller="Home" asp-action="Index" class="btn btn-terracotta">Explore places</a>
+            <h3>No matching departures</h3>
+            <p>Try a wider budget, another date range, or a different destination. Only upcoming departures with seats are shown.</p>
+            <a asp-action="Index" class="btn btn-terracotta">Show all trips</a>
         </div>
     }
     else
@@ -41,11 +55,12 @@
             @foreach (var tour in Model.Items)
             {
                 <article class="destination-card tour-listing-card">
-                    <div class="tour-card-art" aria-hidden="true"><span>☥</span></div>
+                        <div class="tour-card-art" aria-hidden="true"><span>☥</span></div>
                     <div class="destination-content">
-                        <div class="destination-meta"><span>@tour.DurationDays day@(tour.DurationDays == 1 ? string.Empty : "s")</span><span class="meta-dot">·</span><span>Guided journey</span></div>
+                        <div class="destination-meta"><span>@tour.CompanyName</span><span class="meta-dot">·</span><span>@tour.GovernorateName</span></div>
                         <h3>@tour.Title</h3>
                         <p>@tour.Description</p>
+                        <div class="tour-offer-details"><span>@tour.StartAt.ToLocalTime().ToString("ddd, dd MMM yyyy") at @tour.StartAt.ToLocalTime().ToString("HH:mm")</span><span>@tour.DurationDays day@(tour.DurationDays == 1 ? "" : "s")</span><span>@tour.AvailableSeats seat@(tour.AvailableSeats == 1 ? "" : "s") available</span></div>
                         <div class="destination-footer">
                             <strong class="tour-price">@tour.PricePerPerson.ToString("N2") @tour.Currency <small>/ person</small></strong>
                             <a asp-action="Details" asp-route-id="@tour.TourId" class="text-link">Explore tour <span aria-hidden="true">→</span></a>

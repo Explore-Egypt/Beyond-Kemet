@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Globalization;
+using Microsoft.AspNetCore.WebUtilities;
 using ExploreEgypt.Mvc.Models.Tours;
 
 namespace ExploreEgypt.Mvc.Services;
@@ -31,6 +33,25 @@ public sealed class ToursApiClient : IToursApiClient
         return await response.Content.ReadFromJsonAsync<List<PublicTourViewModel>>(
                    cancellationToken: cancellationToken)
                ?? [];
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<PublicTourOfferViewModel>> SearchPublicTourOffersAsync(
+        TourSearchFilters filters,
+        CancellationToken cancellationToken)
+    {
+        var query = new Dictionary<string, string?>();
+        if (filters.MinPrice.HasValue) query["minPrice"] = filters.MinPrice.Value.ToString(CultureInfo.InvariantCulture);
+        if (filters.MaxPrice.HasValue) query["maxPrice"] = filters.MaxPrice.Value.ToString(CultureInfo.InvariantCulture);
+        if (filters.MinPrice.HasValue || filters.MaxPrice.HasValue) query["currency"] = filters.Currency;
+        if (filters.DepartureFrom.HasValue) query["departureFrom"] = filters.DepartureFrom.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        if (filters.DepartureTo.HasValue) query["departureTo"] = filters.DepartureTo.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        if (filters.GovernorateId.HasValue) query["governorateId"] = filters.GovernorateId.Value.ToString(CultureInfo.InvariantCulture);
+
+        var uri = QueryHelpers.AddQueryString("api/public/tours/search", query);
+        using var response = await _httpClient.GetAsync(uri, cancellationToken);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<PublicTourOfferViewModel>>(cancellationToken: cancellationToken) ?? [];
     }
 
     /// <inheritdoc />

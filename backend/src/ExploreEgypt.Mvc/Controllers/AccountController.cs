@@ -14,6 +14,7 @@ public sealed class AccountController : Controller
     private readonly IAuthenticationApiClient _authenticationApiClient;
     private readonly IAccountSettingsApiClient _accountSettingsApiClient;
     private readonly ITravelerApiClient _travelerApiClient;
+    private readonly IBookingsApiClient _bookingsApiClient;
     private readonly IAdminApiClient _adminApiClient;
     private readonly ICompanyApiClient _companyApiClient;
     private readonly ICompanyReviewsApiClient _companyReviewsApiClient;
@@ -24,6 +25,7 @@ public sealed class AccountController : Controller
         IAuthenticationApiClient authenticationApiClient,
         IAccountSettingsApiClient accountSettingsApiClient,
         ITravelerApiClient travelerApiClient,
+        IBookingsApiClient bookingsApiClient,
         IAdminApiClient adminApiClient,
         ICompanyApiClient companyApiClient,
         ICompanyReviewsApiClient companyReviewsApiClient)
@@ -31,6 +33,7 @@ public sealed class AccountController : Controller
         _authenticationApiClient = authenticationApiClient;
         _accountSettingsApiClient = accountSettingsApiClient;
         _travelerApiClient = travelerApiClient;
+        _bookingsApiClient = bookingsApiClient;
         _adminApiClient = adminApiClient;
         _companyApiClient = companyApiClient;
         _companyReviewsApiClient = companyReviewsApiClient;
@@ -53,8 +56,7 @@ public sealed class AccountController : Controller
         {
             try
             {
-                var favoritesTask = _travelerApiClient.GetFavoritesAsync(cancellationToken);
-                var favorites = await favoritesTask;
+                var favorites = await _travelerApiClient.GetFavoritesAsync(cancellationToken);
                 model = new AccountDashboardViewModel
                 {
                     FullName = model.FullName,
@@ -66,6 +68,23 @@ public sealed class AccountController : Controller
             catch (HttpRequestException)
             {
                 ViewData["TravelerSummaryUnavailable"] = true;
+            }
+
+            try
+            {
+                var bookings = await _bookingsApiClient.GetMyBookingsAsync(cancellationToken);
+                model = new AccountDashboardViewModel
+                {
+                    FullName = model.FullName,
+                    Email = model.Email,
+                    Roles = model.Roles,
+                    SavedPlaceCount = model.SavedPlaceCount,
+                    Bookings = bookings
+                };
+            }
+            catch (HttpRequestException)
+            {
+                ViewData["TravelerBookingsUnavailable"] = true;
             }
         }
 

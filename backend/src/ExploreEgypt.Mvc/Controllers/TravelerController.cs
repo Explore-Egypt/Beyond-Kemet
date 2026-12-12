@@ -1,4 +1,5 @@
 using ExploreEgypt.Mvc.Models.Traveler;
+using ExploreEgypt.Mvc.Models.Bookings;
 using ExploreEgypt.Mvc.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,14 +12,86 @@ public sealed class TravelerController : Controller
 {
     private readonly ITravelerApiClient _travelerApiClient;
     private readonly IPlacesApiClient _placesApiClient;
+    private readonly IBookingsApiClient _bookingsApiClient;
 
     /// <summary>Creates the traveler controller.</summary>
     public TravelerController(
         ITravelerApiClient travelerApiClient,
-        IPlacesApiClient placesApiClient)
+        IPlacesApiClient placesApiClient,
+        IBookingsApiClient bookingsApiClient)
     {
         _travelerApiClient = travelerApiClient;
         _placesApiClient = placesApiClient;
+        _bookingsApiClient = bookingsApiClient;
+    }
+
+    /// <summary>Lists bookings and their current company decision for the signed-in traveler.</summary>
+    [Authorize(Roles = "Traveler")]
+    [HttpGet]
+    public async Task<IActionResult> MyBookings(CancellationToken cancellationToken)
+    {
+        try
+        {
+            return View(new MyBookingsPageViewModel
+            {
+                Items = await _bookingsApiClient.GetMyBookingsAsync(cancellationToken)
+            });
+        }
+        catch (HttpRequestException)
+        {
+            return View(new MyBookingsPageViewModel { IsApiUnavailable = true });
+        }
+    }
+
+    /// <summary>Requests seats on a public tour departure.</summary>
+    [Authorize(Roles = "Traveler")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateBooking(
+        CreateBookingViewModel model,
+        string? returnUrl,
+        CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            TempData["BookingError"] = "Choose a valid departure and traveler count.";
+        }
+        else
+        {
+            try
+            {
+                await _bookingsApiClient.CreateBookingAsync(model, cancellationToken);
+                TempData["BookingNotice"] = "Your request was sent to the tour company. It is pending until the company confirms it.";
+                return RedirectToAction(nameof(MyBookings));
+            }
+            catch (HttpRequestException exception)
+            {
+                TempData["BookingError"] = exception.Message;
+            }
+        }
+
+        return !string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl)
+            ? LocalRedirect(returnUrl)
+            : RedirectToAction(nameof(MyBookings));
+    }
+
+    /// <summary>Cancels a pending or confirmed booking belonging to the signed-in traveler.</summary>
+    [Authorize(Roles = "Traveler")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CancelBooking(Guid bookingId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _bookingsApiClient.CancelBookingAsync(bookingId, cancellationToken);
+            TempData["BookingNotice"] = "The booking was cancelled.";
+        }
+        catch (HttpRequestException exception)
+        {
+            TempData["BookingError"] = exception.Message;
+        }
+
+        return RedirectToAction(nameof(MyBookings));
     }
 
     /// <summary>Lists saved places for the current traveler.</summary>

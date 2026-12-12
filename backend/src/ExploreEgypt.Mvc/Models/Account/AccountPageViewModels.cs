@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using ExploreEgypt.Mvc.Models.Admin;
 using ExploreEgypt.Mvc.Models.Companies;
+using ExploreEgypt.Mvc.Models.Bookings;
 
 namespace ExploreEgypt.Mvc.Models.Account;
 
@@ -25,8 +26,14 @@ public sealed class AccountDashboardViewModel
     /// <summary>Whether the signed-in user has the Traveler role.</summary>
     public bool IsTraveler => Roles.Contains("Traveler", StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Returns the account's main role without depending on claim order.</summary>
+    public string PrimaryRoleName => IsAdmin ? "Admin" : IsCompany ? "Company" : IsTraveler ? "Traveler" : "Member";
+
     /// <summary>Number of places saved by the traveler.</summary>
     public int SavedPlaceCount { get; init; }
+
+    /// <summary>Recent bookings shown on the traveler's account dashboard.</summary>
+    public IReadOnlyList<BookingViewModel> Bookings { get; init; } = [];
 
     /// <summary>Administrator system overview shown on the account dashboard.</summary>
     public AdminOverviewViewModel? AdminOverview { get; init; }

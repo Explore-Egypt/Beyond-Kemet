@@ -62,6 +62,9 @@ public sealed class TourDepartureViewModel
     /// <summary>Departure end time.</summary>
     public DateTime EndAt { get; init; }
 
+    /// <summary>Seats still available on this departure.</summary>
+    public int AvailableSeats { get; init; }
+
 }
 
 /// <summary>Complete public tour information shown on a details page.</summary>
@@ -122,9 +125,43 @@ public sealed class CompanyReviewFormViewModel
 /// <summary>Optional catalog information used by the public tour list.</summary>
 public sealed class ToursCatalogViewModel
 {
-    /// <summary>Published tours returned by the API.</summary>
-    public IReadOnlyList<PublicTourViewModel> Items { get; init; } = [];
+    /// <summary>Upcoming departure offers returned by the public search API.</summary>
+    public IReadOnlyList<PublicTourOfferViewModel> Items { get; init; } = [];
+
+    public TourSearchFilters Filters { get; init; } = new();
+    public IReadOnlyList<ExploreEgypt.Mvc.Models.Places.CatalogFilterOptionViewModel> Governorates { get; init; } = [];
+    public string? ValidationMessage { get; init; }
 
     /// <summary>Indicates that the tours endpoint could not be reached.</summary>
     public bool IsApiUnavailable { get; init; }
+}
+
+/// <summary>A single bookable tour departure displayed in the comparison catalog.</summary>
+public sealed class PublicTourOfferViewModel
+{
+    public Guid TourId { get; init; }
+    public Guid DepartureId { get; init; }
+    public Guid CompanyId { get; init; }
+    public string CompanyName { get; init; } = string.Empty;
+    public string Title { get; init; } = string.Empty;
+    public string Description { get; init; } = string.Empty;
+    public decimal PricePerPerson { get; init; }
+    public string Currency { get; init; } = "EGP";
+    public int DurationDays { get; init; }
+    public DateTime StartAt { get; init; }
+    public DateTime EndAt { get; init; }
+    public int AvailableSeats { get; init; }
+    public int? GovernorateId { get; init; }
+    public string GovernorateName { get; init; } = string.Empty;
+}
+
+/// <summary>Filters submitted for the cross-company tour comparison catalog.</summary>
+public sealed class TourSearchFilters
+{
+    public decimal? MinPrice { get; set; }
+    public decimal? MaxPrice { get; set; }
+    public string Currency { get; set; } = "EGP";
+    public DateOnly? DepartureFrom { get; set; }
+    public DateOnly? DepartureTo { get; set; }
+    public int? GovernorateId { get; set; }
 }

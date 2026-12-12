@@ -17,6 +17,9 @@ public interface ICompanyApiClient
     /// <summary>Updates one tour owned by the signed-in company.</summary>
     Task UpdateTourAsync(Guid tourId, CompanyTourFormViewModel model, CancellationToken cancellationToken);
 
+    /// <summary>Deletes a company tour when the API confirms it has no scheduled departures.</summary>
+    Task DeleteTourAsync(Guid tourId, CancellationToken cancellationToken);
+
     /// <summary>Gets the ordered places included in one tour.</summary>
     Task<IReadOnlyList<CompanyTourStopViewModel>> GetTourStopsAsync(Guid tourId, CancellationToken cancellationToken);
 
@@ -40,5 +43,11 @@ public interface ICompanyApiClient
 
     /// <summary>Creates a departure for a company tour.</summary>
     Task CreateDepartureAsync(Guid tourId, CompanyDepartureFormViewModel model, CancellationToken cancellationToken);
+
+    /// <summary>Updates the time and capacity of an open departure.</summary>
+    Task UpdateDepartureAsync(Guid departureId, CompanyDepartureFormViewModel model, CancellationToken cancellationToken);
+
+    /// <summary>Cancels an open departure while preserving its history.</summary>
+    Task CancelDepartureAsync(Guid departureId, CancellationToken cancellationToken);
 
 }

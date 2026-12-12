@@ -52,6 +52,8 @@
 <section class="tours-section mb-5" aria-labelledby="departures-heading">
     <p class="eyebrow eyebrow-dark">Choose a date</p>
     <h2 id="departures-heading" class="h3 mb-3">Upcoming departures</h2>
+    @if (TempData["BookingNotice"] is string bookingNotice) { <div class="alert alert-success" role="status">@bookingNotice</div> }
+    @if (TempData["BookingError"] is string bookingError) { <div class="alert alert-warning" role="alert">@bookingError</div> }
     @if (Model.Departures.Count == 0)
     {
         <p class="text-muted mb-0">No upcoming dates are available for this tour yet.</p>
@@ -65,6 +67,27 @@
                     <div>
                         <strong>@departure.StartAt.ToLocalTime().ToString("ddd, dd MMM yyyy")</strong>
                         <span>@departure.StartAt.ToLocalTime().ToString("HH:mm") – @departure.EndAt.ToLocalTime().ToString("HH:mm")</span>
+                    </div>
+                    <div class="departure-booking-actions">
+                        <span class="text-muted">@departure.AvailableSeats seat@(departure.AvailableSeats == 1 ? "" : "s") available</span>
+                        @if (departure.AvailableSeats > 0 && User.IsInRole("Traveler"))
+                        {
+                            <form asp-controller="Traveler" asp-action="CreateBooking" method="post" class="departure-booking-form">
+                                <input type="hidden" name="DepartureId" value="@departure.DepartureId" />
+                                <input type="hidden" name="returnUrl" value="@Url.Action("Details", "Tours", new { id = Model.TourId })" />
+                                <label class="visually-hidden" for="traveler-count-@departure.DepartureId">Number of travelers</label>
+                                <input id="traveler-count-@departure.DepartureId" name="ParticipantCount" type="number" min="1" max="@departure.AvailableSeats" value="1" class="form-control" aria-label="Number of travelers" />
+                                <button type="submit" class="btn btn-terracotta">Request booking</button>
+                            </form>
+                        }
+                        else if (departure.AvailableSeats > 0 && User.Identity?.IsAuthenticated != true)
+                        {
+                            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Tours", new { id = Model.TourId })" class="btn btn-outline-ink">Sign in to book</a>
+                        }
+                        else if (departure.AvailableSeats <= 0)
+                        {
+                            <span class="badge text-bg-secondary">Fully booked</span>
+                        }
                     </div>
                 </article>
             }

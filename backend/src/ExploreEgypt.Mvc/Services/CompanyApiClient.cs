@@ -61,6 +61,13 @@ public sealed class CompanyApiClient : ICompanyApiClient
     }
 
     /// <inheritdoc />
+    public async Task DeleteTourAsync(Guid tourId, CancellationToken cancellationToken)
+    {
+        using var response = await _httpClient.DeleteAsync($"api/companies/me/tours/{tourId}", cancellationToken);
+        await EnsureSuccessAsync(response, cancellationToken);
+    }
+
+    /// <inheritdoc />
     public async Task<IReadOnlyList<CompanyTourStopViewModel>> GetTourStopsAsync(Guid tourId, CancellationToken cancellationToken)
     {
         using var response = await _httpClient.GetAsync($"api/companies/tours/{tourId}/stops", cancellationToken);
@@ -113,6 +120,21 @@ public sealed class CompanyApiClient : ICompanyApiClient
     public async Task CreateDepartureAsync(Guid tourId, CompanyDepartureFormViewModel model, CancellationToken cancellationToken)
     {
         using var response = await _httpClient.PostAsJsonAsync($"api/companies/me/tours/{tourId}/departures", model, cancellationToken);
+        await EnsureSuccessAsync(response, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task UpdateDepartureAsync(Guid departureId, CompanyDepartureFormViewModel model, CancellationToken cancellationToken)
+    {
+        using var response = await _httpClient.PutAsJsonAsync($"api/companies/me/departures/{departureId}", model, cancellationToken);
+        await EnsureSuccessAsync(response, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task CancelDepartureAsync(Guid departureId, CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Patch, $"api/companies/me/departures/{departureId}/cancel");
+        using var response = await _httpClient.SendAsync(request, cancellationToken);
         await EnsureSuccessAsync(response, cancellationToken);
     }
 

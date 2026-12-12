@@ -1185,6 +1185,21 @@ body {
   padding: 1rem 1.1rem;
 }
 
+.departure-booking-actions,
+.departure-booking-form { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
+.departure-booking-form .form-control { width: 5rem; }
+.departure-booking-actions > .text-muted { font-size: .86rem; }
+.tour-search-panel { padding: clamp(1.2rem, 3vw, 2rem); border: 1px solid var(--egypt-stone); border-radius: 1.1rem; background: var(--egypt-card); }
+.tour-search-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; align-items: end; }
+.tour-search-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.tour-offer-details { display: flex; flex-wrap: wrap; gap: .45rem 1rem; margin: .8rem 0; color: var(--egypt-muted); font-size: .88rem; }
+.dashboard-bookings { display: grid; gap: 1rem; margin-top: 2rem; }
+.dashboard-booking-list { display: grid; gap: .75rem; }
+.dashboard-booking-card { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.2rem; border: 1px solid var(--egypt-stone); border-radius: .9rem; background: var(--egypt-card); }
+.dashboard-booking-card h3 { margin: .35rem 0; font-family: Georgia, "Times New Roman", serif; }
+.dashboard-booking-card p { margin-bottom: .35rem; color: var(--egypt-muted); }
+.dashboard-booking-card > strong { color: var(--egypt-teal); text-align: right; }
+
 .departure-seats {
   color: var(--egypt-teal);
   font-size: .88rem;
@@ -1349,6 +1364,10 @@ body {
     align-items: start;
     grid-template-columns: 1fr;
   }
+
+  .tour-search-form { grid-template-columns: 1fr; }
+  .dashboard-booking-card { align-items: flex-start; flex-direction: column; }
+  .dashboard-booking-card > strong { text-align: left; }
 
   .tour-detail-ornament {
     opacity: .6;

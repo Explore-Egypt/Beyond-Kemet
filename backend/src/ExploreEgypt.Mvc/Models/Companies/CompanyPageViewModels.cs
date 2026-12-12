@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using ExploreEgypt.Mvc.Models.Tours;
+using ExploreEgypt.Mvc.Models.Bookings;
 
 namespace ExploreEgypt.Mvc.Models.Companies;
 
@@ -107,6 +108,9 @@ public sealed class CompanyDepartureViewModel
 
     /// <summary>Departure capacity.</summary>
     public int Capacity { get; init; }
+
+    /// <summary>Seats remaining after confirmed reservations.</summary>
+    public int AvailableSeats { get; init; }
 
     /// <summary>Departure state represented as a string or enum number.</summary>
     public JsonElement Status { get; init; }
@@ -235,6 +239,12 @@ public sealed class CompanyWorkspaceViewModel
 
     /// <summary>Published traveler reviews of this company.</summary>
     public IReadOnlyList<CompanyReviewViewModel> CompanyReviews { get; init; } = [];
+
+    /// <summary>Booking requests across the current company's tours.</summary>
+    public IReadOnlyList<BookingViewModel> BookingRequests { get; init; } = [];
+
+    /// <summary>Whether the booking list could not be retrieved.</summary>
+    public bool AreBookingRequestsUnavailable { get; init; }
 
     /// <summary>Optional success or error feedback for a workspace action.</summary>
     public string? Notice { get; init; }

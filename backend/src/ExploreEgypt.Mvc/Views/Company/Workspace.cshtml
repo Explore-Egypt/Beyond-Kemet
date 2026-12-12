@@ -30,8 +30,45 @@
             <article><span>Upcoming departures</span><strong>@allDepartures.Count(item => item.StatusLabel == "Open" && item.StartAt > now)</strong></article>
             <article><span>Completed departures</span><strong>@allDepartures.Count(item => item.StatusLabel != "Cancelled" && item.EndAt <= now)</strong></article>
             <article><span>Cancelled departures</span><strong>@allDepartures.Count(item => item.StatusLabel == "Cancelled")</strong></article>
+            <article><span>Pending booking requests</span><strong>@Model.BookingRequests.Count(item => item.StatusLabel == "Pending")</strong></article>
             <article><span>Company rating</span><strong>@(averageRating?.ToString("0.0") ?? "—")<small> / 5 · @Model.CompanyReviews.Count reviews</small></strong></article>
         </div>
+    </section>
+
+    <section class="settings-panel" aria-labelledby="booking-requests-heading">
+        <div class="section-heading"><div><p class="eyebrow eyebrow-dark">Traveler requests</p><h2 id="booking-requests-heading">Booking requests</h2></div><span class="result-count">@Model.BookingRequests.Count requests</span></div>
+        @if (Model.AreBookingRequestsUnavailable)
+        {
+            <div class="alert alert-warning mb-0" role="alert">Booking requests could not be loaded. Confirm that the API version includes the company bookings endpoint.</div>
+        }
+        else if (Model.BookingRequests.Count == 0)
+        {
+            <p class="text-muted mb-0">Booking requests for your company's tours will appear here.</p>
+        }
+        else
+        {
+            <div class="company-tour-list">
+                @foreach (var booking in Model.BookingRequests)
+                {
+                    <article class="company-tour-card">
+                        <div class="company-tour-heading">
+                            <div><span class="company-status-badge @(booking.StatusLabel == "Confirmed" ? "status-approved" : booking.StatusLabel == "Pending" ? "status-pending" : booking.StatusLabel is "Rejected" or "Cancelled" ? "status-rejected" : "")">@booking.StatusLabel</span><h3 class="mt-2">@booking.TourTitle</h3></div>
+                            <strong>@booking.TotalPriceSnapshot.ToString("N2") @booking.Currency <small>total</small></strong>
+                        </div>
+                        <p>Departure: @booking.StartAt.ToLocalTime().ToString("ddd, dd MMM yyyy, HH:mm") · @booking.ParticipantCount traveler@(booking.ParticipantCount == 1 ? "" : "s")</p>
+                        <p class="text-muted">Requested @booking.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm") · Price snapshot @booking.UnitPriceSnapshot.ToString("N2") @booking.Currency per traveler</p>
+                        @if (booking.StatusLabel == "Pending")
+                        {
+                            <div class="d-flex flex-wrap gap-2">
+                                <form asp-action="DecideBooking" method="post"><input type="hidden" name="bookingId" value="@booking.BookingId" /><input type="hidden" name="isAccepted" value="true" /><button type="submit" class="btn btn-terracotta">Confirm booking</button></form>
+                                <form asp-action="DecideBooking" method="post"><input type="hidden" name="bookingId" value="@booking.BookingId" /><input type="hidden" name="isAccepted" value="false" /><button type="submit" class="btn btn-outline-ink">Reject request</button></form>
+                            </div>
+                            <small class="text-muted d-block mt-2">Confirmation checks current departure capacity. Pending requests are not reserved seats yet.</small>
+                        }
+                    </article>
+                }
+            </div>
+        }
     </section>
 
     <section class="settings-panel mb-4">
@@ -137,15 +174,43 @@
                             {
                                 <small>Publishing makes this tour visible to travelers.</small>
                             }
+                            @if (departures.Count == 0)
+                            {
+                                <form asp-action="DeleteTour" method="post" onsubmit="return confirm('Delete this tour permanently? This cannot be undone.');">
+                                    <input type="hidden" name="tourId" value="@tour.TourId" />
+                                    <button type="submit" class="btn btn-outline-ink">Delete tour</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <small>This tour has departure history and cannot be deleted. Unpublish it to remove it from traveler search.</small>
+                            }
                         </div>
                         @if (departures.Count > 0)
                         {
-                            <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Starts</th><th>Ends</th><th>Capacity</th><th>Time remaining</th><th>Status</th></tr></thead><tbody>
+                            <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Starts</th><th>Ends</th><th>Capacity</th><th>Seats left</th><th>Time remaining</th><th>Status</th><th>Manage</th></tr></thead><tbody>
                             @foreach (var departure in departures.OrderBy(item => item.StartAt))
                             {
                                 var displayStatus = departure.StatusLabel == "Cancelled" ? "Cancelled" : departure.EndAt <= now ? "Completed" : departure.StartAt <= now ? "In progress" : "Upcoming";
                                 var startsInDays = Math.Max(0, (int)Math.Ceiling((departure.StartAt - now).TotalDays));
-                                <tr><td>@departure.StartAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td><td>@departure.EndAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td><td>@departure.Capacity</td><td>@(displayStatus == "Upcoming" ? $"In {startsInDays} days" : displayStatus)</td><td>@displayStatus</td></tr>
+                                <tr>
+                                    <td>@departure.StartAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td><td>@departure.EndAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td><td>@departure.Capacity</td><td>@departure.AvailableSeats</td><td>@(displayStatus == "Upcoming" ? $"In {startsInDays} days" : displayStatus)</td><td>@displayStatus</td>
+                                    <td>
+                                        @if (departure.StatusLabel == "Open" && departure.StartAt > now)
+                                        {
+                                            <details><summary>Edit</summary>
+                                                <form asp-action="UpdateDeparture" method="post" class="workspace-form mt-2">
+                                                    <input type="hidden" name="departureId" value="@departure.DepartureId" />
+                                                    <div class="form-field"><label for="edit-start-@departure.DepartureId">Starts at</label><input id="edit-start-@departure.DepartureId" name="StartAt" type="datetime-local" value="@departure.StartAt.ToLocalTime().ToString("yyyy-MM-ddTHH:mm")" class="form-control" required /></div>
+                                                    <div class="form-field"><label for="edit-end-@departure.DepartureId">Ends at</label><input id="edit-end-@departure.DepartureId" name="EndAt" type="datetime-local" value="@departure.EndAt.ToLocalTime().ToString("yyyy-MM-ddTHH:mm")" class="form-control" required /></div>
+                                                    <div class="form-field"><label for="edit-capacity-@departure.DepartureId">Capacity</label><input id="edit-capacity-@departure.DepartureId" name="Capacity" type="number" min="1" max="500" value="@departure.Capacity" class="form-control" required /></div>
+                                                    <button type="submit" class="btn btn-outline-ink">Save departure</button>
+                                                </form>
+                                            </details>
+                                            <form asp-action="CancelDeparture" method="post" class="mt-2" onsubmit="return confirm('Cancel this departure and cancel its pending or confirmed bookings? The history will be kept.');"><input type="hidden" name="departureId" value="@departure.DepartureId" /><button type="submit" class="btn btn-outline-ink btn-sm">Cancel departure</button></form>
+                                        }
+                                    </td>
+                                </tr>
                             }
                             </tbody></table></div>
                         }

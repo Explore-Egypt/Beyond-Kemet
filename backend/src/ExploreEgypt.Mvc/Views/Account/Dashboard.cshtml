@@ -9,13 +9,14 @@
         <div class="account-sidebar-profile">
             <span class="account-avatar account-avatar-large" aria-hidden="true">@(string.IsNullOrWhiteSpace(Model.FullName) ? "B" : Model.FullName[..1].ToUpperInvariant())</span>
             <strong>@Model.FullName</strong>
-            <span>@(Model.Roles.FirstOrDefault() ?? "Member")</span>
+            <span>@Model.PrimaryRoleName</span>
         </div>
         <nav class="account-sidebar-nav">
             <a class="is-active" asp-action="Dashboard"><span aria-hidden="true">⌂</span>My account</a>
             @if (Model.IsTraveler && !Model.IsCompany && !Model.IsAdmin)
             {
                 <a asp-controller="Traveler" asp-action="Favorites"><span aria-hidden="true">♡</span>Favorites</a>
+                <a asp-controller="Traveler" asp-action="MyBookings"><span aria-hidden="true">▤</span>My bookings</a>
                 <a asp-controller="Company" asp-action="Apply"><span aria-hidden="true">♙</span>Partner with us</a>
             }
             @if (Model.IsCompany)
@@ -52,7 +53,36 @@
         {
             <div class="account-summary-grid" aria-label="Traveler account summary">
                 <article><span>Favorite places</span><strong>@(ViewData["TravelerSummaryUnavailable"] is true ? "—" : Model.SavedPlaceCount.ToString())</strong></article>
+                <article><span>Pending requests</span><strong>@(ViewData["TravelerBookingsUnavailable"] is true ? "—" : Model.Bookings.Count(item => item.StatusLabel == "Pending").ToString())</strong></article>
+                <article><span>Confirmed upcoming trips</span><strong>@(ViewData["TravelerBookingsUnavailable"] is true ? "—" : Model.Bookings.Count(item => item.StatusLabel == "Confirmed" && item.EndAt > DateTime.UtcNow).ToString())</strong></article>
+                <article><span>Completed trips</span><strong>@(ViewData["TravelerBookingsUnavailable"] is true ? "—" : Model.Bookings.Count(item => item.StatusLabel == "Confirmed" && item.EndAt <= DateTime.UtcNow).ToString())</strong></article>
             </div>
+            <section class="dashboard-bookings" aria-labelledby="dashboard-bookings-heading">
+                <div class="section-heading"><div><p class="eyebrow eyebrow-dark">Your trips</p><h2 id="dashboard-bookings-heading">Recent bookings</h2></div><a asp-controller="Traveler" asp-action="MyBookings" class="btn btn-outline-ink">All my bookings</a></div>
+                @if (ViewData["TravelerBookingsUnavailable"] is true)
+                {
+                    <div class="alert alert-warning" role="alert">Your booking information could not be loaded. Try again after the API is available.</div>
+                }
+                else if (Model.Bookings.Count == 0)
+                {
+                    <div class="empty-state"><h3>No trips booked yet</h3><p>Compare company offers, pick the date and price that suit you, and send a booking request.</p><a asp-controller="Tours" asp-action="Index" class="btn btn-terracotta">Compare trips</a></div>
+                }
+                else
+                {
+                    <div class="dashboard-booking-list">
+                        @foreach (var booking in Model.Bookings.OrderByDescending(item => item.CreatedAt).Take(5))
+                        {
+                            var daysRemaining = (int)Math.Ceiling((booking.StartAt - DateTime.UtcNow).TotalDays);
+                            var isCompleted = booking.StatusLabel == "Confirmed" && booking.EndAt <= DateTime.UtcNow;
+                            var isInProgress = booking.StatusLabel == "Confirmed" && booking.StartAt <= DateTime.UtcNow && booking.EndAt > DateTime.UtcNow;
+                            <article class="dashboard-booking-card">
+                                <div><span class="company-status-badge @(booking.StatusLabel == "Confirmed" ? "status-approved" : booking.StatusLabel == "Pending" ? "status-pending" : booking.StatusLabel is "Rejected" or "Cancelled" ? "status-rejected" : "")">@booking.StatusLabel</span><h3>@booking.TourTitle</h3><p>@booking.StartAt.ToLocalTime().ToString("ddd, dd MMM yyyy, HH:mm") · @booking.ParticipantCount traveler@(booking.ParticipantCount == 1 ? "" : "s")</p><a asp-controller="Tours" asp-action="Details" asp-route-id="@booking.TourId" class="text-link">Trip details and seats →</a></div>
+                                <strong>@(isCompleted ? "Trip completed" : isInProgress ? "Trip in progress" : booking.StatusLabel == "Confirmed" && daysRemaining >= 0 ? $"{daysRemaining} day(s) to go" : booking.StatusLabel == "Pending" ? "Waiting for company" : "")</strong>
+                            </article>
+                        }
+                    </div>
+                }
+            </section>
         }
 
         @if (Model.IsAdmin && Model.AdminOverview is not null)

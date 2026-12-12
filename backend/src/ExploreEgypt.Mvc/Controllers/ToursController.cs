@@ -10,30 +10,62 @@ public sealed class ToursController : Controller
 {
     private readonly IToursApiClient _toursApiClient;
     private readonly ICompanyReviewsApiClient _companyReviewsApiClient;
+    private readonly IPlacesApiClient _placesApiClient;
 
     /// <summary>Creates the tours controller.</summary>
     /// <param name="toursApiClient">Client for public tour API endpoints.</param>
-    public ToursController(IToursApiClient toursApiClient, ICompanyReviewsApiClient companyReviewsApiClient)
+    public ToursController(IToursApiClient toursApiClient, ICompanyReviewsApiClient companyReviewsApiClient, IPlacesApiClient placesApiClient)
     {
         _toursApiClient = toursApiClient;
         _companyReviewsApiClient = companyReviewsApiClient;
+        _placesApiClient = placesApiClient;
     }
 
     /// <summary>Displays published tours.</summary>
     /// <param name="cancellationToken">Token used to cancel outgoing requests.</param>
     /// <returns>The tour catalog.</returns>
-    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(
+        [FromQuery] TourSearchFilters filters,
+        CancellationToken cancellationToken)
     {
-        try
+        if (filters.MinPrice < 0 || filters.MaxPrice < 0
+            || (filters.MinPrice.HasValue && filters.MaxPrice.HasValue && filters.MinPrice > filters.MaxPrice)
+            || (filters.DepartureFrom.HasValue && filters.DepartureTo.HasValue && filters.DepartureFrom > filters.DepartureTo))
         {
+            IReadOnlyList<ExploreEgypt.Mvc.Models.Places.CatalogFilterOptionViewModel> governorates = [];
+            try
+            {
+                governorates = (await _placesApiClient.GetCatalogFiltersAsync(cancellationToken)).Governorates;
+            }
+            catch (HttpRequestException)
+            {
+                // Keep the input values visible even if destination options are unavailable.
+            }
+
             return View(new ToursCatalogViewModel
             {
-                Items = await _toursApiClient.GetPublishedToursAsync(cancellationToken)
+                Filters = filters,
+                Governorates = governorates,
+                ValidationMessage = "Check the price range and dates, then search again."
+            });
+        }
+
+        try
+        {
+            var filterOptionsTask = _placesApiClient.GetCatalogFiltersAsync(cancellationToken);
+            var offersTask = _toursApiClient.SearchPublicTourOffersAsync(filters, cancellationToken);
+            await Task.WhenAll(filterOptionsTask, offersTask);
+            var filterOptions = await filterOptionsTask;
+            return View(new ToursCatalogViewModel
+            {
+                Items = await offersTask,
+                Filters = filters,
+                Governorates = filterOptions.Governorates
             });
         }
         catch (HttpRequestException)
         {
-            return View(new ToursCatalogViewModel { IsApiUnavailable = true });
+            return View(new ToursCatalogViewModel { IsApiUnavailable = true, Filters = filters });
         }
     }
 

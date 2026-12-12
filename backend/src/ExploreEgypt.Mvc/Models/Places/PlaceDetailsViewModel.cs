@@ -109,6 +109,7 @@ public sealed class PlaceTourViewModel
     public int DurationDays { get; init; }
     public decimal PricePerPerson { get; init; }
     public string Currency { get; init; } = string.Empty;
+    public int AvailableSeats { get; init; }
 }
 
 /// <summary>Image information displayed in the place gallery.</summary>

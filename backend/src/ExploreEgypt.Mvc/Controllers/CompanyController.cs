@@ -14,13 +14,15 @@ public sealed class CompanyController : Controller
     private readonly ICompanyApiClient _companyApiClient;
     private readonly IPlacesApiClient _placesApiClient;
     private readonly ICompanyReviewsApiClient _companyReviewsApiClient;
+    private readonly IBookingsApiClient _bookingsApiClient;
 
     /// <summary>Creates the company controller.</summary>
-    public CompanyController(ICompanyApiClient companyApiClient, IPlacesApiClient placesApiClient, ICompanyReviewsApiClient companyReviewsApiClient)
+    public CompanyController(ICompanyApiClient companyApiClient, IPlacesApiClient placesApiClient, ICompanyReviewsApiClient companyReviewsApiClient, IBookingsApiClient bookingsApiClient)
     {
         _companyApiClient = companyApiClient;
         _placesApiClient = placesApiClient;
         _companyReviewsApiClient = companyReviewsApiClient;
+        _bookingsApiClient = bookingsApiClient;
     }
 
     /// <summary>Shows the application form or the existing application's review status.</summary>
@@ -88,6 +90,16 @@ public sealed class CompanyController : Controller
             }
 
             var tours = await _companyApiClient.GetMyToursAsync(cancellationToken);
+            IReadOnlyList<ExploreEgypt.Mvc.Models.Bookings.BookingViewModel> bookingRequests = [];
+            var areBookingRequestsUnavailable = false;
+            try
+            {
+                bookingRequests = await _bookingsApiClient.GetCompanyBookingsAsync(cancellationToken);
+            }
+            catch (HttpRequestException exception) when (exception.StatusCode != System.Net.HttpStatusCode.Unauthorized)
+            {
+                areBookingRequestsUnavailable = true;
+            }
             var reviewsTask = _companyReviewsApiClient.GetByCompanyAsync(company.CompanyId, cancellationToken);
             var departureTasks = tours.Select(async tour =>
                 (tour.TourId, Departures: await _companyApiClient.GetDeparturesAsync(tour.TourId, cancellationToken)));
@@ -123,6 +135,8 @@ public sealed class CompanyController : Controller
                 Departures = departures.ToDictionary(item => item.TourId, item => item.Departures),
                 Stops = orderedStops,
                 CompanyReviews = await reviewsTask,
+                BookingRequests = bookingRequests.OrderByDescending(item => item.CreatedAt).ToArray(),
+                AreBookingRequestsUnavailable = areBookingRequestsUnavailable,
                 AvailablePlaces = placePages.Select(place => new CompanyPlaceOptionViewModel
                 {
                     PlaceId = place.PlaceId,
@@ -145,6 +159,27 @@ public sealed class CompanyController : Controller
         {
             return View("WorkspaceUnavailable", exception.Message);
         }
+    }
+
+    /// <summary>Accepts or rejects a pending booking belonging to one of the current company's tours.</summary>
+    [Authorize(Roles = "Company")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DecideBooking(Guid bookingId, bool isAccepted, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _bookingsApiClient.DecideBookingAsync(bookingId, isAccepted, cancellationToken);
+            TempData["CompanyNotice"] = isAccepted
+                ? "The booking was confirmed. The API checked departure capacity before confirming it."
+                : "The booking request was rejected.";
+        }
+        catch (HttpRequestException exception)
+        {
+            TempData["CompanyNotice"] = exception.Message;
+        }
+
+        return RedirectToAction(nameof(Workspace));
     }
 
     /// <summary>Creates a tour for the approved company.</summary>
@@ -196,6 +231,50 @@ public sealed class CompanyController : Controller
         return RedirectToAction(nameof(Workspace));
     }
 
+    /// <summary>Updates an open departure without lowering capacity below confirmed travelers.</summary>
+    [Authorize(Roles = "Company")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdateDeparture(Guid departureId, CompanyDepartureFormViewModel model, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid || model.StartAt <= DateTime.Now || model.EndAt <= model.StartAt || model.Capacity <= 0)
+        {
+            TempData["CompanyNotice"] = "Choose a future start time, a later end time, and a positive capacity.";
+            return RedirectToAction(nameof(Workspace));
+        }
+
+        try
+        {
+            await _companyApiClient.UpdateDepartureAsync(departureId, model, cancellationToken);
+            TempData["CompanyNotice"] = "The departure was updated.";
+        }
+        catch (HttpRequestException exception)
+        {
+            TempData["CompanyNotice"] = exception.Message;
+        }
+
+        return RedirectToAction(nameof(Workspace));
+    }
+
+    /// <summary>Cancels an open departure and preserves its booking history.</summary>
+    [Authorize(Roles = "Company")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CancelDeparture(Guid departureId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _companyApiClient.CancelDepartureAsync(departureId, cancellationToken);
+            TempData["CompanyNotice"] = "The departure and its pending or confirmed bookings were cancelled. Booking history is preserved.";
+        }
+        catch (HttpRequestException exception)
+        {
+            TempData["CompanyNotice"] = exception.Message;
+        }
+
+        return RedirectToAction(nameof(Workspace));
+    }
+
     /// <summary>Updates tour information for a tour owned by the company.</summary>
     [Authorize(Roles = "Company")]
     [HttpPost]
@@ -212,6 +291,25 @@ public sealed class CompanyController : Controller
         {
             await _companyApiClient.UpdateTourAsync(tourId, model, cancellationToken);
             TempData["CompanyNotice"] = "Tour details were updated.";
+        }
+        catch (HttpRequestException exception)
+        {
+            TempData["CompanyNotice"] = exception.Message;
+        }
+
+        return RedirectToAction(nameof(Workspace));
+    }
+
+    /// <summary>Deletes a company tour when it has no scheduled departures.</summary>
+    [Authorize(Roles = "Company")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteTour(Guid tourId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _companyApiClient.DeleteTourAsync(tourId, cancellationToken);
+            TempData["CompanyNotice"] = "The tour was deleted.";
         }
         catch (HttpRequestException exception)
         {
