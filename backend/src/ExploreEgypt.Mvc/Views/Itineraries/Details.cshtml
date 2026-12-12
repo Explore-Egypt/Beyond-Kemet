@@ -1,0 +1,79 @@
+@model ExploreEgypt.Mvc.Models.Itineraries.ItineraryDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var days = Model.Items.GroupBy(item => item.DayNumber).OrderBy(group => group.Key);
+}
+
+<section class="detail-panel p-4 p-lg-5 mb-4 itinerary-intro">
+    <p class="eyebrow eyebrow-dark">@(string.IsNullOrWhiteSpace(Model.AreaPreference) ? "Your saved itinerary" : Model.AreaPreference)</p>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div><h1 class="section-title">@Model.Title</h1><p class="text-muted">@Model.DurationDays days · @Model.Items.Count stops · Estimated entry fees @Model.EstimatedEntryCost.ToString("N2") EGP</p></div>
+        <div class="d-flex gap-2"><a asp-action="Edit" asp-route-id="@Model.ItineraryId" class="btn btn-outline-ink">Edit plan</a><a asp-action="Index" class="btn btn-outline-ink">All my plans</a></div>
+    </div>
+</section>
+
+@if (TempData["ItineraryNotice"] is string notice) { <div class="alert alert-success" role="status">@notice</div> }
+@if (TempData["ItineraryError"] is string error) { <div class="alert alert-warning" role="alert">@error</div> }
+@if (!string.IsNullOrWhiteSpace(Model.Provider)) { <p class="planner-attribution">Plan generated with @Model.Provider</p> }
+@if (Model.PlanNotes.Count > 0)
+{
+    <aside class="planner-notes"><strong>Planning notes</strong><ul>@foreach (var note in Model.PlanNotes) { <li>@note</li> }</ul></aside>
+}
+@if (Model.Items.Count == 0)
+{
+    <div class="empty-state"><h2>This plan has no stops yet</h2><p>Edit it and add published places through the planner.</p></div>
+}
+else
+{
+    <div class="itinerary-days">
+        @foreach (var day in days)
+        {
+            <section class="itinerary-day">
+                <header><span>DAY @day.Key.ToString("00")</span><h2>Day @day.Key</h2></header>
+                <div class="itinerary-stops">
+                    @foreach (var stop in day.OrderBy(item => item.ItemOrder))
+                    {
+                        <article class="itinerary-stop">
+                            <span class="itinerary-stop-order">@stop.ItemOrder.ToString("00")</span>
+                            <div><p class="eyebrow eyebrow-dark">@stop.CategoryName · @stop.GovernorateName</p><h3><a asp-controller="Home" asp-action="Details" asp-route-id="@stop.PlaceId">@stop.PlaceName</a></h3>@if (!string.IsNullOrWhiteSpace(stop.Notes)) { <p>@stop.Notes</p> }</div>
+                            <strong>@stop.EntryCost.ToString("N2") EGP</strong>
+                        </article>
+                        <div class="itinerary-place-tours">
+                            <strong>Trips to this place</strong>
+                            @if (stop.AreAvailableToursUnavailable)
+                            {
+                                <span class="text-muted">Company trip offers are temporarily unavailable.</span>
+                            }
+                            else if (stop.AvailableTours.Count == 0)
+                            {
+                                <span class="text-muted">No published upcoming company trips for this place right now.</span>
+                            }
+                            else
+                            {
+                                @foreach (var tour in stop.AvailableTours.Take(2))
+                                {
+                                    <span><b>@tour.CompanyName</b> · @tour.Title · @tour.StartAt.ToLocalTime().ToString("dd MMM yyyy") · @tour.PricePerPerson.ToString("N2") @tour.Currency / person · @tour.AvailableSeats seats <a asp-controller="Tours" asp-action="Details" asp-route-id="@tour.TourId">View trip</a></span>
+                                }
+                            }
+                        </div>
+                        @if (stop.NearbyPlaces.Count > 0)
+                        {
+                            <div class="nearby-place-list"><p class="eyebrow eyebrow-dark">Nearby · within 50 km</p>
+                                @foreach (var nearby in stop.NearbyPlaces)
+                                {
+                                    <article><div><strong>@nearby.PlaceName</strong><small>@nearby.CategoryName · @nearby.GovernorateName · @nearby.DistanceKm.ToString("0.0") km · @nearby.EntryCost.ToString("N2") EGP entry</small></div><form asp-action="AddNearby" method="post">@Html.AntiForgeryToken()<input type="hidden" name="itineraryId" value="@Model.ItineraryId" /><input type="hidden" name="placeId" value="@nearby.PlaceId" /><input type="hidden" name="dayNumber" value="@day.Key" /><button class="btn btn-outline-ink btn-sm" type="submit">Add to day @day.Key</button></form></article>
+                                }
+                            </div>
+                        }
+                    }
+                </div>
+            </section>
+        }
+    </div>
+}
+
+<form asp-action="Delete" method="post" class="mt-4" onsubmit="return confirm('Delete this saved trip plan?');">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" value="@Model.ItineraryId" />
+    <button type="submit" class="btn btn-outline-danger">Delete this plan</button>
+</form>
