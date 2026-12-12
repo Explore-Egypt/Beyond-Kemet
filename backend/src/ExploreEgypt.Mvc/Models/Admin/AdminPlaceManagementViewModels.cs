@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using ExploreEgypt.Mvc.Models.Companies;
+using ExploreEgypt.Mvc.Models.Places;
 
 namespace ExploreEgypt.Mvc.Models.Admin;
 
@@ -66,6 +67,39 @@ public sealed class PlacePublicationFormViewModel
 
     /// <summary>Whether to make the place publicly visible.</summary>
     public bool IsPublished { get; set; }
+}
+
+public sealed class AdminPlaceFormViewModel
+{
+    public Guid PlaceId { get; set; }
+    [Required, Range(1, int.MaxValue)] public int GovernorateId { get; set; }
+    [Required, Range(1, int.MaxValue)] public int CategoryId { get; set; }
+    [Required, StringLength(200, MinimumLength = 1)] public string Name { get; set; } = string.Empty;
+    [StringLength(4000)] public string Description { get; set; } = string.Empty;
+    [StringLength(500)] public string Address { get; set; } = string.Empty;
+    [Range(typeof(decimal), "-90", "90")] public decimal Latitude { get; set; }
+    [Range(typeof(decimal), "-180", "180")] public decimal Longitude { get; set; }
+    public bool IsHiddenGem { get; set; }
+    public bool IsPublished { get; set; }
+    [Url, StringLength(2048)] public string? ImageUrl { get; set; }
+    [StringLength(500)] public string ImageAltText { get; set; } = string.Empty;
+    public Guid? PrimaryImageId { get; set; }
+    public IReadOnlyList<AdminPlaceImageViewModel> Images { get; set; } = [];
+    [Url, StringLength(2048)] public string? AdditionalImageUrl { get; set; }
+    [StringLength(500)] public string AdditionalImageAltText { get; set; } = string.Empty;
+    public IReadOnlyList<CatalogFilterOptionViewModel> Governorates { get; set; } = [];
+    public IReadOnlyList<CatalogFilterOptionViewModel> Categories { get; set; } = [];
+    public string? Notice { get; set; }
+}
+
+/// <summary>An image attached to a place in the administrator gallery.</summary>
+public sealed class AdminPlaceImageViewModel
+{
+    public Guid PlaceImageId { get; init; }
+    public string ImageUrl { get; init; } = string.Empty;
+    public string AltText { get; init; } = string.Empty;
+    public bool IsPrimary { get; init; }
+    public int DisplayOrder { get; init; }
 }
 
 /// <summary>Company application and its uploaded documents for administrator review.</summary>
