@@ -1,0 +1,50 @@
+@model ExploreEgypt.Mvc.Models.Admin.AdminCompanyApplicationViewModel
+@{
+    ViewData["Title"] = "Review company application";
+}
+
+<section class="admin-catalog-page">
+    <header class="workspace-heading"><div><p class="eyebrow eyebrow-dark">Administration</p><h1>Company application review</h1><p>Check the submitted information and documents before approving or rejecting.</p></div></header>
+    @if (!string.IsNullOrWhiteSpace(Model.Notice)) { <div class="alert alert-info" role="status">@Model.Notice</div> }
+    <form asp-action="CompanyApplications" method="get" class="admin-filter-form admin-company-lookup">
+        <div class="form-field"><label for="companyId">Application ID</label><input id="companyId" name="companyId" value="@(Model.CompanyId == Guid.Empty ? "" : Model.CompanyId.ToString())" class="form-control" placeholder="Paste the ID from the applicant's status page" /></div>
+        <button type="submit" class="btn btn-terracotta">Find application</button>
+    </form>
+    @if (Model.Company is not null)
+    {
+        <article class="admin-company-review-card">
+            <div class="company-tour-heading">
+                <div><span class="company-status-badge status-@Model.Company.VerificationStatusLabel.ToLowerInvariant()">@Model.Company.VerificationStatusLabel</span><h2>@Model.Company.Name</h2><p>License number: @Model.Company.LicenseNumber</p><small>Application ID: <code>@Model.Company.CompanyId</code></small></div>
+                <span>Submitted @Model.Company.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</span>
+            </div>
+            <h3 class="h5 mt-4">Registration documents</h3>
+            @if (Model.Documents.Count == 0)
+            {
+                <p class="text-muted">No documents were returned for this application.</p>
+            }
+            else
+            {
+                <ul class="admin-document-list">
+                    @foreach (var document in Model.Documents)
+                    {
+                        <li><span><strong>@document.DocumentTypeLabel</strong><small>@document.OriginalFileName · @(Math.Ceiling(document.FileSizeBytes / 1024d).ToString("N0")) KB</small></span><a asp-action="DownloadCompanyDocument" asp-route-companyId="@document.CompanyId" asp-route-documentId="@document.CompanyDocumentId" class="btn btn-outline-ink btn-sm">View / download</a></li>
+                    }
+                </ul>
+            }
+            @if (Model.Company.VerificationStatusLabel == "Pending")
+            {
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    @if (Model.Documents.Count >= 2)
+                    {
+                        <form asp-action="ReviewCompany" method="post"><input type="hidden" name="companyId" value="@Model.Company.CompanyId" /><input type="hidden" name="isApproved" value="true" /><button type="submit" class="btn btn-terracotta">Approve company</button></form>
+                    }
+                    <form asp-action="ReviewCompany" method="post"><input type="hidden" name="companyId" value="@Model.Company.CompanyId" /><input type="hidden" name="isApproved" value="false" /><button type="submit" class="btn btn-outline-ink">Reject application</button></form>
+                </div>
+            }
+            else if (Model.Company.VerificationStatusLabel != "Pending")
+            {
+                <p class="text-muted mt-3 mb-0">This application has already been reviewed.</p>
+            }
+        </article>
+    }
+</section>

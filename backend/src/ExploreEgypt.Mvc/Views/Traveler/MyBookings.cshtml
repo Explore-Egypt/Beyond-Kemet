@@ -1,0 +1,47 @@
+@model ExploreEgypt.Mvc.Models.Bookings.MyBookingsPageViewModel
+
+@{
+    ViewData["Title"] = "My bookings";
+}
+
+<section class="detail-panel p-4 p-lg-5 mb-4">
+    <p class="eyebrow eyebrow-dark">Your journeys</p>
+    <h1 class="section-title">My bookings</h1>
+    <p class="text-muted mb-0">Requests stay pending until the tour company confirms or rejects them. The price shown is the snapshot saved when you requested the booking.</p>
+</section>
+
+@if (TempData["BookingNotice"] is string notice) { <div class="alert alert-success" role="status">@notice</div> }
+@if (TempData["BookingError"] is string error) { <div class="alert alert-warning" role="alert">@error</div> }
+
+@if (Model.IsApiUnavailable)
+{
+    <div class="alert alert-warning" role="alert">Your bookings could not be loaded. Make sure the Explore Egypt API is running and try again.</div>
+}
+else if (Model.Items.Count == 0)
+{
+    <div class="empty-state"><h2>No booking requests yet</h2><p>Choose a published tour and departure to send your first request.</p><a asp-controller="Tours" asp-action="Index" class="btn btn-terracotta">Browse journeys</a></div>
+}
+else
+{
+    <div class="company-tour-list">
+        @foreach (var booking in Model.Items)
+        {
+            <article class="company-tour-card">
+                <div class="company-tour-heading">
+                    <div><span class="company-status-badge @(booking.StatusLabel == "Confirmed" ? "status-approved" : booking.StatusLabel == "Pending" ? "status-pending" : booking.StatusLabel is "Rejected" or "Cancelled" ? "status-rejected" : "")">@booking.StatusLabel</span><h2 class="h4 mt-2">@booking.TourTitle</h2></div>
+                    <strong>@booking.TotalPriceSnapshot.ToString("N2") @booking.Currency <small>total</small></strong>
+                </div>
+                <p class="text-muted">Departure: @booking.StartAt.ToLocalTime().ToString("ddd, dd MMM yyyy, HH:mm") · @booking.ParticipantCount traveler@(booking.ParticipantCount == 1 ? "" : "s")</p>
+                <p>Price at request: @booking.UnitPriceSnapshot.ToString("N2") @booking.Currency per traveler · Requested @booking.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</p>
+                <a asp-controller="Tours" asp-action="Details" asp-route-id="@booking.TourId" class="text-link d-inline-block mb-3">Trip details and current seat availability →</a>
+                @if (booking.StatusLabel is "Pending" or "Confirmed")
+                {
+                    <form asp-action="CancelBooking" method="post" onsubmit="return confirm('Cancel this booking?');">
+                        <input type="hidden" name="bookingId" value="@booking.BookingId" />
+                        <button type="submit" class="btn btn-outline-ink">Cancel booking</button>
+                    </form>
+                }
+            </article>
+        }
+    </div>
+}

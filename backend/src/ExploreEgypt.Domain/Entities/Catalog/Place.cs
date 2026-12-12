@@ -26,6 +26,9 @@ public class Place
 
     public bool IsPublished { get; set; }
 
+    /// <summary>UTC timestamp of the most recent transition to published.</summary>
+    public DateTime? PublishedAt { get; set; }
+
     // Parent entities
     public Governorate Governorate { get; set; } = null!;
 

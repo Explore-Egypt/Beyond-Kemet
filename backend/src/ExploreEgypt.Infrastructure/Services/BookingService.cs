@@ -97,6 +97,7 @@ public class BookingService : IBookingService
         var response = new BookingResponse
         {
             BookingId = booking.BookingId,
+            TourId = departure.Tour.TourId,
             DepartureId = booking.DepartureId,
             TourTitle = departure.Tour.Title,
             StartAt = departure.StartAt,
@@ -211,6 +212,7 @@ public class BookingService : IBookingService
         var response = new BookingResponse
         {
             BookingId = booking.BookingId,
+            TourId = booking.Departure.Tour.TourId,
             DepartureId = booking.DepartureId,
             TourTitle = booking.Departure.Tour.Title,
             StartAt = booking.Departure.StartAt,
@@ -253,6 +255,7 @@ public class BookingService : IBookingService
         var responses = bookings.Select(booking => new BookingResponse
         {
             BookingId = booking.BookingId,
+            TourId = booking.Departure.Tour.TourId,
             DepartureId = booking.DepartureId,
             TourTitle = booking.Departure.Tour.Title,
             StartAt = booking.Departure.StartAt,
@@ -268,6 +271,49 @@ public class BookingService : IBookingService
         return Result<IReadOnlyList<BookingResponse>>.Success(
             responses,
             "Bookings retrieved successfully.");
+    }
+
+    /// <summary>Retrieves booking requests belonging to the signed-in user's companies.</summary>
+    public async Task<Result<IReadOnlyList<BookingResponse>>> GetCompanyBookingsAsync(
+        Guid companyUserId,
+        CancellationToken cancellationToken = default)
+    {
+        var hasCompanyMembership = await _dbContext.CompanyMembers
+            .AnyAsync(member => member.UserId == companyUserId, cancellationToken);
+
+        if (!hasCompanyMembership)
+        {
+            return Result<IReadOnlyList<BookingResponse>>.Failure(
+                "The signed-in user does not belong to a company.",
+                errorCode: ResultErrorCode.Forbidden);
+        }
+
+        var bookings = await _dbContext.Bookings
+            .AsNoTracking()
+            .Where(booking => _dbContext.CompanyMembers.Any(member =>
+                member.UserId == companyUserId &&
+                member.CompanyId == booking.Departure.Tour.CompanyId))
+            .OrderByDescending(booking => booking.CreatedAt)
+            .Select(booking => new BookingResponse
+            {
+                BookingId = booking.BookingId,
+                TourId = booking.Departure.Tour.TourId,
+                DepartureId = booking.DepartureId,
+                TourTitle = booking.Departure.Tour.Title,
+                StartAt = booking.Departure.StartAt,
+                EndAt = booking.Departure.EndAt,
+                ParticipantCount = booking.ParticipantCount,
+                UnitPriceSnapshot = booking.UnitPriceSnapshot,
+                TotalPriceSnapshot = booking.TotalPriceSnapshot,
+                Currency = booking.Currency,
+                Status = booking.Status,
+                CreatedAt = booking.CreatedAt
+            })
+            .ToListAsync(cancellationToken);
+
+        return Result<IReadOnlyList<BookingResponse>>.Success(
+            bookings,
+            "Company bookings retrieved successfully.");
     }
 
 
@@ -320,6 +366,7 @@ public class BookingService : IBookingService
         var response = new BookingResponse
         {
             BookingId = booking.BookingId,
+            TourId = booking.Departure.Tour.TourId,
             DepartureId = booking.DepartureId,
             TourTitle = booking.Departure.Tour.Title,
             StartAt = booking.Departure.StartAt,

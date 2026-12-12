@@ -39,6 +39,9 @@ public interface IUserManagementService
         int pageSize,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Counts users assigned to the requested role.</summary>
+    Task<int> CountUsersInRoleAsync(string roleName, CancellationToken cancellationToken = default);
+
     /// <summary>Gets a user by identifier.</summary>
     /// <param name="userId">Identifier of the target user.</param>
     /// <param name="cancellationToken">Token used to cancel the query.</param>

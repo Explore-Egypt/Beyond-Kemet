@@ -89,6 +89,22 @@ public sealed class PlacesController : ApiControllerBase
         return Ok(result);
     }
 
+    /// <summary>Gets the most recently published places for the administrator dashboard.</summary>
+    /// <param name="take">Maximum number of places to return, capped at 20.</param>
+    /// <param name="cancellationToken">Token used to cancel the database query.</param>
+    /// <returns>The latest published places known to have a publication timestamp.</returns>
+    [HttpGet("management/recently-published")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> GetRecentlyPublished(
+        [FromQuery] int take = 5,
+        CancellationToken cancellationToken = default)
+    {
+        var places = await _placeCatalogService.GetRecentlyPublishedPlacesAsync(
+            Math.Clamp(take, 1, 20), cancellationToken);
+
+        return Ok(places);
+    }
+
     /// <summary>Gets the public details for one published place.</summary>
     /// <param name="placeId">Unique identifier of the place.</param>
     /// <param name="cancellationToken">Token used to cancel the database query.</param>

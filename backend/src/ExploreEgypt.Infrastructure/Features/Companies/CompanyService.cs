@@ -1,6 +1,7 @@
-﻿
+
 using ExploreEgypt.Application.Features.Companies.DTOs;
 using ExploreEgypt.Application.Features.Companies.Interfaces;
+using ExploreEgypt.Domain.Entities.Booking;
 using ExploreEgypt.Domain.Entities.Marketplace;
 using ExploreEgypt.Infrastructure.Identity;
 using ExploreEgypt.Infrastructure.Persistence;
@@ -197,10 +198,117 @@ public class CompanyService : ICompanyService
         return Result<CompanyDetailsDto>.Success(MapCompany(company, false));
     }
 
+    public async Task<AdminManagementPageDto<AdminCompanyManagementDto>> GetCompaniesForManagementAsync(
+        CompanyVerificationStatus? status,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default)
+    {
+        page = Math.Max(page, 1);
+        pageSize = Math.Clamp(pageSize, 1, 100);
+
+        var query = _context.Companies.AsNoTracking();
+        if (status.HasValue)
+        {
+            query = query.Where(company => company.VerificationStatus == status.Value);
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+        var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+        var skip = (long)(page - 1) * pageSize;
+        List<AdminCompanyManagementDto> items;
+        if (skip >= totalCount)
+        {
+            items = [];
+        }
+        else
+        {
+            items = await query.OrderByDescending(company => company.CreatedAt)
+                .ThenBy(company => company.Name)
+                .Skip((int)skip)
+                .Take(pageSize)
+                .Select(company => new AdminCompanyManagementDto
+                {
+                    CompanyId = company.CompanyId,
+                    Name = company.Name,
+                    LicenseNumber = company.LicenseNumber,
+                    VerificationStatus = company.VerificationStatus,
+                    CreatedAt = company.CreatedAt,
+                    MemberCount = company.Members.Count,
+                    TourCount = company.Tours.Count
+                })
+                .ToListAsync(cancellationToken);
+        }
+
+        return new AdminManagementPageDto<AdminCompanyManagementDto>
+        {
+            Items = items,
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            TotalPages = totalPages
+        };
+    }
+
+    public async Task<AdminManagementPageDto<AdminTourManagementDto>> GetToursForManagementAsync(
+        bool? isPublished,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default)
+    {
+        page = Math.Max(page, 1);
+        pageSize = Math.Clamp(pageSize, 1, 100);
+
+        var query = _context.Tours.AsNoTracking();
+        if (isPublished.HasValue)
+        {
+            query = query.Where(tour => tour.IsPublished == isPublished.Value);
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+        var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+        var skip = (long)(page - 1) * pageSize;
+        List<AdminTourManagementDto> items;
+        if (skip >= totalCount)
+        {
+            items = [];
+        }
+        else
+        {
+            items = await query.OrderBy(tour => tour.Title)
+                .ThenBy(tour => tour.TourId)
+                .Skip((int)skip)
+                .Take(pageSize)
+                .Select(tour => new AdminTourManagementDto
+                {
+                    TourId = tour.TourId,
+                    CompanyId = tour.CompanyId,
+                    CompanyName = tour.Company.Name,
+                    Title = tour.Title,
+                    PricePerPerson = tour.PricePerPerson,
+                    Currency = tour.Currency,
+                    DurationDays = tour.DurationDays,
+                    IsPublished = tour.IsPublished,
+                    StopCount = tour.Stops.Count,
+                    DepartureCount = tour.Departures.Count
+                })
+                .ToListAsync(cancellationToken);
+        }
+
+        return new AdminManagementPageDto<AdminTourManagementDto>
+        {
+            Items = items,
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            TotalPages = totalPages
+        };
+    }
+
     public async Task<Result<bool>> UpdateCompanyAsync(
-     Guid userId,
-     UpdateCompanyRequest request,
-     CancellationToken cancellationToken = default)
+        Guid userId,
+        UpdateCompanyRequest request,
+        CancellationToken cancellationToken = default)
     {
         var company = await GetPrimaryCompanyAsync(userId, cancellationToken);
 
@@ -576,9 +684,112 @@ public class CompanyService : ICompanyService
         return Result<List<TourDto>>.Success(tours);
     }
 
+    public async Task<IReadOnlyList<PublicTourOfferDto>> SearchPublicTourOffersAsync(
+        decimal? minPrice,
+        decimal? maxPrice,
+        string? currency,
+        DateOnly? departureFrom,
+        DateOnly? departureTo,
+        int? governorateId,
+        CancellationToken cancellationToken = default)
+    {
+        var now = DateTime.UtcNow;
+        var fromUtc = departureFrom?.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        var toExclusiveUtc = departureTo?.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+
+        var tours = _context.Tours.Where(tour =>
+            tour.IsPublished &&
+            tour.Company.VerificationStatus == CompanyVerificationStatus.Approved);
+
+        if (minPrice.HasValue) tours = tours.Where(tour => tour.PricePerPerson >= minPrice.Value);
+        if (maxPrice.HasValue) tours = tours.Where(tour => tour.PricePerPerson <= maxPrice.Value);
+        if ((minPrice.HasValue || maxPrice.HasValue) && !string.IsNullOrWhiteSpace(currency))
+        {
+            var selectedCurrency = currency.Trim().ToUpperInvariant();
+            tours = tours.Where(tour => tour.Currency == selectedCurrency);
+        }
+        if (governorateId.HasValue)
+        {
+            tours = tours.Where(tour => tour.Stops.Any(stop => stop.Place.GovernorateId == governorateId.Value));
+        }
+
+        var offers = await tours
+            .SelectMany(tour => tour.Departures
+                .Where(departure => departure.Status == DepartureStatus.Open
+                    && departure.StartAt > now
+                    && (!fromUtc.HasValue || departure.StartAt >= fromUtc.Value)
+                    && (!toExclusiveUtc.HasValue || departure.StartAt < toExclusiveUtc.Value))
+                .Select(departure => new PublicTourOfferDto
+                {
+                    TourId = tour.TourId,
+                    DepartureId = departure.DepartureId,
+                    CompanyId = tour.CompanyId,
+                    CompanyName = tour.Company.Name,
+                    Title = tour.Title,
+                    Description = tour.Description,
+                    PricePerPerson = tour.PricePerPerson,
+                    Currency = tour.Currency,
+                    DurationDays = tour.DurationDays,
+                    StartAt = departure.StartAt,
+                    EndAt = departure.EndAt,
+                    AvailableSeats = departure.Capacity -
+                        (departure.Bookings
+                            .Where(booking => booking.Status == BookingStatus.Confirmed)
+                            .Sum(booking => (int?)booking.ParticipantCount) ?? 0),
+                    GovernorateId = governorateId ?? tour.Stops.OrderBy(stop => stop.StopOrder)
+                        .Select(stop => (int?)stop.Place.GovernorateId).FirstOrDefault(),
+                    GovernorateName = governorateId.HasValue
+                        ? _context.Governorates.Where(governorate => governorate.GovernorateId == governorateId.Value)
+                            .Select(governorate => governorate.Name).FirstOrDefault() ?? string.Empty
+                        : tour.Stops.OrderBy(stop => stop.StopOrder)
+                            .Select(stop => stop.Place.Governorate.Name).FirstOrDefault() ?? string.Empty
+                }))
+            .Where(offer => offer.AvailableSeats > 0)
+            .OrderBy(offer => offer.PricePerPerson)
+            .ThenBy(offer => offer.StartAt)
+            .ToListAsync(cancellationToken);
+
+        return offers;
+    }
+
+    public async Task<Result<List<PlaceTourDto>>> GetAvailableToursForPlaceAsync(
+        Guid placeId,
+        CancellationToken cancellationToken = default)
+    {
+        var now = DateTime.UtcNow;
+        var departures = await _context.Tours
+            .Where(tour => tour.IsPublished &&
+                tour.Company.VerificationStatus == CompanyVerificationStatus.Approved &&
+                tour.Stops.Any(stop => stop.PlaceId == placeId))
+            .SelectMany(tour => tour.Departures
+                .Where(departure => departure.Status == DepartureStatus.Open && departure.StartAt > now)
+                .Select(departure => new PlaceTourDto
+                {
+                    TourId = tour.TourId,
+                    DepartureId = departure.DepartureId,
+                    Title = tour.Title,
+                    Description = tour.Description,
+                    CompanyName = tour.Company.Name,
+                    StartAt = departure.StartAt,
+                    EndAt = departure.EndAt,
+                    DurationDays = tour.DurationDays,
+                    PricePerPerson = tour.PricePerPerson,
+                    Currency = tour.Currency,
+                    AvailableSeats = departure.Capacity -
+                        (departure.Bookings
+                            .Where(booking => booking.Status == BookingStatus.Confirmed)
+                            .Sum(booking => (int?)booking.ParticipantCount) ?? 0)
+                }))
+            .Where(departure => departure.AvailableSeats > 0)
+            .OrderBy(departure => departure.StartAt)
+            .ToListAsync(cancellationToken);
+
+        return Result<List<PlaceTourDto>>.Success(departures);
+    }
+
     public async Task<Result<TourDto>> GetTourByIdAsync(
-    Guid tourId,
-    CancellationToken cancellationToken = default)
+        Guid tourId,
+        CancellationToken cancellationToken = default)
     {
         var tour = await _context.Tours
             .Where(t => t.TourId == tourId && t.IsPublished &&
@@ -956,6 +1167,10 @@ public class CompanyService : ICompanyService
                 StartAt = d.StartAt,
                 EndAt = d.EndAt,
                 Capacity = d.Capacity,
+                AvailableSeats = d.Capacity -
+                    (d.Bookings
+                        .Where(booking => booking.Status == BookingStatus.Confirmed)
+                        .Sum(booking => (int?)booking.ParticipantCount) ?? 0),
                 Status = d.Status
             })
             .ToListAsync(cancellationToken);
@@ -976,6 +1191,10 @@ public class CompanyService : ICompanyService
                 StartAt = d.StartAt,
                 EndAt = d.EndAt,
                 Capacity = d.Capacity,
+                AvailableSeats = d.Capacity -
+                    (d.Bookings
+                        .Where(booking => booking.Status == BookingStatus.Confirmed)
+                        .Sum(booking => (int?)booking.ParticipantCount) ?? 0),
                 Status = d.Status
             })
             .FirstOrDefaultAsync(cancellationToken);
@@ -1025,6 +1244,18 @@ public class CompanyService : ICompanyService
                 errorCode: ResultErrorCode.Validation);
         }
 
+        var confirmedParticipants = await _context.Bookings
+            .Where(booking => booking.DepartureId == departureId
+                && booking.Status == BookingStatus.Confirmed)
+            .SumAsync(booking => (int?)booking.ParticipantCount, cancellationToken) ?? 0;
+
+        if (request.Capacity < confirmedParticipants)
+        {
+            return Result<bool>.Failure(
+                $"Capacity cannot be lower than the {confirmedParticipants} already confirmed traveler(s).",
+                errorCode: ResultErrorCode.Conflict);
+        }
+
         departure.StartAt = request.StartAt;
         departure.EndAt = request.EndAt;
         departure.Capacity = request.Capacity;
@@ -1062,9 +1293,18 @@ public class CompanyService : ICompanyService
 
         departure.Status = DepartureStatus.Cancelled;
 
+        var activeBookings = await _context.Bookings
+            .Where(booking => booking.DepartureId == departureId
+                && (booking.Status == BookingStatus.Pending || booking.Status == BookingStatus.Confirmed))
+            .ToListAsync(cancellationToken);
+        foreach (var booking in activeBookings)
+        {
+            booking.Status = BookingStatus.Cancelled;
+        }
+
         await _context.SaveChangesAsync(cancellationToken);
 
-        return Result<bool>.Success(true, "Departure cancelled successfully.");
+        return Result<bool>.Success(true, "Departure and its pending or confirmed bookings were cancelled successfully.");
     }
     // =========================
     // Private Helpers

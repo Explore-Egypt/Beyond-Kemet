@@ -1,0 +1,86 @@
+@model ExploreEgypt.Mvc.Models.Account.AccountSettingsViewModel
+
+@{
+    ViewData["Title"] = "Account settings";
+}
+
+<div class="account-page">
+    <aside class="account-sidebar" aria-label="Account navigation">
+        <div class="account-sidebar-profile">
+            <span class="account-avatar account-avatar-large" aria-hidden="true">@(string.IsNullOrWhiteSpace(Model.FullName) ? "B" : Model.FullName[..1].ToUpperInvariant())</span>
+            <strong>@Model.FullName</strong>
+            <span>@Model.Email</span>
+        </div>
+        <nav class="account-sidebar-nav">
+            <a asp-action="Dashboard"><span aria-hidden="true">⌂</span>My account</a>
+            @if (Model.IsTraveler && !Model.IsCompany && !Model.IsAdmin)
+            {
+                <a asp-controller="Traveler" asp-action="Favorites"><span aria-hidden="true">♡</span>Favorites</a>
+                <a asp-controller="Company" asp-action="Apply"><span aria-hidden="true">♙</span>Partner with us</a>
+            }
+            @if (Model.IsCompany)
+            {
+                <a asp-controller="Company" asp-action="Workspace"><span aria-hidden="true">✧</span>Company workspace</a>
+            }
+            @if (Model.IsAdmin)
+            {
+                <a asp-controller="Admin" asp-action="Places"><span aria-hidden="true">⌂</span>Manage places</a>
+                <a asp-controller="Admin" asp-action="Companies"><span aria-hidden="true">♙</span>All companies</a>
+                <a asp-controller="Admin" asp-action="Tours"><span aria-hidden="true">✧</span>All tours</a>
+                <a asp-controller="Admin" asp-action="CompanyApplications"><span aria-hidden="true">♙</span>Review company</a>
+            }
+            <a class="is-active" asp-action="Settings"><span aria-hidden="true">⚙</span>Settings</a>
+        </nav>
+        <form asp-action="Logout" method="post" class="account-sidebar-logout">
+            <button type="submit"><span aria-hidden="true">↪</span>Sign out</button>
+        </form>
+    </aside>
+
+    <main class="account-content">
+        <p class="eyebrow eyebrow-dark">Your profile</p>
+        <h1>Account settings</h1>
+        <p class="account-lead">Manage the basics of your Beyond Kemet account.</p>
+
+        @if (TempData["AccountNotice"] is string notice)
+        {
+            <div class="alert alert-success" role="status">@notice</div>
+        }
+
+        <section class="settings-panel mb-4">
+            <h2>Personal details</h2>
+            <dl class="account-detail-list">
+                <div><dt>Name</dt><dd>@Model.FullName</dd></div>
+                <div><dt>Email</dt><dd>@Model.Email</dd></div>
+            </dl>
+        </section>
+
+        <section class="settings-panel">
+            <h2>Change password</h2>
+            <p class="text-muted">For your security, confirm your current password first.</p>
+            <form asp-action="ChangePassword" method="post" class="auth-form">
+                <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+                <div class="form-field">
+                    <label asp-for="CurrentPassword"></label>
+                    <input asp-for="CurrentPassword" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="CurrentPassword" class="field-error"></span>
+                </div>
+                <div class="form-field">
+                    <label asp-for="NewPassword"></label>
+                    <input asp-for="NewPassword" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="NewPassword" class="field-error"></span>
+                    <small class="field-hint">Use at least 8 characters.</small>
+                </div>
+                <div class="form-field">
+                    <label asp-for="ConfirmNewPassword"></label>
+                    <input asp-for="ConfirmNewPassword" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="ConfirmNewPassword" class="field-error"></span>
+                </div>
+                <button type="submit" class="btn btn-terracotta">Update password</button>
+            </form>
+        </section>
+    </main>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -195,6 +195,8 @@ public class DepartureDto
     public DateTime EndAt { get; set; }
     /// <summary>Gets or sets the capacity.</summary>
     public int Capacity { get; set; }
+    /// <summary>Gets or sets the seats remaining after confirmed bookings.</summary>
+    public int AvailableSeats { get; set; }
     /// <summary>Gets or sets the status.</summary>
     public DepartureStatus Status { get; set; }
 }

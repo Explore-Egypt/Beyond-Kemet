@@ -102,6 +102,15 @@ public class UsersController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>Counts accounts assigned the Traveler role. Admin only.</summary>
+    [HttpGet("management/traveler-count")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> GetTravelerCount(CancellationToken cancellationToken)
+    {
+        var count = await _userManagementService.CountUsersInRoleAsync("Traveler", cancellationToken);
+        return Ok(new { Count = count });
+    }
+
     /// <summary>Gets a user by identifier. Admin only.</summary>
     /// <param name="userId">Identifier of the user to retrieve.</param>
     /// <param name="cancellationToken">Token used to cancel the query.</param>

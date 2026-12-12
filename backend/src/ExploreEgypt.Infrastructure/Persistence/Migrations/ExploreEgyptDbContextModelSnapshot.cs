@@ -241,6 +241,9 @@ namespace ExploreEgypt.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<DateTime?>("PublishedAt")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("PlaceId");
 
                     b.HasIndex("CategoryId");

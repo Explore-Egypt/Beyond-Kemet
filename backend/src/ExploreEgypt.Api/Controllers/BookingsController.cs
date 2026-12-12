@@ -69,6 +69,21 @@ public class BookingsController : ApiControllerBase
         return HandleResult(result);
     }
 
+    /// <summary>Retrieves bookings for tours owned by the signed-in company.</summary>
+    /// <param name="cancellationToken">A token to cancel the database query.</param>
+    /// <returns>The company's booking requests.</returns>
+    [HttpGet("company/bookings")]
+    public async Task<IActionResult> GetCompanyBookings(CancellationToken cancellationToken)
+    {
+        if (!TryGetCurrentUserId(out var companyUserId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _bookingService.GetCompanyBookingsAsync(companyUserId, cancellationToken);
+        return HandleResult(result);
+    }
+
     /// <summary>
     /// Accepts or rejects a booking request on behalf of a company member.
     /// </summary>

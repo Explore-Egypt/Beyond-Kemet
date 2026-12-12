@@ -106,6 +106,14 @@ public interface IPlaceCatalogService
         int pageSize,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Gets the most recently published places with a tracked publication time.</summary>
+    /// <param name="take">Maximum number of places to return.</param>
+    /// <param name="cancellationToken">Token used to cancel the database query.</param>
+    /// <returns>Published places ordered by publication time, newest first.</returns>
+    Task<IReadOnlyList<PlaceManagementListItemResponse>> GetRecentlyPublishedPlacesAsync(
+        int take,
+        CancellationToken cancellationToken = default);
+
     /// <summary>Gets public details for one published place.</summary>
     /// <param name="placeId">Unique identifier of the place.</param>
     /// <param name="cancellationToken">Token used to cancel the query.</param>

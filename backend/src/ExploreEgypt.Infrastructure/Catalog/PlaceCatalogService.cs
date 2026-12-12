@@ -464,6 +464,7 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
                 CategoryName = place.Category.Name,
                 IsHiddenGem = place.IsHiddenGem,
                 IsPublished = place.IsPublished,
+                PublishedAt = place.PublishedAt,
                 PrimaryImageUrl = place.Images
                     .Where(image => image.IsPrimary)
                     .Select(image => image.ImageUrl)
@@ -478,6 +479,40 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
             PageSize = pageSize,
             TotalCount = totalCount
         };
+    }
+
+    /// <summary>Gets recently published places with a known publication timestamp.</summary>
+    public async Task<IReadOnlyList<PlaceManagementListItemResponse>> GetRecentlyPublishedPlacesAsync(
+        int take,
+        CancellationToken cancellationToken = default)
+    {
+        take = Math.Clamp(take, 1, 20);
+
+        return await _dbContext.Places
+            .AsNoTracking()
+            .Where(place => place.IsPublished && place.PublishedAt != null)
+            .OrderByDescending(place => place.PublishedAt)
+            .ThenBy(place => place.Name)
+            .Take(take)
+            .Select(place => new PlaceManagementListItemResponse
+            {
+                PlaceId = place.PlaceId,
+                Name = place.Name,
+                Description = place.Description,
+                Address = place.Address,
+                Latitude = place.Latitude,
+                Longitude = place.Longitude,
+                GovernorateName = place.Governorate.Name,
+                CategoryName = place.Category.Name,
+                IsHiddenGem = place.IsHiddenGem,
+                IsPublished = place.IsPublished,
+                PublishedAt = place.PublishedAt,
+                PrimaryImageUrl = place.Images
+                    .Where(image => image.IsPrimary)
+                    .Select(image => image.ImageUrl)
+                    .FirstOrDefault()
+            })
+            .ToListAsync(cancellationToken);
     }
 
     /// <summary>Gets a published place with its images, current fees, and nearby facilities.</summary>
@@ -654,9 +689,12 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
                 errorCode: ResultErrorCode.NotFound);
         }
 
-        if (place.IsPublished != isPublished)
+        if (place.IsPublished != isPublished || (isPublished && place.PublishedAt is null))
         {
             place.IsPublished = isPublished;
+            place.PublishedAt = isPublished
+                ? place.PublishedAt ?? DateTime.UtcNow
+                : null;
             await _dbContext.SaveChangesAsync(cancellationToken);
         }
 

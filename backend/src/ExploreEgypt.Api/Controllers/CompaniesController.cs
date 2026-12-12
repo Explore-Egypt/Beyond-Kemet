@@ -194,6 +194,45 @@ public class CompaniesController : ApiControllerBase
         return result.Succeeded ? Ok(result.Data) : NotFound(result);
     }
 
+    /// <summary>Lists registered companies for administrator review.</summary>
+    [Authorize(Policy = "AdminOnly")]
+    [HttpGet("management")]
+    public async Task<IActionResult> GetCompaniesForManagement(
+        [FromQuery] string? status,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default)
+    {
+        ExploreEgypt.Domain.Entities.Marketplace.CompanyVerificationStatus? parsedStatus = null;
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+            if (!Enum.TryParse<ExploreEgypt.Domain.Entities.Marketplace.CompanyVerificationStatus>(status, true, out var value))
+            {
+                return BadRequest(new { Message = "Status must be Pending, Approved, or Rejected." });
+            }
+
+            parsedStatus = value;
+        }
+
+        var result = await _companyService.GetCompaniesForManagementAsync(
+            parsedStatus, page, pageSize, cancellationToken);
+        return Ok(result);
+    }
+
+    /// <summary>Lists published and unpublished tours for administrator oversight.</summary>
+    [Authorize(Policy = "AdminOnly")]
+    [HttpGet("management/tours")]
+    public async Task<IActionResult> GetToursForManagement(
+        [FromQuery] bool? isPublished,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _companyService.GetToursForManagementAsync(
+            isPublished, page, pageSize, cancellationToken);
+        return Ok(result);
+    }
+
     /// <summary>Updates company.</summary>
     [HttpPut("me")]
     public async Task<IActionResult> UpdateCompany(
