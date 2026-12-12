@@ -1,4 +1,4 @@
-
+using ExploreEgypt.Domain.Common;
 using ExploreEgypt.Domain.Entities.Catalog;
 using ExploreEgypt.Domain.Entities.Engagement;
 using ExploreEgypt.Domain.Entities.Marketplace;
@@ -58,5 +58,75 @@ public class ExploreEgyptDbContext
         // Apply all IEntityTypeConfiguration classes in Infrastructure.
         modelBuilder.ApplyConfigurationsFromAssembly(
             typeof(ExploreEgyptDbContext).Assembly);
+
+        // Global Soft Delete Query Filters.
+        modelBuilder.Entity<Place>()
+            .HasQueryFilter(x => !x.IsDeleted);
+
+        modelBuilder.Entity<Company>()
+            .HasQueryFilter(x => !x.IsDeleted);
+
+        modelBuilder.Entity<Tour>()
+            .HasQueryFilter(x => !x.IsDeleted);
+
+        modelBuilder.Entity<PlaceReview>()
+            .HasQueryFilter(x => !x.IsDeleted);
+
+        modelBuilder.Entity<CompanyReview>()
+            .HasQueryFilter(x => !x.IsDeleted);
+    }
+
+    public override int SaveChanges()
+    {
+        ApplySoftDelete();
+        return base.SaveChanges();
+    }
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        ApplySoftDelete();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(
+        CancellationToken cancellationToken = default)
+    {
+        ApplySoftDelete();
+        return base.SaveChangesAsync(cancellationToken);
+    }
+
+    public override Task<int> SaveChangesAsync(
+        bool acceptAllChangesOnSuccess,
+        CancellationToken cancellationToken = default)
+    {
+        ApplySoftDelete();
+        return base.SaveChangesAsync(
+            acceptAllChangesOnSuccess,
+            cancellationToken);
+    }
+
+    private void ApplySoftDelete()
+    {
+        var deletedEntries = ChangeTracker
+            .Entries()
+            .Where(entry =>
+                entry.State == EntityState.Deleted &&
+                entry.Entity is ISoftDeletable)
+            .ToList();
+
+        foreach (var entry in deletedEntries)
+        {
+            var entity = (ISoftDeletable)entry.Entity;
+
+            if (!entity.IsDeleted)
+            {
+                entity.IsDeleted = true;
+                entity.DeletedAt = DateTime.UtcNow;
+            }
+
+            
+
+            entry.State = EntityState.Modified;
+        }
     }
 }

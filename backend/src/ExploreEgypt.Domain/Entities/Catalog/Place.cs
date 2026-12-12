@@ -1,10 +1,10 @@
 using ExploreEgypt.Domain.Entities.Engagement;
 using ExploreEgypt.Domain.Entities.Marketplace;
 using ExploreEgypt.Domain.Entities.Planner;
-
+using ExploreEgypt.Domain.Common;
 namespace ExploreEgypt.Domain.Entities.Catalog;
 
-public class Place
+public class Place : ISoftDeletable
 {
     public Guid PlaceId { get; set; }
 
@@ -25,6 +25,9 @@ public class Place
     public bool IsHiddenGem { get; set; }
 
     public bool IsPublished { get; set; }
+    public bool IsDeleted { get; set; }
+
+    public DateTime? DeletedAt { get; set; }
 
     // Parent entities
     public Governorate Governorate { get; set; } = null!;

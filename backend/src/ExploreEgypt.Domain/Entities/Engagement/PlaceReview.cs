@@ -1,8 +1,8 @@
 using ExploreEgypt.Domain.Entities.Catalog;
-
+using ExploreEgypt.Domain.Common;
 namespace ExploreEgypt.Domain.Entities.Engagement;
 
-public class PlaceReview
+public class PlaceReview : ISoftDeletable
 {
     public Guid ReviewId { get; set; }
 
@@ -17,6 +17,9 @@ public class PlaceReview
     public string Status { get; set; } = string.Empty;
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public bool IsDeleted { get; set; }
+
+    public DateTime? DeletedAt { get; set; }
 
     public Place Place { get; set; } = null!;
 }

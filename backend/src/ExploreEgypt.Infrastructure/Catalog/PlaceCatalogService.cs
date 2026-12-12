@@ -619,30 +619,19 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
     /// <param name="placeId">Identifier of the place to delete.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the delete operation.</returns>
+
     public async Task<PlaceDeleteStatus> DeletePlaceAsync(
         Guid placeId,
         CancellationToken cancellationToken = default)
     {
         var place = await _dbContext.Places
-            .SingleOrDefaultAsync(item => item.PlaceId == placeId, cancellationToken);
+            .SingleOrDefaultAsync(
+                item => item.PlaceId == placeId,
+                cancellationToken);
 
         if (place is null)
         {
             return PlaceDeleteStatus.NotFound;
-        }
-
-        var hasTourStops = await _dbContext.TourStops
-            .AnyAsync(item => item.PlaceId == placeId, cancellationToken);
-        var hasReviews = await _dbContext.PlaceReviews
-            .AnyAsync(item => item.PlaceId == placeId, cancellationToken);
-        var hasFavorites = await _dbContext.Favorites
-            .AnyAsync(item => item.PlaceId == placeId, cancellationToken);
-        var hasItineraryItems = await _dbContext.ItineraryItems
-            .AnyAsync(item => item.PlaceId == placeId, cancellationToken);
-
-        if (hasTourStops || hasReviews || hasFavorites || hasItineraryItems)
-        {
-            return PlaceDeleteStatus.HasExternalReferences;
         }
 
         _dbContext.Places.Remove(place);
@@ -650,6 +639,7 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
         return PlaceDeleteStatus.Deleted;
     }
+
 
     /// <summary>Attaches an image URL to a place and maintains its primary-image rule.</summary>
     /// <param name="placeId">Identifier of the place receiving the image.</param>

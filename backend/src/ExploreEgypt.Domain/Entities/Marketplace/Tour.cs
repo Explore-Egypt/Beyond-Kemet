@@ -1,8 +1,8 @@
 using ExploreEgypt.Domain.Entities.Catalog;
-
+using ExploreEgypt.Domain.Common;
 namespace ExploreEgypt.Domain.Entities.Marketplace;
 
-public class Tour
+public class Tour : ISoftDeletable
 {
     public Guid TourId { get; set; }
 
@@ -19,8 +19,11 @@ public class Tour
     public int DurationDays { get; set; }
 
     public bool IsPublished { get; set; }
+    public bool IsDeleted { get; set; }
 
+    public DateTime? DeletedAt { get; set; }
     public Company Company { get; set; } = null!;
+    
 
     public ICollection<TourStop> Stops { get; set; }
         = new List<TourStop>();

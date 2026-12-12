@@ -198,5 +198,5 @@ public class PlaceReviewService : IPlaceReviewService
             Status = review.Status,
             CreatedAt = review.CreatedAt
         };
-    }
+    } 
 }

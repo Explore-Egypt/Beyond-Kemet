@@ -1,8 +1,8 @@
 using ExploreEgypt.Domain.Entities.Engagement;
-
+using ExploreEgypt.Domain.Common;
 namespace ExploreEgypt.Domain.Entities.Marketplace;
 
-public class Company
+public class Company : ISoftDeletable
 {
     public Guid CompanyId { get; set; }
 
@@ -18,6 +18,9 @@ public class Company
     public DateTime? ReviewedAt { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public bool IsDeleted { get; set; }
+
+    public DateTime? DeletedAt { get; set; }
 
     public ICollection<CompanyMember> Members { get; set; }
         = new List<CompanyMember>();
