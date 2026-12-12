@@ -1,6 +1,120 @@
-﻿@{
-    ViewData["Title"] = "Privacy Policy";
+@{
+    ViewData["Title"] = "About Beyond Kemet";
+    var team = new[]
+    {
+        new { Name = "Ibrahim Saleh", Github = "IbrahimS369", ProfileUrl = "https://github.com/IbrahimS369", Role = "Team Lead", IsMale = true, IsLead = true },
+        new { Name = "Nour Shabana", Github = "Nour21-ux", ProfileUrl = "https://github.com/Nour21-ux", Role = "Project Team", IsMale = true, IsLead = false },
+        new { Name = "Amr Mustafa", Github = "amrmustafa2024-oss", ProfileUrl = "https://github.com/amrmustafa2024-oss", Role = "Project Team", IsMale = true, IsLead = false },
+        new { Name = "Rawan Abdou", Github = "Rawan-Sheta", ProfileUrl = "https://github.com/Rawan-Sheta", Role = "Project Team", IsMale = false, IsLead = false },
+        new { Name = "Eman-Alghrabawy", Github = "Eman-Alghrabawy", ProfileUrl = "https://github.com/Eman-Alghrabawy", Role = "Project Team", IsMale = false, IsLead = false },
+        new { Name = "Jolly Mohamed Ali", Github = "Jolly-M-Ali", ProfileUrl = "https://github.com/Jolly-M-Ali", Role = "Project Team", IsMale = false, IsLead = false }
+    };
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<main class="about-page">
+    <section class="about-hero" aria-labelledby="about-title">
+        <div class="about-hero-copy">
+            <p class="eyebrow">The story behind Beyond Kemet</p>
+            <h1 id="about-title">Discover Egypt beyond the expected.</h1>
+            <p class="about-hero-lead">Beyond Kemet is a travel discovery and tour-booking website that brings Egypt’s cultural places, hidden gems, and local tour companies together in one easy-to-explore experience.</p>
+            <div class="about-hero-actions">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-sand">Explore places</a>
+                <a asp-controller="Tours" asp-action="Index" class="btn btn-outline-light">Compare journeys</a>
+            </div>
+        </div>
+        <div class="about-hero-emblem" aria-hidden="true">
+            <span>☥</span>
+            <small>Stories, places<br />and journeys</small>
+        </div>
+    </section>
+
+    <section class="about-building" aria-labelledby="about-purpose-heading">
+        <div class="about-building-heading">
+            <p class="eyebrow">What we are building</p>
+            <h2 id="about-purpose-heading">One place to find your next Egyptian journey.</h2>
+            <span class="about-building-mark" aria-hidden="true">☥</span>
+        </div>
+        <div class="about-building-copy">
+            <p>Beyond Kemet brings Egypt’s destinations and tour companies into one clear travel experience. Travelers can browse famous landmarks and hidden gems, then discover scheduled journeys that visit the places they want to see.</p>
+            <p>Every trip gives travelers useful details before they decide: the company, destination, itinerary, departure date, price per person, and available seats. They can request a booking and track its status from their account.</p>
+            <div class="about-building-note"><span aria-hidden="true">✦</span><p><strong>Booking with clarity</strong><br />A request remains pending until the tour company confirms or rejects it.</p></div>
+        </div>
+    </section>
+
+    <section aria-labelledby="about-features-heading" class="about-features-section">
+        <div class="section-heading">
+            <div><p class="eyebrow eyebrow-dark">Made for curious travelers</p><h2 id="about-features-heading" class="section-title">What you can do</h2></div>
+        </div>
+        <div class="about-feature-grid">
+            <article class="about-feature-card">
+                <span class="about-feature-number">01</span>
+                <h3>Discover places</h3>
+                <p>Browse Egyptian destinations, search by name, and filter by governorate, category, or hidden-gem status.</p>
+            </article>
+            <article class="about-feature-card">
+                <span class="about-feature-number">02</span>
+                <h3>Compare company trips</h3>
+                <p>Find upcoming departures across approved companies by budget, date, and governorate, then compare dates, per-person prices, and seats.</p>
+            </article>
+            <article class="about-feature-card">
+                <span class="about-feature-number">03</span>
+                <h3>Request and track bookings</h3>
+                <p>Send a request for your chosen departure, check whether it is pending or confirmed, and revisit the tour details from your account.</p>
+            </article>
+            <article class="about-feature-card">
+                <span class="about-feature-number">04</span>
+                <h3>Tools for tour companies</h3>
+                <p>Company members can manage tours, itineraries, departure schedules, and traveler booking requests in their workspace.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="about-difference" aria-labelledby="about-difference-heading">
+        <div>
+            <p class="eyebrow">Why Beyond Kemet</p>
+            <h2 id="about-difference-heading">More than a list of places.</h2>
+            <p>We connect destination discovery to real, scheduled journeys. Travelers can move from finding a place to seeing which companies offer trips there, compare the details, and follow a booking request—all in the same experience.</p>
+        </div>
+        <ul class="about-difference-points">
+            <li><span aria-hidden="true">✦</span><div><strong>Familiar landmarks and hidden gems</strong><small>Explore popular destinations alongside places waiting to be discovered.</small></div></li>
+            <li><span aria-hidden="true">✦</span><div><strong>Clear trip details before requesting</strong><small>See dates, itineraries, company information, per-person prices, and seats.</small></div></li>
+            <li><span aria-hidden="true">✦</span><div><strong>A visible booking decision</strong><small>Know that a request remains pending until the company responds.</small></div></li>
+        </ul>
+    </section>
+
+    <section class="about-team-section" aria-labelledby="about-team-heading">
+        <div class="section-heading">
+            <div><p class="eyebrow eyebrow-dark">The people behind the project</p><h2 id="about-team-heading" class="section-title">Meet our team</h2></div>
+            <span class="result-count">6 team members</span>
+        </div>
+        <div class="about-team-grid">
+            @foreach (var member in team)
+        {
+                <article class="about-team-card">
+                    <div class="about-team-art" aria-hidden="true">
+                        <span class="about-team-number">0@(Array.IndexOf(team, member) + 1)</span>
+                        <svg class="about-team-portrait" viewBox="0 0 200 200" focusable="false">
+                            <circle class="portrait-backdrop" cx="100" cy="100" r="96" />
+                            @if (member.IsMale)
+                            {
+                                <circle class="placeholder-head" cx="100" cy="72" r="30" />
+                            }
+                            else
+                            {
+                                <path class="placeholder-hair" d="M61 78c-5-37 12-57 39-57s44 20 39 57l-3 43-15-7H79l-15 7z" />
+                                <circle class="placeholder-head" cx="100" cy="72" r="28" />
+                            }
+                            <path class="placeholder-body" d="M33 192c4-39 29-62 67-62s63 23 67 62z" />
+                        </svg>
+                    </div>
+                    <div class="about-team-info">
+                        @if (member.IsLead) { <span class="about-team-role team-lead-role">@member.Role</span> }
+                        else { <span class="about-team-role">@member.Role</span> }
+                        <h3>@member.Name</h3>
+                        <a class="about-team-github" href="@member.ProfileUrl" target="_blank" rel="noopener noreferrer">@@@member.Github <span aria-hidden="true">↗</span></a>
+                    </div>
+                </article>
+        }
+        </div>
+    </section>
+</main>

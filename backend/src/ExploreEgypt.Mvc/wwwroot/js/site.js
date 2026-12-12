@@ -13,4 +13,10 @@ document.addEventListener("error", (event) => {
   }
 
   if (image.classList.contains("travel-hero-image")) image.hidden = true;
+
+  if (image.classList.contains("about-team-photo")) {
+    image.hidden = true;
+    const fallback = image.nextElementSibling;
+    if (fallback instanceof HTMLElement) fallback.classList.add("is-visible");
+  }
 }, true);
