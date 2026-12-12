@@ -10,6 +10,13 @@ public interface IAdminApiClient
 
     /// <summary>Changes a place's public visibility.</summary>
     Task SetPlacePublishedAsync(Guid placeId, bool isPublished, CancellationToken cancellationToken);
+    Task<AdminPlaceFormViewModel?> GetPlaceDetailsAsync(Guid placeId, CancellationToken cancellationToken);
+    Task<Guid> CreatePlaceAsync(AdminPlaceFormViewModel request, CancellationToken cancellationToken);
+    Task UpdatePlaceAsync(AdminPlaceFormViewModel request, CancellationToken cancellationToken);
+    Task AddPlaceImageAsync(Guid placeId, string imageUrl, string altText, CancellationToken cancellationToken);
+    Task SetPrimaryPlaceImageAsync(Guid placeId, AdminPlaceImageViewModel image, CancellationToken cancellationToken);
+    Task DeletePlaceImageAsync(Guid placeId, Guid imageId, CancellationToken cancellationToken);
+    Task DeletePlaceAsync(Guid placeId, CancellationToken cancellationToken);
 
     /// <summary>Gets a company application by its identifier.</summary>
     Task<ExploreEgypt.Mvc.Models.Companies.CompanyDetailsViewModel?> GetCompanyAsync(Guid companyId, CancellationToken cancellationToken);
