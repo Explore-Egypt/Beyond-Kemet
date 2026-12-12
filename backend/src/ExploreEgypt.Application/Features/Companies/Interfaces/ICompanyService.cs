@@ -1,4 +1,4 @@
-﻿
+
 using ExploreEgypt.Application.Features.Companies.DTOs;
 using ExploreEgypt.Application.Common.Results;
 using ExploreEgypt.Domain.Entities.Marketplace;
@@ -106,7 +106,7 @@ public interface ICompanyService
     /// <param name="placeId">Identifier of the place included as a tour stop.</param>
     /// <param name="cancellationToken">Token used to cancel the query.</param>
     /// <returns>Published tour departures that are open, upcoming, and have seats remaining.</returns>
-    Task<DataResult<List<PlaceTourDto>>> GetAvailableToursForPlaceAsync(
+    Task<Result<List<PlaceTourDto>>> GetAvailableToursForPlaceAsync(
         Guid placeId,
         CancellationToken cancellationToken = default);
 
