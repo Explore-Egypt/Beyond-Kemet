@@ -19,6 +19,12 @@ namespace ExploreEgypt.Application.Features.Booking.DTOs
        
         public string TourTitle { get; set; } = string.Empty;
 
+        /// <summary>Name of the traveler who owns this booking.</summary>
+        public string TravelerName { get; set; } = string.Empty;
+
+        /// <summary>Email address available to the traveler and the company managing this booking.</summary>
+        public string TravelerEmail { get; set; } = string.Empty;
+
        
         public DateTime StartAt { get; set; }
 
