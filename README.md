@@ -151,7 +151,7 @@ Authentication endpoints keep their own `AuthResponse` shape.
 
 | Document | What it covers |
 | --- | --- |
-| [Project documentation (PDF)](https://drive.google.com/file/d/16FV4lxWzfAQ1JrF7bkQ6r_4G93aQG7RW/view) | The complete project documentation: idea and goals, technology choices, architecture, design patterns, domain model and database, API design, security, every feature, testing and setup. Hosted on Google Drive, opens without signing in; external link, not stored in this repository. |
+| [Project documentation (PDF)](docs/Beyond-Kemet%20Project%20Documentation.pdf) | The complete project documentation (22 pages): idea and goals, technology choices, architecture, design patterns, domain model and database, API design, security, every feature, testing and setup. |
 | [`docs/API.md`](docs/API.md) | Endpoint reference for the 112 endpoints served by the API controllers, with routes, access rules and request bodies. |
 | [`docs/ERD.md`](docs/ERD.md) | Entity-relationship diagram, relationships, unique constraints and the migration list. |
 | [`docs/diagrams/erd-logical-model.svg`](docs/diagrams/erd-logical-model.svg) | ERD logical model diagram (design-time). |
