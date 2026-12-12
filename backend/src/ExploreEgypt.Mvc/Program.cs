@@ -120,6 +120,17 @@ builder.Services.AddHttpClient<ICompanyReviewsApiClient, CompanyReviewsApiClient
     client.BaseAddress = apiBaseAddress;
 }).AddHttpMessageHandler<ApiStartupRetryHandler>()
     .AddHttpMessageHandler<ApiBearerTokenHandler>();
+builder.Services.AddHttpClient<IItinerariesApiClient, ItinerariesApiClient>(client =>
+{
+    var baseAddress = builder.Configuration["PlacesApi:BaseUrl"];
+    if (!Uri.TryCreate(baseAddress, UriKind.Absolute, out var apiBaseAddress))
+    {
+        throw new InvalidOperationException("The Explore Egypt API base URL is missing or invalid.");
+    }
+
+    client.BaseAddress = apiBaseAddress;
+}).AddHttpMessageHandler<ApiStartupRetryHandler>()
+    .AddHttpMessageHandler<ApiBearerTokenHandler>();
 builder.Services.AddHttpClient<IAuthenticationApiClient, AuthenticationApiClient>(client =>
 {
     var baseAddress = builder.Configuration["PlacesApi:BaseUrl"];

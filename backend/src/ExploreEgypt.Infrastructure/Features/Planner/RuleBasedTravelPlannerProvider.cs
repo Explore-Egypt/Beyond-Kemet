@@ -93,15 +93,12 @@ public class RuleBasedTravelPlannerProvider : IAiTravelPlannerProvider
 
             while (today.Count < target && remaining.Count > 0)
             {
-                // Prefer a category this day does not visit yet.
-                var index = remaining.FindIndex(next =>
-                    !today.Any(planned => string.Equals(
-                        planned.CategoryName,
-                        next.CategoryName,
-                        StringComparison.OrdinalIgnoreCase)));
-
-                if (index < 0)
-                    index = 0;
+                // Keep stops in a day geographically close using their coordinates.
+                var index = today.Count == 0
+                    ? 0
+                    : Enumerable.Range(0, remaining.Count)
+                        .OrderBy(candidateIndex => DistanceKm(today[^1], remaining[candidateIndex]))
+                        .First();
 
                 today.Add(remaining[index]);
                 remaining.RemoveAt(index);
@@ -170,5 +167,17 @@ public class RuleBasedTravelPlannerProvider : IAiTravelPlannerProvider
         }
 
         return note.Length > 1000 ? note[..1000] : note;
+    }
+
+    private static double DistanceKm(AiPlaceCandidate first, AiPlaceCandidate second)
+    {
+        const double earthRadiusKm = 6371d;
+        static double ToRadians(double degrees) => degrees * Math.PI / 180d;
+        var latitudeDelta = ToRadians((double)(second.Latitude - first.Latitude));
+        var longitudeDelta = ToRadians((double)(second.Longitude - first.Longitude));
+        var a = Math.Pow(Math.Sin(latitudeDelta / 2), 2) +
+                Math.Cos(ToRadians((double)first.Latitude)) * Math.Cos(ToRadians((double)second.Latitude)) *
+                Math.Pow(Math.Sin(longitudeDelta / 2), 2);
+        return earthRadiusKm * 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
     }
 }

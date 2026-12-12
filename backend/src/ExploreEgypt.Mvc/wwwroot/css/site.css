@@ -1500,6 +1500,74 @@ body {
   .about-team-card:hover { transform: none; }
 }
 
+/* Traveler itinerary planner */
+.page-back-bar { padding-top: .7rem; }
+.page-back-button { padding: .35rem .85rem; border: 1px solid var(--egypt-stone); border-radius: 99px; color: var(--egypt-ink); background: var(--egypt-card); font-size: .9rem; }
+.page-back-button:hover { border-color: var(--egypt-terracotta); color: var(--egypt-terracotta); }
+.itinerary-intro { border: 1px solid var(--egypt-stone); background: var(--egypt-card); }
+.itinerary-list, .itinerary-days { display: grid; gap: 1rem; }
+.itinerary-summary-card { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.35rem 1.5rem; border: 1px solid var(--egypt-stone); border-radius: 1rem; background: var(--egypt-card); }
+.itinerary-summary-card h2 { margin: .2rem 0 .4rem; color: var(--egypt-ink); font: 1.5rem Georgia, "Times New Roman", serif; }
+.itinerary-summary-card p:last-child { margin: 0; color: var(--egypt-muted); }
+.itinerary-form { padding: clamp(1.2rem, 4vw, 2rem); border: 1px solid var(--egypt-stone); border-radius: 1.1rem; background: var(--egypt-card); }
+.itinerary-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.admin-place-images { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+.admin-place-image-card { overflow: hidden; border: 1px solid var(--egypt-stone); border-radius: 1rem; background: var(--egypt-card); }
+.admin-place-image-card > img { display: block; width: 100%; height: 180px; object-fit: cover; background: var(--egypt-stone); }
+.admin-place-image-info { display: grid; gap: .65rem; padding: 1rem; }
+.admin-place-image-add { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; align-items: end; gap: 1rem; }
+.form-field { display: grid; gap: .4rem; align-content: start; }
+.form-field label { color: var(--egypt-ink); font-weight: 700; }
+.form-field small { color: var(--egypt-muted); line-height: 1.5; }
+.itinerary-checkbox { display: flex; gap: .75rem; align-items: flex-start; padding: 1rem; border: 1px solid var(--egypt-stone); border-radius: .8rem; background: #f8f3eb; }
+.itinerary-checkbox input { width: 1.1rem; height: 1.1rem; margin-top: .2rem; accent-color: var(--egypt-terracotta); }
+.itinerary-checkbox strong, .itinerary-checkbox small { display: block; }
+.itinerary-checkbox small { margin-top: .2rem; color: var(--egypt-muted); }
+.planner-attribution { color: var(--egypt-muted); font-size: .9rem; }
+.planner-notes { margin-bottom: 1rem; padding: 1rem 1.25rem; border-left: 4px solid #c9a15d; border-radius: .4rem; background: var(--egypt-card); }
+.planner-notes ul { margin: .5rem 0 0; padding-left: 1.2rem; color: var(--egypt-muted); }
+.itinerary-day { overflow: hidden; border: 1px solid var(--egypt-stone); border-radius: 1rem; background: var(--egypt-card); }
+.itinerary-day > header { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.3rem; color: #fffdf8; background: #493126; }
+.itinerary-day > header span { color: #e8c77e; font-size: .75rem; font-weight: 800; letter-spacing: .14em; }
+.itinerary-day > header h2 { margin: 0; font: 1.45rem Georgia, "Times New Roman", serif; }
+.itinerary-stops { display: grid; }
+.itinerary-stop { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: 1.2rem 1.35rem; border-bottom: 1px solid var(--egypt-stone); }
+.itinerary-stop:last-child { border-bottom: 0; }
+.itinerary-stop-order { display: grid; width: 2.4rem; height: 2.4rem; place-items: center; border-radius: 50%; color: var(--egypt-ink); background: #edd9af; font-size: .8rem; font-weight: 800; }
+.itinerary-stop .eyebrow { margin-bottom: .25rem; font-size: .7rem; }
+.itinerary-stop h3 { margin: 0; font: 1.3rem Georgia, "Times New Roman", serif; }
+.itinerary-stop h3 a { color: var(--egypt-ink); text-decoration: none; }
+.itinerary-stop h3 a:hover { color: var(--egypt-terracotta); }
+.itinerary-stop p:not(.eyebrow) { margin: .3rem 0 0; color: var(--egypt-muted); }
+.itinerary-stop > strong { color: var(--egypt-terracotta); white-space: nowrap; }
+.itinerary-place-tours { display: grid; gap: .35rem; padding: .8rem 1rem .8rem 4.75rem; border-bottom: 1px solid var(--egypt-stone); background: #fbf8f2; color: var(--egypt-muted); font-size: .88rem; }
+.itinerary-place-tours strong { color: var(--egypt-ink); }
+.itinerary-place-tours span { line-height: 1.5; }
+.itinerary-place-tours a { margin-left: .35rem; color: var(--egypt-terracotta); font-weight: 700; }
+.itinerary-edit-stop { display: grid; gap: .8rem; margin-top: 1rem; padding: 1rem; border: 1px solid var(--egypt-stone); border-radius: .8rem; }
+.itinerary-dashboard-cta { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 1.3rem 0 2rem; padding: 1.35rem 1.5rem; border-radius: 1rem; background: #f3eadb; }
+.itinerary-dashboard-cta h2 { margin: .1rem 0 .4rem; color: var(--egypt-ink); font: 1.5rem Georgia, "Times New Roman", serif; }
+.itinerary-dashboard-cta p:last-child { margin: 0; color: var(--egypt-muted); }
+.nearby-place-list { display: grid; gap: .45rem; padding: .9rem 1rem 1rem 4.75rem; border-bottom: 1px solid var(--egypt-stone); background: #faf6ef; }
+.nearby-place-list > .eyebrow { margin: 0; }
+.nearby-place-list article { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .65rem 0; }
+.nearby-place-list strong, .nearby-place-list small { display: block; }
+.nearby-place-list small { margin-top: .15rem; color: var(--egypt-muted); }
+.full-width { grid-column: 1 / -1; }
+.booking-traveler-contact { padding: .65rem .8rem; border-radius: .55rem; background: #f8f3eb; }
+.booking-traveler-contact a { color: var(--egypt-terracotta); }
+
+@media (max-width: 767.98px) {
+  .itinerary-form-grid { grid-template-columns: 1fr; }
+  .admin-place-image-add { grid-template-columns: 1fr; }
+  .itinerary-summary-card, .itinerary-dashboard-cta { align-items: flex-start; flex-direction: column; }
+  .itinerary-stop { grid-template-columns: auto minmax(0, 1fr); }
+  .itinerary-stop > strong { grid-column: 2; }
+  .nearby-place-list { padding-left: 1rem; }
+  .nearby-place-list article { align-items: flex-start; flex-direction: column; }
+  .itinerary-place-tours { padding-left: 1rem; }
+}
+
 @media (max-width: 575.98px) {
   .place-detail-hero {
     min-height: 390px;

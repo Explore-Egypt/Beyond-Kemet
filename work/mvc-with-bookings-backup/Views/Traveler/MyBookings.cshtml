@@ -1,0 +1,63 @@
+@model ExploreEgypt.Mvc.Models.Traveler.MyBookingsPageViewModel
+
+@{
+    ViewData["Title"] = "My journeys";
+}
+
+<section class="collection-hero mb-5">
+    <p class="eyebrow">Your travel plans</p>
+    <h1>Every journey, in one place.</h1>
+    <p>Check request status, dates, and the details you will need for each trip.</p>
+</section>
+
+@if (TempData["TravelerNotice"] is string notice)
+{
+    <div class="alert alert-success" role="status">@notice</div>
+}
+@if (TempData["TravelerError"] is string error)
+{
+    <div class="alert alert-warning" role="alert">@error</div>
+}
+
+@if (Model.IsApiUnavailable)
+{
+    <div class="alert alert-warning" role="alert">Your booking history is temporarily unavailable. Please try again.</div>
+}
+else if (Model.Items.Count == 0)
+{
+    <div class="empty-state">
+        <span class="empty-state-icon" aria-hidden="true">✧</span>
+        <h2>Your first journey is waiting</h2>
+        <p>Browse published tours and request a seat when you find the right date.</p>
+        <a asp-controller="Tours" asp-action="Index" class="btn btn-terracotta">Explore journeys</a>
+    </div>
+}
+else
+{
+    <div class="booking-list">
+        @foreach (var booking in Model.Items.OrderByDescending(item => item.StartAt))
+        {
+            <article class="booking-card">
+                <div class="booking-card-heading">
+                    <div>
+                        <p class="eyebrow eyebrow-dark mb-1">@booking.StartAt.ToLocalTime().ToString("ddd, dd MMM yyyy")</p>
+                        <h2>@booking.TourTitle</h2>
+                    </div>
+                    <span class="status-pill status-@booking.StatusLabel.ToLowerInvariant()">@booking.StatusLabel</span>
+                </div>
+                <div class="booking-facts">
+                    <span>@booking.StartAt.ToLocalTime().ToString("HH:mm") – @booking.EndAt.ToLocalTime().ToString("HH:mm")</span>
+                    <span>@booking.ParticipantCount traveler@(booking.ParticipantCount == 1 ? string.Empty : "s")</span>
+                    <strong>@booking.TotalPriceSnapshot.ToString("N2") @booking.Currency</strong>
+                </div>
+                @if (booking.CanCancel)
+                {
+                    <form asp-action="CancelBooking" method="post" class="booking-actions" onsubmit="return confirm('Cancel this booking request?');">
+                        <input type="hidden" name="bookingId" value="@booking.BookingId" />
+                        <button type="submit" class="btn btn-outline-ink">Cancel request</button>
+                    </form>
+                }
+            </article>
+        }
+    </div>
+}

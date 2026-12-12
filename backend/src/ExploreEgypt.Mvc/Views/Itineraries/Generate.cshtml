@@ -1,0 +1,29 @@
+@model ExploreEgypt.Mvc.Models.Itineraries.GenerateItineraryFormViewModel
+@{
+    ViewData["Title"] = "Plan a trip";
+}
+
+<section class="detail-panel p-4 p-lg-5 mb-4">
+    <p class="eyebrow eyebrow-dark">Build a journey around you</p>
+    <h1 class="section-title">Plan my trip</h1>
+    <p class="text-muted">Choose your trip length and preferences. We’ll arrange published places into a day-by-day plan and save it to your account.</p>
+</section>
+
+<form asp-action="Generate" method="post" class="itinerary-form">
+    @Html.AntiForgeryToken()
+    @if (ViewData["PlannerFilterWarning"] is string filterWarning) { <div class="alert alert-warning" role="status">@filterWarning</div> }
+    <div asp-validation-summary="ModelOnly" class="alert alert-warning" role="alert"></div>
+    <div class="itinerary-form-grid">
+        <div class="form-field"><label asp-for="Title"></label><input asp-for="Title" class="form-control" placeholder="e.g. A long weekend in Cairo" /><span asp-validation-for="Title" class="text-danger"></span></div>
+        <div class="form-field"><label asp-for="DurationDays"></label><input asp-for="DurationDays" class="form-control" min="1" max="30" /><span asp-validation-for="DurationDays" class="text-danger"></span></div>
+        <div class="form-field"><label asp-for="MaxPlacesPerDay"></label><input asp-for="MaxPlacesPerDay" class="form-control" min="1" max="10" /><span asp-validation-for="MaxPlacesPerDay" class="text-danger"></span></div>
+        <div class="form-field"><label asp-for="GovernorateId"></label><select asp-for="GovernorateId" class="form-select"><option value="">Any governorate</option>@foreach (var option in Model.Governorates) { <option value="@option.Id">@option.Name</option> }</select></div>
+        <div class="form-field"><label asp-for="CategoryId"></label><select asp-for="CategoryId" class="form-select"><option value="">Any category</option>@foreach (var option in Model.Categories) { <option value="@option.Id">@option.Name</option> }</select></div>
+        <div class="form-field"><label asp-for="Budget"></label><input asp-for="Budget" class="form-control" type="number" min="0" step="0.01" placeholder="Optional" /><span asp-validation-for="Budget" class="text-danger"></span><small>Budget is used for published place entry fees, not transport or meals.</small></div>
+        <div class="form-field"><label asp-for="AreaPreference"></label><input asp-for="AreaPreference" class="form-control" placeholder="Optional display label" /><span asp-validation-for="AreaPreference" class="text-danger"></span></div>
+        <label class="itinerary-checkbox"><input asp-for="IncludeHiddenGems" /><span><strong>Include hidden gems</strong><small>Add less-visited destinations when they match your filters.</small></span></label>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-4"><button type="submit" class="btn btn-terracotta">Generate my itinerary</button><a asp-action="Index" class="btn btn-outline-ink">My plans</a></div>
+</form>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

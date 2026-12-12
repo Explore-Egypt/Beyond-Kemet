@@ -1,0 +1,1529 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>ExploreEgypt.Application</name>
+    </assembly>
+    <members>
+        <member name="T:ExploreEgypt.Application.Common.Results.Result`1">
+            <summary>
+            Represents the result of an application operation.
+            </summary>
+            <typeparam name="T">The type of data returned by the operation.</typeparam>
+        </member>
+        <member name="P:ExploreEgypt.Application.Common.Results.Result`1.Succeeded">
+            <summary>
+            Gets a value indicating whether the operation succeeded.
+            </summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Common.Results.Result`1.Message">
+            <summary>
+            Gets the message describing the operation result.
+            </summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Common.Results.Result`1.Data">
+            <summary>
+            Gets the data returned by the operation.
+            </summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Common.Results.Result`1.Errors">
+            <summary>
+            Gets the errors returned when the operation fails.
+            </summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Common.Results.Result`1.ErrorCode">
+            <summary>
+            Gets the error category associated with the operation result.
+            </summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Common.Results.Result`1.Success(`0,System.String)">
+            <summary>
+            Creates a successful operation result.
+            </summary>
+            <param name="data">The data returned by the operation.</param>
+            <param name="message">The success message.</param>
+            <returns>A successful result containing the specified data.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Common.Results.Result`1.Failure(System.String,System.Collections.Generic.IEnumerable{System.String},ExploreEgypt.Application.Common.Results.ResultErrorCode)">
+            <summary>
+            Creates a failed operation result.
+            </summary>
+            <param name="message">The failure message.</param>
+            <param name="errors">Additional error details.</param>
+            <param name="errorCode">The category of the failure.</param>
+            <returns>A failed result containing the specified errors.</returns>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Authentication.DTOs.AuthResponse">
+            <summary>Represents the outcome and returned data of an authentication operation.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Authentication.DTOs.AuthResponse.Succeeded">
+            <summary>Indicates whether the authentication operation succeeded.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Authentication.DTOs.AuthResponse.Message">
+            <summary>Human-readable result message.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Authentication.DTOs.AuthResponse.Token">
+            <summary>Access token returned after successful authentication.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Authentication.DTOs.AuthResponse.ExpiresAt">
+            <summary>UTC expiration time of the access token.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Authentication.DTOs.AuthResponse.User">
+            <summary>Profile of the authenticated user, when available.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Authentication.DTOs.AuthResponse.Errors">
+            <summary>Validation or authentication errors.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Authentication.DTOs.JwtTokenResult">
+            <summary>Contains a generated JWT and its expiration time.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Authentication.DTOs.JwtTokenResult.Token">
+            <summary>The signed access token.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Authentication.DTOs.JwtTokenResult.ExpiresAt">
+            <summary>UTC time at which the token expires.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Authentication.DTOs.LoginRequest">
+            <summary>Credentials submitted to sign in to an existing account.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Authentication.DTOs.LoginRequest.Email">
+            <summary>Email address associated with the account.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Authentication.DTOs.LoginRequest.Password">
+            <summary>Account password.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Authentication.DTOs.RegisterRequest">
+            <summary>Information required to create a traveler account.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Authentication.DTOs.RegisterRequest.FullName">
+            <summary>Display name of the new user.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Authentication.DTOs.RegisterRequest.Email">
+            <summary>Email address that identifies the account.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Authentication.DTOs.RegisterRequest.Password">
+            <summary>Password for the new account.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Authentication.DTOs.RegisterRequest.ConfirmPassword">
+            <summary>Password confirmation; must match <see cref="P:ExploreEgypt.Application.Features.Authentication.DTOs.RegisterRequest.Password"/>.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Authentication.DTOs.UserProfileResponse">
+            <summary>Public profile information returned for a user.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Authentication.DTOs.UserProfileResponse.Id">
+            <summary>Unique user identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Authentication.DTOs.UserProfileResponse.FullName">
+            <summary>User's display name.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Authentication.DTOs.UserProfileResponse.Email">
+            <summary>User's email address.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Authentication.DTOs.UserProfileResponse.Roles">
+            <summary>Roles currently assigned to the user.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Authentication.Interfaces.IAuthService">
+            <summary>Defines account registration, sign-in, and current-user operations.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Authentication.Interfaces.IAuthService.RegisterAsync(ExploreEgypt.Application.Features.Authentication.DTOs.RegisterRequest)">
+            <summary>Registers a new traveler account.</summary>
+            <param name="request">Registration details.</param>
+            <returns>The registration result and created user's profile.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Authentication.Interfaces.IAuthService.LoginAsync(ExploreEgypt.Application.Features.Authentication.DTOs.LoginRequest)">
+            <summary>Authenticates a user and issues an access token on success.</summary>
+            <param name="request">Email and password credentials.</param>
+            <returns>The sign-in result and access token when successful.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Authentication.Interfaces.IAuthService.GetCurrentUserAsync(System.Guid)">
+            <summary>Gets the profile for a user identifier.</summary>
+            <param name="userId">Unique identifier of the user.</param>
+            <returns>The profile, or <see langword="null"/> when the user does not exist.</returns>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Authentication.Interfaces.IJwtTokenService">
+            <summary>Defines generation of signed access tokens for authenticated users.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Authentication.Interfaces.IJwtTokenService.GenerateToken(System.Guid,System.String,System.String,System.Collections.Generic.IList{System.String},System.String)">
+            <summary>Creates a signed JWT containing the user's identity and roles.</summary>
+            <param name="userId">Unique identifier of the user.</param>
+            <param name="email">User's email address.</param>
+            <param name="fullName">User's display name.</param>
+            <param name="roles">Roles to include in the token.</param>
+            <param name="securityStamp">Current security stamp used to validate token freshness.</param>
+            <returns>The signed token and its expiration time.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Booking.Interfaces.IBookingService.CreateBookingAsync(System.Guid,ExploreEgypt.Application.Features.Booking.DTOs.CreateBookingRequest,System.Threading.CancellationToken)">
+            <summary>
+            Creates a booking request for the authenticated traveler.
+            </summary>
+            <param name="travelerId">The unique identifier of the traveler.</param>
+            <param name="request">The booking details submitted by the traveler.</param>
+            <param name="cancellationToken">A token to cancel the operation.</param>
+            <returns>The result containing the created booking details.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Booking.Interfaces.IBookingService.GetMyBookingsAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Retrieves all bookings belonging to the specified traveler.
+            </summary>
+            <param name="travelerId">The unique identifier of the traveler.</param>
+            <param name="cancellationToken">A token to cancel the operation.</param>
+            <returns>The result containing the traveler's bookings.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Booking.Interfaces.IBookingService.GetCompanyBookingsAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>Retrieves booking requests for tours owned by one of the signed-in user's companies.</summary>
+            <param name="companyUserId">The signed-in company member.</param>
+            <param name="cancellationToken">A token to cancel the operation.</param>
+            <returns>The company's booking requests, or a forbidden result when the user has no company membership.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Booking.Interfaces.IBookingService.DecideBookingAsync(System.Guid,System.Guid,ExploreEgypt.Application.Features.Booking.DTOs.BookingDecisionRequest,System.Threading.CancellationToken)">
+            <summary>
+            Processes a company's decision on a booking request.
+            </summary>
+            <param name="bookingId">The unique identifier of the booking.</param>
+            <param name="companyUserId">The unique identifier of the company member making the decision.</param>
+            <param name="request">The decision submitted by the company.</param>
+            <param name="cancellationToken">A token to cancel the operation.</param>
+            <returns>The result containing the updated booking details.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Booking.Interfaces.IBookingService.CancelBookingAsync(System.Guid,System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Cancels a booking owned by the specified traveler.
+            </summary>
+            <param name="bookingId">The unique identifier of the booking.</param>
+            <param name="travelerId">The unique identifier of the traveler requesting cancellation.</param>
+            <param name="cancellationToken">A token to cancel the operation.</param>
+            <returns>The result containing the cancelled booking details.</returns>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.AdminCompanyManagementDto">
+            <summary>Company information used by administrator dashboards and lists.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AdminCompanyManagementDto.CompanyId">
+            <summary>Company identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AdminCompanyManagementDto.Name">
+            <summary>Registered company name.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AdminCompanyManagementDto.LicenseNumber">
+            <summary>License number.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AdminCompanyManagementDto.VerificationStatus">
+            <summary>Company verification state.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AdminCompanyManagementDto.CreatedAt">
+            <summary>Registration time.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AdminCompanyManagementDto.MemberCount">
+            <summary>Number of company members.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AdminCompanyManagementDto.TourCount">
+            <summary>Number of tours owned by the company.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.AdminTourManagementDto">
+            <summary>Tour information used by administrator dashboards and lists.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AdminTourManagementDto.TourId">
+            <summary>Tour identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AdminTourManagementDto.CompanyId">
+            <summary>Company identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AdminTourManagementDto.CompanyName">
+            <summary>Company name.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AdminTourManagementDto.Title">
+            <summary>Tour title.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AdminTourManagementDto.PricePerPerson">
+            <summary>Price per traveler.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AdminTourManagementDto.Currency">
+            <summary>Currency code.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AdminTourManagementDto.DurationDays">
+            <summary>Duration in days.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AdminTourManagementDto.IsPublished">
+            <summary>Whether the tour is publicly visible.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AdminTourManagementDto.StopCount">
+            <summary>Number of itinerary stops.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AdminTourManagementDto.DepartureCount">
+            <summary>Number of scheduled departures.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.AdminManagementPageDto`1">
+            <summary>A paginated administrator-management result.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AdminManagementPageDto`1.Items">
+            <summary>Items on the current page.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AdminManagementPageDto`1.Page">
+            <summary>One-based current page.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AdminManagementPageDto`1.PageSize">
+            <summary>Maximum number of items per page.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AdminManagementPageDto`1.TotalCount">
+            <summary>Total items matching the filters.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AdminManagementPageDto`1.TotalPages">
+            <summary>Total number of pages.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDocumentDownloadDto">
+            <summary>Represents company document download data.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDocumentDownloadDto.Content">
+            <summary>Gets or sets the content.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDocumentDownloadDto.FileName">
+            <summary>Gets or sets the file name.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDocumentDownloadDto.ContentType">
+            <summary>Gets or sets the content type.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDocumentDto">
+            <summary>Represents company document data.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDocumentDto.CompanyDocumentId">
+            <summary>Gets or sets the company document identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDocumentDto.CompanyId">
+            <summary>Gets or sets the company identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDocumentDto.DocumentType">
+            <summary>Gets or sets the document type.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDocumentDto.OriginalFileName">
+            <summary>Gets or sets the original file name.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDocumentDto.ContentType">
+            <summary>Gets or sets the content type.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDocumentDto.FileSizeBytes">
+            <summary>Gets or sets the file size bytes.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDocumentDto.UploadedAt">
+            <summary>Gets or sets the uploaded at.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDocumentUpload">
+            <summary>Represents company document upload data.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDocumentUpload.DocumentType">
+            <summary>Gets or sets the document type.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDocumentUpload.FileName">
+            <summary>Gets or sets the file name.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDocumentUpload.ContentType">
+            <summary>Gets or sets the content type.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDocumentUpload.FileSizeBytes">
+            <summary>Gets or sets the file size bytes.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDocumentUpload.Content">
+            <summary>Gets or sets the content.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.CompanyResult">
+            <summary>Represents the outcome of a company operation.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyResult.Succeeded">
+            <summary>Gets or sets whether the operation succeeded.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyResult.CompanyId">
+            <summary>Gets or sets the company identifier when available.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyResult.Message">
+            <summary>Gets or sets a user-facing operation message.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyResult.Errors">
+            <summary>Gets or sets validation or operation errors.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.UpdateCompanyRequest">
+            <summary>Represents update company data.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.UpdateCompanyRequest.Name">
+            <summary>Gets or sets the name.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDetailsDto">
+            <summary>Represents company details data.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDetailsDto.CompanyId">
+            <summary>Gets or sets the company identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDetailsDto.Name">
+            <summary>Gets or sets the name.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDetailsDto.LicenseNumber">
+            <summary>Gets or sets the license number.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDetailsDto.VerificationStatus">
+            <summary>Gets or sets the verification status.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDetailsDto.CreatedAt">
+            <summary>Gets or sets the created at.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyDetailsDto.IsPrimaryContact">
+            <summary>Gets or sets a value indicating whether primary contact.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.AddCompanyMemberRequest">
+            <summary>Represents add company member data.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AddCompanyMemberRequest.UserId">
+            <summary>Gets or sets the user identifier.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.CompanyMemberDto">
+            <summary>Represents company member data.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyMemberDto.CompanyMemberId">
+            <summary>Gets or sets the company member identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyMemberDto.UserId">
+            <summary>Gets or sets the user identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyMemberDto.IsPrimaryContact">
+            <summary>Gets or sets a value indicating whether primary contact.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CompanyMemberDto.JoinedAt">
+            <summary>Gets or sets the joined at.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.ReviewCompanyRequest">
+            <summary>Represents review company data.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.ReviewCompanyRequest.Status">
+            <summary>Gets or sets the status.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.CreateTourRequest">
+            <summary>Represents create tour data.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CreateTourRequest.Title">
+            <summary>Gets or sets the title.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CreateTourRequest.Description">
+            <summary>Gets or sets the description.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CreateTourRequest.PricePerPerson">
+            <summary>Gets or sets the price per person.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CreateTourRequest.Currency">
+            <summary>Gets or sets the currency.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CreateTourRequest.DurationDays">
+            <summary>Gets or sets the duration days.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.UpdateTourRequest">
+            <summary>Represents update tour data.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.TourDto">
+            <summary>Represents tour data.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.TourDto.TourId">
+            <summary>Gets or sets the tour identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.TourDto.CompanyId">
+            <summary>Gets or sets the company identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.TourDto.Title">
+            <summary>Gets or sets the title.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.TourDto.Description">
+            <summary>Gets or sets the description.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.TourDto.PricePerPerson">
+            <summary>Gets or sets the price per person.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.TourDto.Currency">
+            <summary>Gets or sets the currency.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.TourDto.DurationDays">
+            <summary>Gets or sets the duration days.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.TourDto.IsPublished">
+            <summary>Gets or sets a value indicating whether published.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.AddTourStopRequest">
+            <summary>Represents add tour stop data.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AddTourStopRequest.PlaceId">
+            <summary>Gets or sets the place identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.AddTourStopRequest.StopOrder">
+            <summary>Gets or sets the stop order.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.UpdateTourStopRequest">
+            <summary>Represents update tour stop data.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.UpdateTourStopRequest.PlaceId">
+            <summary>Gets or sets the place identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.UpdateTourStopRequest.StopOrder">
+            <summary>Gets or sets the stop order.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.ReorderTourStopsRequest">
+            <summary>Represents reorder tour stops data.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.ReorderTourStopsRequest.TourStopIds">
+            <summary>Gets or sets the tour stop ids.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.TourStopDto">
+            <summary>Represents tour stop data.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.TourStopDto.TourStopId">
+            <summary>Gets or sets the tour stop identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.TourStopDto.TourId">
+            <summary>Gets or sets the tour identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.TourStopDto.PlaceId">
+            <summary>Gets or sets the place identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.TourStopDto.StopOrder">
+            <summary>Gets or sets the stop order.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.CreateDepartureRequest">
+            <summary>Represents create departure data.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CreateDepartureRequest.StartAt">
+            <summary>Gets or sets the start at.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CreateDepartureRequest.EndAt">
+            <summary>Gets or sets the end at.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CreateDepartureRequest.Capacity">
+            <summary>Gets or sets the capacity.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.UpdateDepartureRequest">
+            <summary>Represents update departure data.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.UpdateDepartureRequest.Status">
+            <summary>Gets or sets the status.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.DepartureDto">
+            <summary>Represents departure data.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.DepartureDto.DepartureId">
+            <summary>Gets or sets the departure identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.DepartureDto.TourId">
+            <summary>Gets or sets the tour identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.DepartureDto.StartAt">
+            <summary>Gets or sets the start at.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.DepartureDto.EndAt">
+            <summary>Gets or sets the end at.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.DepartureDto.Capacity">
+            <summary>Gets or sets the capacity.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.DepartureDto.Status">
+            <summary>Gets or sets the status.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.OperationResult">
+            <summary>Represents operation data.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.OperationResult.Succeeded">
+            <summary>Gets or sets the succeeded.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.OperationResult.Message">
+            <summary>Gets or sets the message.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.OperationResult.Errors">
+            <summary>Gets or sets the errors.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.DTOs.OperationResult.Success(System.String)">
+            <summary>Performs the success operation.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.DTOs.OperationResult.Failure(System.String)">
+            <summary>Performs the failure operation.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.DataResult`1">
+            <summary>Represents data data.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.DataResult`1.Data">
+            <summary>Gets or sets the data.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.DTOs.DataResult`1.Success(`0,System.String)">
+            <summary>Performs the success operation.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.DTOs.DataResult`1.Failure(System.String)">
+            <summary>Performs the failure operation.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.CreateCompanyRequest">
+            <summary>Represents create company data.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CreateCompanyRequest.Name">
+            <summary>Gets or sets the name.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.CreateCompanyRequest.LicenseNumber">
+            <summary>Gets or sets the license number.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.DTOs.PlaceTourDto">
+            <summary>Describes an upcoming published tour departure that visits a place.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.PlaceTourDto.TourId">
+            <summary>Gets or sets the tour identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.PlaceTourDto.DepartureId">
+            <summary>Gets or sets the departure identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.PlaceTourDto.Title">
+            <summary>Gets or sets the tour title.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.PlaceTourDto.Description">
+            <summary>Gets or sets the tour description.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.PlaceTourDto.CompanyName">
+            <summary>Gets or sets the approved tour company's name.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.PlaceTourDto.StartAt">
+            <summary>Gets or sets the departure start time in UTC.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.PlaceTourDto.EndAt">
+            <summary>Gets or sets the departure end time in UTC.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.PlaceTourDto.DurationDays">
+            <summary>Gets or sets the tour duration in days.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.PlaceTourDto.PricePerPerson">
+            <summary>Gets or sets the per-person price.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.PlaceTourDto.Currency">
+            <summary>Gets or sets the price currency.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Companies.DTOs.PlaceTourDto.AvailableSeats">
+            <summary>Gets or sets the number of seats that remain available.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyDocumentStorage">
+            <summary>Defines operations for company document.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyDocumentStorage.SaveAsync(System.Guid,ExploreEgypt.Application.Features.Companies.DTOs.CompanyDocumentUpload,System.Threading.CancellationToken)">
+            <summary>Performs the save async operation.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyDocumentStorage.DeleteAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>Deletes async.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyDocumentStorage.OpenReadAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>Performs the open read async operation.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService">
+            <summary>Defines company, tour, tour stop, and departure operations.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.RegisterCompanyAsync(System.Guid,ExploreEgypt.Application.Features.Companies.DTOs.CreateCompanyRequest,ExploreEgypt.Application.Features.Companies.DTOs.CompanyDocumentUpload,ExploreEgypt.Application.Features.Companies.DTOs.CompanyDocumentUpload,System.Threading.CancellationToken)">
+            <summary>Registers a company for a user and stores the required licenses.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.GetMyCompanyAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>Retrieves the company associated with a user.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.GetCompanyByIdAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>Retrieves a company by its identifier.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.GetCompaniesForManagementAsync(System.Nullable{ExploreEgypt.Domain.Entities.Marketplace.CompanyVerificationStatus},System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Lists companies for administrator review and status tracking.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.GetToursForManagementAsync(System.Nullable{System.Boolean},System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Lists published and unpublished tours for administrator tracking.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.UpdateCompanyAsync(System.Guid,ExploreEgypt.Application.Features.Companies.DTOs.UpdateCompanyRequest,System.Threading.CancellationToken)">
+            <summary>Updates the company associated with a user.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.GetMembersAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>Retrieves the members of a user's company.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.AddMemberAsync(System.Guid,ExploreEgypt.Application.Features.Companies.DTOs.AddCompanyMemberRequest,System.Threading.CancellationToken)">
+            <summary>Adds a member to a user's company.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.RemoveMemberAsync(System.Guid,System.Guid,System.Threading.CancellationToken)">
+            <summary>Removes a member from a user's company.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.GetCompanyDocumentsAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>Retrieves the verification documents for a company.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.DownloadCompanyDocumentAsync(System.Guid,System.Guid,System.Threading.CancellationToken)">
+            <summary>Downloads a verification document belonging to a company.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.ReviewCompanyAsync(System.Guid,System.Guid,ExploreEgypt.Application.Features.Companies.DTOs.ReviewCompanyRequest,System.Threading.CancellationToken)">
+            <summary>Records an administrator's verification decision for a company.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.CreateTourAsync(System.Guid,ExploreEgypt.Application.Features.Companies.DTOs.CreateTourRequest,System.Threading.CancellationToken)">
+            <summary>Creates a tour for a user's company.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.GetMyToursAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>Retrieves tours belonging to a user's company.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.GetPublishedToursAsync(System.Threading.CancellationToken)">
+            <summary>Retrieves tours that are published for public discovery.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.GetAvailableToursForPlaceAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>Gets upcoming available departures for published tours that visit a place.</summary>
+            <param name="placeId">Identifier of the place included as a tour stop.</param>
+            <param name="cancellationToken">Token used to cancel the query.</param>
+            <returns>Published tour departures that are open, upcoming, and have seats remaining.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.GetTourByIdAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>Retrieves a tour by its identifier.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.UpdateTourAsync(System.Guid,System.Guid,ExploreEgypt.Application.Features.Companies.DTOs.UpdateTourRequest,System.Threading.CancellationToken)">
+            <summary>Updates a tour owned by a user's company.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.DeleteTourAsync(System.Guid,System.Guid,System.Threading.CancellationToken)">
+            <summary>Deletes a tour owned by a user's company.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.SetTourPublishedAsync(System.Guid,System.Guid,System.Boolean,System.Threading.CancellationToken)">
+            <summary>Changes whether a tour owned by a user's company is published.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.GetTourStopsAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>Retrieves the ordered place stops for a tour.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.AddTourStopAsync(System.Guid,System.Guid,ExploreEgypt.Application.Features.Companies.DTOs.AddTourStopRequest,System.Threading.CancellationToken)">
+            <summary>Adds a place as a stop on a tour.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.UpdateTourStopAsync(System.Guid,System.Guid,System.Guid,ExploreEgypt.Application.Features.Companies.DTOs.UpdateTourStopRequest,System.Threading.CancellationToken)">
+            <summary>Updates a place stop on a tour.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.RemoveTourStopAsync(System.Guid,System.Guid,System.Guid,System.Threading.CancellationToken)">
+            <summary>Removes a place stop from a tour.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.ReorderTourStopsAsync(System.Guid,System.Guid,ExploreEgypt.Application.Features.Companies.DTOs.ReorderTourStopsRequest,System.Threading.CancellationToken)">
+            <summary>Changes the order of a tour's place stops.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.CreateDepartureAsync(System.Guid,System.Guid,ExploreEgypt.Application.Features.Companies.DTOs.CreateDepartureRequest,System.Threading.CancellationToken)">
+            <summary>Creates a scheduled departure for a tour.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.GetDeparturesAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>Retrieves the scheduled departures for a tour.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.GetDepartureByIdAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>Retrieves a departure by its identifier.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.UpdateDepartureAsync(System.Guid,System.Guid,ExploreEgypt.Application.Features.Companies.DTOs.UpdateDepartureRequest,System.Threading.CancellationToken)">
+            <summary>Updates a scheduled departure.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Companies.Interfaces.ICompanyService.CancelDepartureAsync(System.Guid,System.Guid,System.Threading.CancellationToken)">
+            <summary>Cancels a scheduled departure.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Departures.DTOs.CreateDepartureRequest">
+            <summary>
+            Represents the data required to create a departure.
+            </summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Departures.DTOs.CreateDepartureRequest.TourId">
+            <summary>
+            Gets or sets the unique identifier of the tour.
+            </summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Departures.DTOs.CreateDepartureRequest.StartAt">
+            <summary>
+            Gets or sets the departure start date and time.
+            </summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Departures.DTOs.CreateDepartureRequest.EndAt">
+            <summary>
+            Gets or sets the departure end date and time.
+            </summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Departures.DTOs.CreateDepartureRequest.Capacity">
+            <summary>
+            Gets or sets the total number of available seats.
+            </summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Departures.DTOs.DepartureResponse">
+            <summary>
+            Represents the details of a departure returned by the API.
+            </summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Departures.DTOs.DepartureResponse.DepartureId">
+            <summary>
+            Gets or sets the unique identifier of the departure.
+            </summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Departures.DTOs.DepartureResponse.TourId">
+            <summary>
+            Gets or sets the unique identifier of the tour.
+            </summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Departures.DTOs.DepartureResponse.TourTitle">
+            <summary>
+            Gets or sets the title of the associated tour.
+            </summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Departures.DTOs.DepartureResponse.StartAt">
+            <summary>
+            Gets or sets the departure start date and time.
+            </summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Departures.DTOs.DepartureResponse.EndAt">
+            <summary>
+            Gets or sets the departure end date and time.
+            </summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Departures.DTOs.DepartureResponse.Capacity">
+            <summary>
+            Gets or sets the total capacity of the departure.
+            </summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Departures.DTOs.DepartureResponse.ConfirmedParticipants">
+            <summary>
+            Gets or sets the number of confirmed participants.
+            </summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Departures.DTOs.DepartureResponse.AvailableSeats">
+            <summary>
+            Gets or sets the number of remaining available seats.
+            </summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Departures.DTOs.DepartureResponse.Status">
+            <summary>
+            Gets or sets the current status of the departure.
+            </summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Departures.DTOs.UpdateDepartureRequest">
+            <summary>
+            Represents the data required to update a departure.
+            </summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Departures.DTOs.UpdateDepartureRequest.StartAt">
+            <summary>
+            Gets or sets the departure start date and time.
+            </summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Departures.DTOs.UpdateDepartureRequest.EndAt">
+            <summary>
+            Gets or sets the departure end date and time.
+            </summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Departures.DTOs.UpdateDepartureRequest.Capacity">
+            <summary>
+            Gets or sets the total number of available seats.
+            </summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.AddPlaceImageRequest">
+            <summary>Contains the image information to attach to a place.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.AddPlaceImageRequest.ImageUrl">
+            <summary>Absolute URL for the image.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.AddPlaceImageRequest.AltText">
+            <summary>Accessible description of the image.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.AddPlaceImageRequest.IsPrimary">
+            <summary>Whether this image should be the place's primary image.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.AddPlaceImageRequest.DisplayOrder">
+            <summary>Position of the image in the place's image list.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.AddPlaceImageResponse">
+            <summary>Describes an image attached to a place.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.AddPlaceImageResponse.PlaceImageId">
+            <summary>Unique identifier assigned to the image.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.AddPlaceImageResponse.PlaceId">
+            <summary>Identifier of the place that owns this image.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.AddPlaceImageResponse.ImageUrl">
+            <summary>Absolute URL of the image.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.AddPlaceImageResponse.AltText">
+            <summary>Accessible description of the image.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.AddPlaceImageResponse.IsPrimary">
+            <summary>Whether this is the place's primary image.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.AddPlaceImageResponse.DisplayOrder">
+            <summary>Position of the image in the place's image list.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.CategoryDeleteStatus">
+            <summary>Describes the outcome of an attempt to delete a category.</summary>
+        </member>
+        <member name="F:ExploreEgypt.Application.Features.Places.DTOs.CategoryDeleteStatus.Deleted">
+            <summary>The category was deleted successfully.</summary>
+        </member>
+        <member name="F:ExploreEgypt.Application.Features.Places.DTOs.CategoryDeleteStatus.NotFound">
+            <summary>No category with the requested identifier exists.</summary>
+        </member>
+        <member name="F:ExploreEgypt.Application.Features.Places.DTOs.CategoryDeleteStatus.InUse">
+            <summary>The category is referenced by places or child categories.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.CategoryLookupResponse">
+            <summary>Category fields returned to populate place-search filters.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.CategoryLookupResponse.CategoryId">
+            <summary>Numeric category identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.CategoryLookupResponse.ParentCategoryId">
+            <summary>Identifier of the parent category, when this is a subcategory.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.CategoryLookupResponse.Name">
+            <summary>Category display name.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.CategoryManagementResponse">
+            <summary>Describes a category returned after a management operation.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.CategoryManagementResponse.CategoryId">
+            <summary>Unique identifier of the category.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.CategoryManagementResponse.ParentCategoryId">
+            <summary>Identifier of the parent category, if any.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.CategoryManagementResponse.Name">
+            <summary>Name of the category.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.CategoryManagementResponse.Description">
+            <summary>Description of the category.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.CategoryRequest">
+            <summary>Contains the information used to create or update a category.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.CategoryRequest.ParentCategoryId">
+            <summary>Optional identifier of the parent category.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.CategoryRequest.Name">
+            <summary>Name of the category.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.CategoryRequest.Description">
+            <summary>Description of the category.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.CategoryUpdateStatus">
+            <summary>Describes the outcome of an attempt to update a category.</summary>
+        </member>
+        <member name="F:ExploreEgypt.Application.Features.Places.DTOs.CategoryUpdateStatus.Updated">
+            <summary>The category was updated successfully.</summary>
+        </member>
+        <member name="F:ExploreEgypt.Application.Features.Places.DTOs.CategoryUpdateStatus.NotFound">
+            <summary>No category with the requested identifier exists.</summary>
+        </member>
+        <member name="F:ExploreEgypt.Application.Features.Places.DTOs.CategoryUpdateStatus.InvalidParent">
+            <summary>The parent category is missing or would create a cycle.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.CreatePlaceRequest">
+            <summary>Contains the information required to create a place draft.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.CreatePlaceRequest.GovernorateId">
+            <summary>Identifier of the governorate containing the place.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.CreatePlaceRequest.CategoryId">
+            <summary>Identifier of the place category.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.CreatePlaceRequest.Name">
+            <summary>Name of the place.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.CreatePlaceRequest.Description">
+            <summary>Description of the place.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.CreatePlaceRequest.Address">
+            <summary>Street address or location description.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.CreatePlaceRequest.Latitude">
+            <summary>Latitude in decimal degrees.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.CreatePlaceRequest.Longitude">
+            <summary>Longitude in decimal degrees.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.CreatePlaceRequest.IsHiddenGem">
+            <summary>Whether the place is considered a hidden gem.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.CreatePlaceResponse">
+            <summary>Identifies a newly created unpublished place draft.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.CreatePlaceResponse.PlaceId">
+            <summary>Unique identifier assigned to the new place.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.CreatePlaceResponse.IsPublished">
+            <summary>Indicates whether the place is publicly visible.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.GovernorateDeleteStatus">
+            <summary>Describes the outcome of an attempt to delete a governorate.</summary>
+        </member>
+        <member name="F:ExploreEgypt.Application.Features.Places.DTOs.GovernorateDeleteStatus.Deleted">
+            <summary>The governorate was deleted successfully.</summary>
+        </member>
+        <member name="F:ExploreEgypt.Application.Features.Places.DTOs.GovernorateDeleteStatus.NotFound">
+            <summary>No governorate with the requested identifier exists.</summary>
+        </member>
+        <member name="F:ExploreEgypt.Application.Features.Places.DTOs.GovernorateDeleteStatus.HasPlaces">
+            <summary>The governorate cannot be deleted while places use it.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.GovernorateLookupResponse">
+            <summary>Governorate fields returned to populate place-search filters.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.GovernorateLookupResponse.GovernorateId">
+            <summary>Numeric governorate identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.GovernorateLookupResponse.Name">
+            <summary>Governorate display name.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.GovernorateRequest">
+            <summary>Contains the name and description used to create or update a governorate.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.GovernorateRequest.Name">
+            <summary>Name of the governorate.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.GovernorateRequest.Description">
+            <summary>Description of the governorate.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.GovernorateResponse">
+            <summary>Describes a governorate returned after a management operation.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.GovernorateResponse.GovernorateId">
+            <summary>Unique identifier of the governorate.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.GovernorateResponse.Name">
+            <summary>Name of the governorate.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.GovernorateResponse.Description">
+            <summary>Description of the governorate.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.GovernorateUpdateStatus">
+            <summary>Describes the outcome of an attempt to update a governorate.</summary>
+        </member>
+        <member name="F:ExploreEgypt.Application.Features.Places.DTOs.GovernorateUpdateStatus.Updated">
+            <summary>The governorate was updated successfully.</summary>
+        </member>
+        <member name="F:ExploreEgypt.Application.Features.Places.DTOs.GovernorateUpdateStatus.NotFound">
+            <summary>No governorate with the requested identifier exists.</summary>
+        </member>
+        <member name="F:ExploreEgypt.Application.Features.Places.DTOs.GovernorateUpdateStatus.NameAlreadyExists">
+            <summary>Another governorate already uses the requested name.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.PlaceDeleteStatus">
+            <summary>Describes the outcome of an attempt to delete a place.</summary>
+        </member>
+        <member name="F:ExploreEgypt.Application.Features.Places.DTOs.PlaceDeleteStatus.Deleted">
+            <summary>The place and its owned catalog data were deleted successfully.</summary>
+        </member>
+        <member name="F:ExploreEgypt.Application.Features.Places.DTOs.PlaceDeleteStatus.NotFound">
+            <summary>No place with the requested identifier exists.</summary>
+        </member>
+        <member name="F:ExploreEgypt.Application.Features.Places.DTOs.PlaceDeleteStatus.HasExternalReferences">
+            <summary>The place is referenced by user or tour data and cannot be deleted.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.PlaceDetailsResponse">
+            <summary>Detailed public information for a published place.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceDetailsResponse.PlaceId">
+            <summary>Unique place identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceDetailsResponse.Name">
+            <summary>Place display name.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceDetailsResponse.Description">
+            <summary>Full place description.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceDetailsResponse.Address">
+            <summary>Street or location address.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceDetailsResponse.Latitude">
+            <summary>Geographic latitude in decimal degrees.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceDetailsResponse.Longitude">
+            <summary>Geographic longitude in decimal degrees.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceDetailsResponse.GovernorateName">
+            <summary>Name of the governorate containing the place.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceDetailsResponse.CategoryName">
+            <summary>Name of the place's category.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceDetailsResponse.IsHiddenGem">
+            <summary>Indicates whether the place is classified as a hidden gem.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceDetailsResponse.Images">
+            <summary>Images configured for the place, ordered by display order.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceDetailsResponse.Fees">
+            <summary>Fees that are active and valid today.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceDetailsResponse.NearbyFacilities">
+            <summary>Facilities linked to the place with their distance, when known.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.PlaceImageResponse">
+            <summary>Image metadata returned as part of place details.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceImageResponse.ImageUrl">
+            <summary>Public URL of the image.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceImageResponse.AltText">
+            <summary>Alternative text describing the image.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceImageResponse.IsPrimary">
+            <summary>Indicates whether this is the primary image for the place.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceImageResponse.DisplayOrder">
+            <summary>Position used to order the image in a gallery.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.PlaceFeeResponse">
+            <summary>Currently valid fee information for a place.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceFeeResponse.FeeName">
+            <summary>Fee label, such as entrance fee.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceFeeResponse.Amount">
+            <summary>Fee amount.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceFeeResponse.Currency">
+            <summary>Three-letter currency code.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceFeeResponse.ValidFrom">
+            <summary>First date on which the fee is valid, when specified.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceFeeResponse.ValidTo">
+            <summary>Last date on which the fee is valid, when specified.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.NearbyFacilityResponse">
+            <summary>A facility associated with a place.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.NearbyFacilityResponse.Name">
+            <summary>Facility display name.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.NearbyFacilityResponse.FacilityType">
+            <summary>Type of facility.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.NearbyFacilityResponse.DistanceKm">
+            <summary>Distance from the place in kilometers, when known.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.PlaceListItemResponse">
+            <summary>Compact place data returned by catalog search.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceListItemResponse.PlaceId">
+            <summary>Unique place identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceListItemResponse.Name">
+            <summary>Place display name.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceListItemResponse.Description">
+            <summary>Place description.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceListItemResponse.Address">
+            <summary>Street or location address.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceListItemResponse.GovernorateName">
+            <summary>Name of the place's governorate.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceListItemResponse.CategoryName">
+            <summary>Name of the place's category.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceListItemResponse.IsHiddenGem">
+            <summary>Indicates whether the place is classified as a hidden gem.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceListItemResponse.PrimaryImageUrl">
+            <summary>URL of the primary image, when one is configured.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.PlaceManagementListItemResponse">
+            <summary>Place data shown in administrator catalog listings.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceManagementListItemResponse.PlaceId">
+            <summary>Unique identifier of the place.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceManagementListItemResponse.Name">
+            <summary>Name of the place.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceManagementListItemResponse.Description">
+            <summary>Description of the place.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceManagementListItemResponse.Address">
+            <summary>Street or location address.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceManagementListItemResponse.Latitude">
+            <summary>Latitude in decimal degrees.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceManagementListItemResponse.Longitude">
+            <summary>Longitude in decimal degrees.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceManagementListItemResponse.GovernorateName">
+            <summary>Name of the place's governorate.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceManagementListItemResponse.CategoryName">
+            <summary>Name of the place's category.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceManagementListItemResponse.IsHiddenGem">
+            <summary>Indicates whether the place is a hidden gem.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceManagementListItemResponse.IsPublished">
+            <summary>Indicates whether the place is visible in public catalog queries.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceManagementListItemResponse.PublishedAt">
+            <summary>UTC timestamp when the place was most recently published.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceManagementListItemResponse.PrimaryImageUrl">
+            <summary>URL of the primary image, when one is configured.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.PlaceManagementPageResponse">
+            <summary>A page of administrator place results and pagination metadata.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceManagementPageResponse.Items">
+            <summary>Places included on this page.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceManagementPageResponse.Page">
+            <summary>One-based page number.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceManagementPageResponse.PageSize">
+            <summary>Maximum number of items requested per page.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceManagementPageResponse.TotalCount">
+            <summary>Total number of matching places before pagination.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceManagementPageResponse.TotalPages">
+            <summary>Total number of pages for the current page size.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.PlacePublicationStatus">
+            <summary>Describes the outcome of a place publication-state operation.</summary>
+        </member>
+        <member name="F:ExploreEgypt.Application.Features.Places.DTOs.PlacePublicationStatus.Updated">
+            <summary>The publication state was updated successfully.</summary>
+        </member>
+        <member name="F:ExploreEgypt.Application.Features.Places.DTOs.PlacePublicationStatus.NotFound">
+            <summary>No place with the requested identifier exists.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.PlaceSearchPageResponse">
+            <summary>A page of place-search results and its pagination metadata.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceSearchPageResponse.Items">
+            <summary>Places included on this page.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceSearchPageResponse.Page">
+            <summary>One-based page number.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceSearchPageResponse.PageSize">
+            <summary>Maximum number of items requested per page.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceSearchPageResponse.TotalCount">
+            <summary>Total number of matching places before pagination.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.PlaceSearchPageResponse.TotalPages">
+            <summary>Total number of pages for the current page size.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceImageRequest">
+            <summary>Contains replacement information for an image attached to a place.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceImageRequest.ImageUrl">
+            <summary>Absolute URL for the image.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceImageRequest.AltText">
+            <summary>Accessible description of the image.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceImageRequest.IsPrimary">
+            <summary>Whether this image should be the place's primary image.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceImageRequest.DisplayOrder">
+            <summary>Position of the image in the place's image list.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceImageStatus">
+            <summary>Describes the outcome of an attempt to update a place image.</summary>
+        </member>
+        <member name="F:ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceImageStatus.Updated">
+            <summary>The image was updated successfully.</summary>
+        </member>
+        <member name="F:ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceImageStatus.PlaceNotFound">
+            <summary>No place with the requested identifier exists.</summary>
+        </member>
+        <member name="F:ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceImageStatus.ImageNotFound">
+            <summary>No image with the requested identifier belongs to the place.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceRequest">
+            <summary>Contains the editable information for an existing place.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceRequest.GovernorateId">
+            <summary>Identifier of the governorate containing the place.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceRequest.CategoryId">
+            <summary>Identifier of the place category.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceRequest.Name">
+            <summary>Name of the place.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceRequest.Description">
+            <summary>Description of the place.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceRequest.Address">
+            <summary>Street address or location description.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceRequest.Latitude">
+            <summary>Latitude in decimal degrees.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceRequest.Longitude">
+            <summary>Longitude in decimal degrees.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceRequest.IsHiddenGem">
+            <summary>Whether the place is considered a hidden gem.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceStatus">
+            <summary>Describes the outcome of an attempt to update a place.</summary>
+        </member>
+        <member name="F:ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceStatus.Updated">
+            <summary>The place was updated successfully.</summary>
+        </member>
+        <member name="F:ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceStatus.PlaceNotFound">
+            <summary>No place with the requested identifier exists.</summary>
+        </member>
+        <member name="F:ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceStatus.InvalidReferences">
+            <summary>The requested governorate or category does not exist.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Places.Interfaces.IPlaceCatalogService">
+            <summary>Defines query and management operations for the place catalog.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Places.Interfaces.IPlaceCatalogService.GetGovernoratesAsync(System.Threading.CancellationToken)">
+            <summary>Gets governorates for place-search filters.</summary>
+            <param name="cancellationToken">Token used to cancel the query.</param>
+            <returns>Governorates ordered by name.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Places.Interfaces.IPlaceCatalogService.CreateGovernorateAsync(ExploreEgypt.Application.Features.Places.DTOs.GovernorateRequest,System.Threading.CancellationToken)">
+            <summary>Creates a governorate unless its name is already in use.</summary>
+            <param name="request">The governorate name and description.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>The created governorate, or <see langword="null"/> if the name exists.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Places.Interfaces.IPlaceCatalogService.UpdateGovernorateAsync(System.Int32,ExploreEgypt.Application.Features.Places.DTOs.GovernorateRequest,System.Threading.CancellationToken)">
+            <summary>Updates a governorate's name and description.</summary>
+            <param name="governorateId">Identifier of the governorate to update.</param>
+            <param name="request">Replacement governorate name and description.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>The outcome of the update operation.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Places.Interfaces.IPlaceCatalogService.DeleteGovernorateAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>Deletes a governorate that is not referenced by places.</summary>
+            <param name="governorateId">Identifier of the governorate to delete.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>The outcome of the delete operation.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Places.Interfaces.IPlaceCatalogService.GetCategoriesAsync(System.Threading.CancellationToken)">
+            <summary>Gets categories for place-search filters.</summary>
+            <param name="cancellationToken">Token used to cancel the query.</param>
+            <returns>Categories ordered by name.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Places.Interfaces.IPlaceCatalogService.CreateCategoryAsync(ExploreEgypt.Application.Features.Places.DTOs.CategoryRequest,System.Threading.CancellationToken)">
+            <summary>Creates a category and validates its optional parent category.</summary>
+            <param name="request">The category name, description, and optional parent identifier.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>The created category, or <see langword="null"/> if the parent is invalid.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Places.Interfaces.IPlaceCatalogService.UpdateCategoryAsync(System.Int32,ExploreEgypt.Application.Features.Places.DTOs.CategoryRequest,System.Threading.CancellationToken)">
+            <summary>Updates a category and validates its parent relationship.</summary>
+            <param name="categoryId">Identifier of the category to update.</param>
+            <param name="request">Replacement category name, description, and parent identifier.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>The outcome of the update operation.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Places.Interfaces.IPlaceCatalogService.DeleteCategoryAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>Deletes a category that has no places or child categories.</summary>
+            <param name="categoryId">Identifier of the category to delete.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>The outcome of the delete operation.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Places.Interfaces.IPlaceCatalogService.SearchPublishedPlacesAsync(System.String,System.Nullable{System.Int32},System.Nullable{System.Int32},System.Nullable{System.Boolean},System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Searches published places using optional filters and pagination.</summary>
+            <param name="search">Text to match against place names, descriptions, or addresses.</param>
+            <param name="governorateId">Optional governorate identifier.</param>
+            <param name="categoryId">Optional category identifier.</param>
+            <param name="isHiddenGem">Optional hidden-gem filter.</param>
+            <param name="page">One-based page number.</param>
+            <param name="pageSize">Number of results requested per page.</param>
+            <param name="cancellationToken">Token used to cancel database queries.</param>
+            <returns>A page of places and pagination metadata.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Places.Interfaces.IPlaceCatalogService.SearchPlacesForManagementAsync(System.String,System.Nullable{System.Int32},System.Nullable{System.Int32},System.Nullable{System.Boolean},System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Searches all places for administrator management, including drafts.</summary>
+            <param name="search">Optional text filter for place names, descriptions, and addresses.</param>
+            <param name="governorateId">Optional governorate filter.</param>
+            <param name="categoryId">Optional category filter.</param>
+            <param name="isPublished">Optional publication-state filter.</param>
+            <param name="page">One-based page number.</param>
+            <param name="pageSize">Number of results requested per page.</param>
+            <param name="cancellationToken">Token used to cancel the query.</param>
+            <returns>A page of administrator place results.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Places.Interfaces.IPlaceCatalogService.GetRecentlyPublishedPlacesAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>Gets the most recently published places with a tracked publication time.</summary>
+            <param name="take">Maximum number of places to return.</param>
+            <param name="cancellationToken">Token used to cancel the database query.</param>
+            <returns>Published places ordered by publication time, newest first.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Places.Interfaces.IPlaceCatalogService.GetPublishedPlaceByIdAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>Gets public details for one published place.</summary>
+            <param name="placeId">Unique identifier of the place.</param>
+            <param name="cancellationToken">Token used to cancel the query.</param>
+            <returns>The place details, or <see langword="null"/> if missing or unpublished.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Places.Interfaces.IPlaceCatalogService.CreatePlaceAsync(ExploreEgypt.Application.Features.Places.DTOs.CreatePlaceRequest,System.Threading.CancellationToken)">
+            <summary>Creates an unpublished place draft.</summary>
+            <param name="request">The place information to save.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>The identifier and publication state of the new place.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Places.Interfaces.IPlaceCatalogService.UpdatePlaceAsync(System.Guid,ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceRequest,System.Threading.CancellationToken)">
+            <summary>Updates the editable fields of an existing place.</summary>
+            <param name="placeId">Identifier of the place to update.</param>
+            <param name="request">The replacement values for editable place fields.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>The outcome of the update operation.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Places.Interfaces.IPlaceCatalogService.SetPlacePublishedAsync(System.Guid,System.Boolean,System.Threading.CancellationToken)">
+            <summary>Sets whether a place is visible in the public catalog.</summary>
+            <param name="placeId">Identifier of the place.</param>
+            <param name="isPublished">Whether the place should be published.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>The outcome of the publication-state operation.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Places.Interfaces.IPlaceCatalogService.DeletePlaceAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>Deletes a place only when no external records reference it.</summary>
+            <param name="placeId">Identifier of the place to delete.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>The outcome of the delete operation.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Places.Interfaces.IPlaceCatalogService.AddPlaceImageAsync(System.Guid,ExploreEgypt.Application.Features.Places.DTOs.AddPlaceImageRequest,System.Threading.CancellationToken)">
+            <summary>Attaches an image URL and display information to a place.</summary>
+            <param name="placeId">Identifier of the place receiving the image.</param>
+            <param name="request">Image URL, accessibility text, and display settings.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>The created image, or <see langword="null"/> if the place does not exist.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Places.Interfaces.IPlaceCatalogService.UpdatePlaceImageAsync(System.Guid,System.Guid,ExploreEgypt.Application.Features.Places.DTOs.UpdatePlaceImageRequest,System.Threading.CancellationToken)">
+            <summary>Updates an image attached to a place.</summary>
+            <param name="placeId">Identifier of the place that owns the image.</param>
+            <param name="placeImageId">Identifier of the image to update.</param>
+            <param name="request">Replacement image URL and display settings.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns>The outcome of the update operation.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Places.Interfaces.IPlaceCatalogService.DeletePlaceImageAsync(System.Guid,System.Guid,System.Threading.CancellationToken)">
+            <summary>Deletes an image attached to a place.</summary>
+            <param name="placeId">Identifier of the place that owns the image.</param>
+            <param name="placeImageId">Identifier of the image to delete.</param>
+            <param name="cancellationToken">Token used to cancel database operations.</param>
+            <returns><see langword="true"/> if the image was deleted; otherwise, <see langword="false"/>.</returns>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Users.DTOs.ChangeMyPasswordRequest">
+            <summary>Contains the current and replacement passwords for an account.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Users.DTOs.ChangeMyPasswordRequest.CurrentPassword">
+            <summary>The account's current password.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Users.DTOs.ChangeMyPasswordRequest.NewPassword">
+            <summary>The new password to set.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Users.DTOs.UpdateMyProfileRequest">
+            <summary>Contains editable profile information for the current user.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Users.DTOs.UpdateMyProfileRequest.FullName">
+            <summary>The user's new display name.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Users.DTOs.UpdateUserRolesRequest">
+            <summary>Contains the complete set of roles to assign to a user.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Users.DTOs.UpdateUserRolesRequest.Roles">
+            <summary>Requested role names; at least one role is required.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Users.DTOs.UpdateUserStatusRequest">
+            <summary>Contains the active status to apply to a user account.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Users.DTOs.UpdateUserStatusRequest.IsActive">
+            <summary>Whether the account should be active.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Users.DTOs.UserManagementPageResponse">
+            <summary>A paginated result of user-management records.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Users.DTOs.UserManagementPageResponse.Items">
+            <summary>Users on the current page.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Users.DTOs.UserManagementPageResponse.Page">
+            <summary>One-based current page number.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Users.DTOs.UserManagementPageResponse.PageSize">
+            <summary>Maximum number of users requested per page.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Users.DTOs.UserManagementPageResponse.TotalCount">
+            <summary>Total number of matching users.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Users.DTOs.UserManagementPageResponse.TotalPages">
+            <summary>Total number of available pages.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Users.DTOs.UserManagementResponse">
+            <summary>Administrative view of a user account.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Users.DTOs.UserManagementResponse.UserId">
+            <summary>Unique user identifier.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Users.DTOs.UserManagementResponse.FullName">
+            <summary>User's display name.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Users.DTOs.UserManagementResponse.Email">
+            <summary>User's email address.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Users.DTOs.UserManagementResponse.IsActive">
+            <summary>Whether the account is enabled.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Users.DTOs.UserManagementResponse.CreatedAt">
+            <summary>UTC time when the account was created.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Users.DTOs.UserManagementResponse.Roles">
+            <summary>Roles currently assigned to the user.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Users.DTOs.UserManagementResult">
+            <summary>Represents the result of a user-management operation.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Users.DTOs.UserManagementResult.Succeeded">
+            <summary>Indicates whether the operation succeeded.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Users.DTOs.UserManagementResult.Message">
+            <summary>Human-readable result message.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Users.DTOs.UserManagementResult.Errors">
+            <summary>Validation or operation errors.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Users.DTOs.UserManagementResult.Profile">
+            <summary>Updated profile, when the operation returns one.</summary>
+        </member>
+        <member name="P:ExploreEgypt.Application.Features.Users.DTOs.UserManagementResult.User">
+            <summary>Updated user record, when the operation returns one.</summary>
+        </member>
+        <member name="T:ExploreEgypt.Application.Features.Users.Interfaces.IUserManagementService">
+            <summary>Defines profile and administrative user-management operations.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Users.Interfaces.IUserManagementService.GetMyProfileAsync(System.Guid)">
+            <summary>Gets the current user's profile.</summary>
+            <param name="userId">Identifier of the current user.</param>
+            <returns>The profile, or <see langword="null"/> if the user does not exist.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Users.Interfaces.IUserManagementService.UpdateMyProfileAsync(System.Guid,ExploreEgypt.Application.Features.Users.DTOs.UpdateMyProfileRequest)">
+            <summary>Updates the current user's profile.</summary>
+            <param name="userId">Identifier of the current user.</param>
+            <param name="request">Profile fields to update.</param>
+            <returns>The result of the update.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Users.Interfaces.IUserManagementService.ChangeMyPasswordAsync(System.Guid,ExploreEgypt.Application.Features.Users.DTOs.ChangeMyPasswordRequest)">
+            <summary>Changes the current user's password.</summary>
+            <param name="userId">Identifier of the current user.</param>
+            <param name="request">Current and replacement passwords.</param>
+            <returns>The result of the password change.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Users.Interfaces.IUserManagementService.GetUsersAsync(System.String,System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Searches users and returns one page of results.</summary>
+            <param name="search">Optional text filter.</param>
+            <param name="page">One-based page number.</param>
+            <param name="pageSize">Number of users per page.</param>
+            <param name="cancellationToken">Token used to cancel the query.</param>
+            <returns>A page of user records and pagination metadata.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Users.Interfaces.IUserManagementService.CountUsersInRoleAsync(System.String,System.Threading.CancellationToken)">
+            <summary>Counts users assigned to the requested role.</summary>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Users.Interfaces.IUserManagementService.GetUserByIdAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>Gets a user by identifier.</summary>
+            <param name="userId">Identifier of the target user.</param>
+            <param name="cancellationToken">Token used to cancel the query.</param>
+            <returns>The user, or <see langword="null"/> if not found.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Users.Interfaces.IUserManagementService.UpdateUserStatusAsync(System.Guid,System.Guid,System.Boolean)">
+            <summary>Enables or disables a user's account.</summary>
+            <param name="targetUserId">Identifier of the account to update.</param>
+            <param name="adminUserId">Identifier of the administrator making the change.</param>
+            <param name="isActive">Whether the account should be enabled.</param>
+            <returns>The result of the status update.</returns>
+        </member>
+        <member name="M:ExploreEgypt.Application.Features.Users.Interfaces.IUserManagementService.UpdateUserRolesAsync(System.Guid,System.Collections.Generic.IReadOnlyCollection{System.String},System.Threading.CancellationToken)">
+            <summary>Replaces a user's assigned roles.</summary>
+            <param name="targetUserId">Identifier of the user to update.</param>
+            <param name="requestedRoles">Complete set of requested role names.</param>
+            <param name="cancellationToken">Token used to cancel the operation.</param>
+            <returns>The result of the role update.</returns>
+        </member>
+    </members>
+</doc>

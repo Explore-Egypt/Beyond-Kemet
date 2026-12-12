@@ -56,6 +56,7 @@
                             <strong>@booking.TotalPriceSnapshot.ToString("N2") @booking.Currency <small>total</small></strong>
                         </div>
                         <p>Departure: @booking.StartAt.ToLocalTime().ToString("ddd, dd MMM yyyy, HH:mm") · @booking.ParticipantCount traveler@(booking.ParticipantCount == 1 ? "" : "s")</p>
+                        <p class="booking-traveler-contact"><strong>Booked by:</strong> @booking.TravelerName@if (!string.IsNullOrWhiteSpace(booking.TravelerEmail)) { <span> · <a href="mailto:@booking.TravelerEmail">@booking.TravelerEmail</a></span> }</p>
                         <p class="text-muted">Requested @booking.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm") · Price snapshot @booking.UnitPriceSnapshot.ToString("N2") @booking.Currency per traveler</p>
                         @if (booking.StatusLabel == "Pending")
                         {

@@ -1,0 +1,45 @@
+@model ExploreEgypt.Mvc.Models.Companies.CompanyDetailsViewModel
+
+@{
+    ViewData["Title"] = "Company application status";
+    var isApproved = Model.VerificationStatusLabel == "Approved";
+}
+
+<section class="company-status-panel">
+    <p class="eyebrow eyebrow-dark">Company application</p>
+    @if (Model.CompanyId == Guid.Empty)
+    {
+        <h1>No application found</h1>
+        <p>Start an application to submit your company details and registration documents.</p>
+        <a asp-action="Apply" class="btn btn-terracotta">Partner with us</a>
+    }
+    else
+    {
+        <span class="company-status-badge status-@Model.VerificationStatusLabel.ToLowerInvariant()">@Model.VerificationStatusLabel</span>
+        <h1>@Model.Name</h1>
+        <p class="application-id-line">Application ID: <code>@Model.CompanyId</code> <span>Share this ID with the administrator to review the application in the current demo.</span></p>
+        <p>
+            @if (isApproved)
+            {
+                <span>Your company is approved. Open the company workspace to manage tours and departures.</span>
+            }
+            else if (Model.VerificationStatusLabel == "Rejected")
+            {
+                <span>The application was rejected. Contact the project administrator for next steps.</span>
+            }
+            else
+            {
+                <span>Your documents are waiting for administrator review. Company tools will become available after approval.</span>
+            }
+        </p>
+        @if (isApproved && User.IsInRole("Company"))
+        {
+            <a asp-action="Workspace" class="btn btn-terracotta">Open company workspace</a>
+        }
+        else if (isApproved)
+        {
+            <p class="company-role-refresh">Your approval is recorded. Sign out and sign in again to refresh your company access.</p>
+            <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit" class="btn btn-terracotta">Sign out</button></form>
+        }
+    }
+</section>

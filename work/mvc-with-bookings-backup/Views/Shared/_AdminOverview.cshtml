@@ -1,0 +1,66 @@
+@model ExploreEgypt.Mvc.Models.Admin.AdminOverviewViewModel
+
+<section class="admin-overview" aria-label="Administration overview">
+    <div class="admin-overview-heading"><div><p class="eyebrow eyebrow-dark">Administration</p><h2>Project overview</h2></div><a asp-controller="Admin" asp-action="Companies" class="btn btn-outline-ink">Open management</a></div>
+    <div class="admin-metrics-grid">
+        <a asp-controller="Admin" asp-action="Companies" asp-route-status="Pending" class="admin-metric-card metric-attention"><span>Companies to review</span><strong>@Model.PendingCompanyCount</strong></a>
+        <a asp-controller="Admin" asp-action="Companies" class="admin-metric-card"><span>Registered companies</span><strong>@Model.CompanyCount</strong></a>
+        <a asp-controller="Admin" asp-action="Tours" class="admin-metric-card"><span>All tours</span><strong>@Model.TourCount</strong></a>
+        <a asp-controller="Admin" asp-action="Tours" asp-route-publication="published" class="admin-metric-card"><span>Published tours</span><strong>@Model.PublishedTourCount</strong></a>
+        <a asp-controller="Admin" asp-action="Tours" asp-route-publication="unpublished" class="admin-metric-card"><span>Unpublished tours</span><strong>@Model.UnpublishedTourCount</strong></a>
+        <a asp-controller="Admin" asp-action="Places" asp-route-publication="published" class="admin-metric-card"><span>Published places</span><strong>@Model.PublishedPlaceCount</strong></a>
+        <a asp-controller="Admin" asp-action="Places" asp-route-publication="unpublished" class="admin-metric-card"><span>Unpublished places</span><strong>@Model.UnpublishedPlaceCount</strong></a>
+        <article class="admin-metric-card"><span>Registered travelers</span><strong>@Model.TravelerCount</strong></article>
+    </div>
+
+    <div class="admin-recent-grid">
+        <section class="admin-recent-panel">
+            <div class="admin-overview-heading"><h3>Recently registered companies</h3><a asp-controller="Admin" asp-action="Companies">View all</a></div>
+            @if (Model.RecentCompanies.Count == 0)
+            {
+                <p class="text-muted mb-0">No companies are registered yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Company</th><th>Status</th><th>Tours</th><th></th></tr></thead><tbody>
+                @foreach (var company in Model.RecentCompanies)
+                {
+                    <tr><td>@company.Name</td><td><span class="company-status-badge status-@company.StatusLabel.ToLowerInvariant()">@company.StatusLabel</span></td><td>@company.TourCount</td><td><a asp-controller="Admin" asp-action="CompanyApplications" asp-route-companyId="@company.CompanyId">Details</a></td></tr>
+                }
+                </tbody></table></div>
+            }
+        </section>
+        <section class="admin-recent-panel">
+            <div class="admin-overview-heading"><h3>Tour catalog</h3><a asp-controller="Admin" asp-action="Tours">View all</a></div>
+            @if (Model.RecentTours.Count == 0)
+            {
+                <p class="text-muted mb-0">No tours are registered yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Tour</th><th>Company</th><th>State</th></tr></thead><tbody>
+                @foreach (var tour in Model.RecentTours)
+                {
+                    <tr><td>@tour.Title</td><td>@tour.CompanyName</td><td>@(tour.IsPublished ? "Published" : "Draft")</td></tr>
+                }
+                </tbody></table></div>
+            }
+        </section>
+        <section class="admin-recent-panel">
+            <div class="admin-overview-heading"><h3>Recently published places</h3><a asp-controller="Admin" asp-action="Places" asp-route-publication="published">View all</a></div>
+            @if (Model.RecentlyPublishedPlaces.Count == 0)
+            {
+                <p class="text-muted mb-0">No publication dates have been recorded yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Place</th><th>Governorate</th><th>Category</th><th>Published</th></tr></thead><tbody>
+                @foreach (var place in Model.RecentlyPublishedPlaces)
+                {
+                    <tr><td>@place.Name</td><td>@place.GovernorateName</td><td>@place.CategoryName</td><td>@place.PublishedAt?.ToLocalTime().ToString("dd MMM yyyy")</td></tr>
+                }
+                </tbody></table></div>
+            }
+        </section>
+    </div>
+</section>

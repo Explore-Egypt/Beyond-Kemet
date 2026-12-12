@@ -1,0 +1,54 @@
+@model ExploreEgypt.Mvc.Models.Companies.CompanyApplicationViewModel
+
+@{
+    ViewData["Title"] = "Partner with us";
+}
+
+<section class="company-apply-shell">
+    <div class="company-apply-intro">
+        <p class="eyebrow">Grow with Beyond Kemet</p>
+        <h1>Bring your journeys to travelers.</h1>
+        <p>Submit your company information and required documents. An administrator will review your application before company tools are enabled.</p>
+        <ol class="company-steps">
+            <li><strong>Apply</strong><span>Share your license details and documents.</span></li>
+            <li><strong>Review</strong><span>Your application stays pending while it is checked.</span></li>
+            <li><strong>Start publishing</strong><span>After approval, manage tours and departures from your workspace.</span></li>
+        </ol>
+    </div>
+    <div class="company-apply-form">
+        <h2>Company application</h2>
+        @if (TempData["CompanyNotice"] is string notice)
+        {
+            <div class="alert alert-success" role="status">@notice</div>
+        }
+        <form asp-action="Apply" method="post" enctype="multipart/form-data" class="auth-form">
+            <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+            <div class="form-field">
+                <label asp-for="Name"></label>
+                <input asp-for="Name" class="form-control" autocomplete="organization" />
+                <span asp-validation-for="Name" class="field-error"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="LicenseNumber"></label>
+                <input asp-for="LicenseNumber" class="form-control" />
+                <span asp-validation-for="LicenseNumber" class="field-error"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="TourismLicense"></label>
+                <input asp-for="TourismLicense" type="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png" />
+                <span asp-validation-for="TourismLicense" class="field-error"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="CommercialRegistration"></label>
+                <input asp-for="CommercialRegistration" type="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png" />
+                <span asp-validation-for="CommercialRegistration" class="field-error"></span>
+            </div>
+            <p class="field-hint">Each document must be a PDF, JPG, JPEG, or PNG file no larger than 5 MB.</p>
+            <button type="submit" class="btn btn-terracotta">Submit for review</button>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
