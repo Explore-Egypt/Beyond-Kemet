@@ -10,6 +10,8 @@ public sealed class BookingViewModel
     public Guid TourId { get; init; }
     public Guid DepartureId { get; init; }
     public string TourTitle { get; init; } = string.Empty;
+    public string TravelerName { get; init; } = string.Empty;
+    public string TravelerEmail { get; init; } = string.Empty;
     public DateTime StartAt { get; init; }
     public DateTime EndAt { get; init; }
     public int ParticipantCount { get; init; }
