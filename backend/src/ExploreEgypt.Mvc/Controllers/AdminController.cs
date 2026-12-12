@@ -10,9 +10,14 @@ namespace ExploreEgypt.Mvc.Controllers;
 public sealed class AdminController : Controller
 {
     private readonly IAdminApiClient _adminApiClient;
+    private readonly IPlacesApiClient _placesApiClient;
 
     /// <summary>Creates the administrator controller.</summary>
-    public AdminController(IAdminApiClient adminApiClient) => _adminApiClient = adminApiClient;
+    public AdminController(IAdminApiClient adminApiClient, IPlacesApiClient placesApiClient)
+    {
+        _adminApiClient = adminApiClient;
+        _placesApiClient = placesApiClient;
+    }
 
     /// <summary>Lists all registered companies and their review states.</summary>
     [HttpGet]
@@ -87,6 +92,150 @@ public sealed class AdminController : Controller
         catch (HttpRequestException exception)
         {
             return View("PlacesUnavailable", exception.Message);
+        }
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> CreatePlace(CancellationToken cancellationToken)
+    {
+        var model = new AdminPlaceFormViewModel();
+        await LoadPlaceOptionsAsync(model, cancellationToken);
+        return View("PlaceForm", model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreatePlace(AdminPlaceFormViewModel model, CancellationToken cancellationToken)
+    {
+        await LoadPlaceOptionsAsync(model, cancellationToken);
+        if (!ModelState.IsValid) return View("PlaceForm", model);
+        try
+        {
+            var id = await _adminApiClient.CreatePlaceAsync(model, cancellationToken);
+            TempData["AdminNotice"] = "Place created as a draft. Review it and publish when it is ready.";
+            return RedirectToAction(nameof(EditPlace), new { id });
+        }
+        catch (HttpRequestException exception)
+        {
+            ModelState.AddModelError(string.Empty, exception.Message);
+            return View("PlaceForm", model);
+        }
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> EditPlace(Guid id, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var model = await _adminApiClient.GetPlaceDetailsAsync(id, cancellationToken);
+            if (model is null) return NotFound();
+            await LoadPlaceOptionsAsync(model, cancellationToken);
+            model.Notice = TempData["AdminNotice"] as string;
+            return View("PlaceForm", model);
+        }
+        catch (HttpRequestException exception)
+        {
+            return View("PlacesUnavailable", exception.Message);
+        }
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditPlace(AdminPlaceFormViewModel model, CancellationToken cancellationToken)
+    {
+        await LoadPlaceOptionsAsync(model, cancellationToken);
+        if (!ModelState.IsValid) return View("PlaceForm", model);
+        try
+        {
+            await _adminApiClient.UpdatePlaceAsync(model, cancellationToken);
+            TempData["AdminNotice"] = "Place details saved.";
+            return RedirectToAction(nameof(EditPlace), new { id = model.PlaceId });
+        }
+        catch (HttpRequestException exception)
+        {
+            ModelState.AddModelError(string.Empty, exception.Message);
+            return View("PlaceForm", model);
+        }
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddPlaceImage(Guid placeId, string? imageUrl, string? altText, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(imageUrl) || !Uri.TryCreate(imageUrl, UriKind.Absolute, out var imageUri) ||
+            (imageUri.Scheme != Uri.UriSchemeHttp && imageUri.Scheme != Uri.UriSchemeHttps))
+        {
+            TempData["AdminNotice"] = "Enter a valid public image URL (http or https).";
+            return RedirectToAction(nameof(EditPlace), new { id = placeId });
+        }
+
+        try
+        {
+            await _adminApiClient.AddPlaceImageAsync(placeId, imageUrl, altText ?? string.Empty, cancellationToken);
+            TempData["AdminNotice"] = "Additional image added to the place gallery.";
+        }
+        catch (HttpRequestException exception) { TempData["AdminNotice"] = exception.Message; }
+        return RedirectToAction(nameof(EditPlace), new { id = placeId });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetPrimaryPlaceImage(Guid placeId, Guid imageId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var place = await _adminApiClient.GetPlaceDetailsAsync(placeId, cancellationToken);
+            var image = place?.Images.FirstOrDefault(item => item.PlaceImageId == imageId);
+            if (image is null) return NotFound();
+            await _adminApiClient.SetPrimaryPlaceImageAsync(placeId, image, cancellationToken);
+            TempData["AdminNotice"] = "Primary image updated.";
+        }
+        catch (HttpRequestException exception) { TempData["AdminNotice"] = exception.Message; }
+        return RedirectToAction(nameof(EditPlace), new { id = placeId });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeletePlaceImage(Guid placeId, Guid imageId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _adminApiClient.DeletePlaceImageAsync(placeId, imageId, cancellationToken);
+            TempData["AdminNotice"] = "Image removed from the place gallery.";
+        }
+        catch (HttpRequestException exception) { TempData["AdminNotice"] = exception.Message; }
+        return RedirectToAction(nameof(EditPlace), new { id = placeId });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeletePlace(Guid placeId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _adminApiClient.DeletePlaceAsync(placeId, cancellationToken);
+            TempData["AdminNotice"] = "Place deleted.";
+        }
+        catch (HttpRequestException exception)
+        {
+            TempData["AdminNotice"] = exception.StatusCode == System.Net.HttpStatusCode.Conflict
+                ? "This place is linked to a tour, review, favorite, or saved itinerary. It cannot be deleted; hide it from the public catalog instead."
+                : exception.Message;
+        }
+        return RedirectToAction(nameof(Places));
+    }
+
+    private async Task LoadPlaceOptionsAsync(AdminPlaceFormViewModel model, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var options = await _placesApiClient.GetCatalogFiltersAsync(cancellationToken);
+            model.Governorates = options.Governorates;
+            model.Categories = options.Categories;
+        }
+        catch (HttpRequestException)
+        {
+            ModelState.AddModelError(string.Empty, "Governorate and category options could not be loaded. Start the API and try again.");
         }
     }
 
