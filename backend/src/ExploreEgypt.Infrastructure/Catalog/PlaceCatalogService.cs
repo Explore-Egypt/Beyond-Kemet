@@ -710,33 +710,23 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
     }
 
     /// <summary>Attaches an image URL to a place and maintains its primary-image rule.</summary>
-    /// <param name="placeId">Identifier of the place receiving the image.</param>
-    /// <param name="request">Image URL, accessibility text, and display settings.</param>
+    /// <param name="placeId">Identifier of the place that owns the image.</param>
+    /// <param name="request">The image URL, alternative text, and display metadata.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns>The created image, or <see langword="null"/> if the place does not exist.</returns>
-    public async Task<AddPlaceImageResponse?> AddPlaceImageAsync(
+    /// <returns>The created image, or a failure result if the place does not exist.</returns>
+    public async Task<Result<AddPlaceImageResponse>> AddPlaceImageAsync(
         Guid placeId,
         AddPlaceImageRequest request,
         CancellationToken cancellationToken = default)
     {
         var placeExists = await _dbContext.Places
-            .AnyAsync(place => place.PlaceId == placeId, cancellationToken);
+            .AnyAsync(item => item.PlaceId == placeId, cancellationToken);
 
         if (!placeExists)
         {
-            return null;
-        }
-
-        await using var transaction = await _dbContext.Database
-            .BeginTransactionAsync(cancellationToken);
-
-        if (request.IsPrimary)
-        {
-            await _dbContext.PlaceImages
-                .Where(image => image.PlaceId == placeId && image.IsPrimary)
-                .ExecuteUpdateAsync(
-                    setters => setters.SetProperty(image => image.IsPrimary, false),
-                    cancellationToken);
+            return Result<AddPlaceImageResponse>.Failure(
+                "Place not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         var image = new PlaceImage
@@ -749,39 +739,57 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
             DisplayOrder = request.DisplayOrder
         };
 
+        await using var transaction = await _dbContext.Database
+            .BeginTransactionAsync(cancellationToken);
+
+        if (request.IsPrimary)
+        {
+            await _dbContext.PlaceImages
+                .Where(item => item.PlaceId == placeId && item.IsPrimary)
+                .ExecuteUpdateAsync(
+                    update => update.SetProperty(item => item.IsPrimary, false),
+                    cancellationToken);
+        }
+
         _dbContext.PlaceImages.Add(image);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
+
         await transaction.CommitAsync(cancellationToken);
 
-        return new AddPlaceImageResponse
-        {
-            PlaceImageId = image.PlaceImageId,
-            PlaceId = image.PlaceId,
-            ImageUrl = image.ImageUrl,
-            AltText = image.AltText,
-            IsPrimary = image.IsPrimary,
-            DisplayOrder = image.DisplayOrder
-        };
+        return Result<AddPlaceImageResponse>.Success(
+            new AddPlaceImageResponse
+            {
+                PlaceImageId = image.PlaceImageId,
+                PlaceId = image.PlaceId,
+                ImageUrl = image.ImageUrl,
+                AltText = image.AltText,
+                IsPrimary = image.IsPrimary,
+                DisplayOrder = image.DisplayOrder
+            },
+            "Place image added successfully.");
     }
 
-    /// <summary>Updates an image and maintains the place's single-primary-image rule.</summary>
+    /// <summary>Updates an image attached to a place.</summary>
     /// <param name="placeId">Identifier of the place that owns the image.</param>
     /// <param name="placeImageId">Identifier of the image to update.</param>
-    /// <param name="request">Replacement image URL and display settings.</param>
+    /// <param name="request">Replacement image URL, alternative text, and display metadata.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The outcome of the update operation.</returns>
-    public async Task<UpdatePlaceImageStatus> UpdatePlaceImageAsync(
+    public async Task<Result<bool>> UpdatePlaceImageAsync(
         Guid placeId,
         Guid placeImageId,
         UpdatePlaceImageRequest request,
         CancellationToken cancellationToken = default)
     {
         var placeExists = await _dbContext.Places
-            .AnyAsync(place => place.PlaceId == placeId, cancellationToken);
+            .AnyAsync(item => item.PlaceId == placeId, cancellationToken);
 
         if (!placeExists)
         {
-            return UpdatePlaceImageStatus.PlaceNotFound;
+            return Result<bool>.Failure(
+                "Place not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         var image = await _dbContext.PlaceImages
@@ -791,7 +799,9 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
         if (image is null)
         {
-            return UpdatePlaceImageStatus.ImageNotFound;
+            return Result<bool>.Failure(
+                "Place image not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
         await using var transaction = await _dbContext.Database
@@ -804,7 +814,7 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
                     item.PlaceImageId != placeImageId &&
                     item.IsPrimary)
                 .ExecuteUpdateAsync(
-                    setters => setters.SetProperty(item => item.IsPrimary, false),
+                    update => update.SetProperty(item => item.IsPrimary, false),
                     cancellationToken);
         }
 
@@ -814,17 +824,18 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
         image.DisplayOrder = request.DisplayOrder;
 
         await _dbContext.SaveChangesAsync(cancellationToken);
+
         await transaction.CommitAsync(cancellationToken);
 
-        return UpdatePlaceImageStatus.Updated;
+        return Result<bool>.Success(true, "Place image updated successfully.");
     }
 
-    /// <summary>Deletes an image and promotes the next image if the primary was removed.</summary>
+    /// <summary>Deletes an image attached to a place.</summary>
     /// <param name="placeId">Identifier of the place that owns the image.</param>
     /// <param name="placeImageId">Identifier of the image to delete.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns><see langword="true"/> if the image was deleted; otherwise, <see langword="false"/>.</returns>
-    public async Task<bool> DeletePlaceImageAsync(
+    /// <returns>The outcome of the delete operation.</returns>
+    public async Task<Result<bool>> DeletePlaceImageAsync(
         Guid placeId,
         Guid placeImageId,
         CancellationToken cancellationToken = default)
@@ -836,13 +847,14 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
 
         if (image is null)
         {
-            return false;
+            return Result<bool>.Failure(
+                "Place image not found.",
+                errorCode: ResultErrorCode.NotFound);
         }
 
-        var replacementPrimary = image.IsPrimary
+        var replacementPrimaryImage = image.IsPrimary
             ? await _dbContext.PlaceImages
-                .Where(item => item.PlaceId == placeId &&
-                    item.PlaceImageId != placeImageId)
+                .Where(item => item.PlaceId == placeId && item.PlaceImageId != placeImageId)
                 .OrderBy(item => item.DisplayOrder)
                 .ThenBy(item => item.PlaceImageId)
                 .FirstOrDefaultAsync(cancellationToken)
@@ -852,18 +864,19 @@ public sealed class PlaceCatalogService : IPlaceCatalogService
             .BeginTransactionAsync(cancellationToken);
 
         _dbContext.PlaceImages.Remove(image);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        if (replacementPrimary is not null)
+        if (replacementPrimaryImage is not null)
         {
-            replacementPrimary.IsPrimary = true;
+            replacementPrimaryImage.IsPrimary = true;
+
             await _dbContext.SaveChangesAsync(cancellationToken);
         }
 
         await transaction.CommitAsync(cancellationToken);
 
-        return true;
+        return Result<bool>.Success(true, "Place image deleted successfully.");
     }
-
 
 }

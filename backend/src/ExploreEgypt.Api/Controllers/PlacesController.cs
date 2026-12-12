@@ -195,11 +195,11 @@ public sealed class PlacesController : ApiControllerBase
 
         return HandleResult(result);
     }
-    
 
-    /// <summary>Attaches an image URL to a place. Administrator access is required.</summary>
-    /// <param name="placeId">Identifier of the place receiving the image.</param>
-    /// <param name="request">Image URL and display settings.</param>
+
+    /// <summary>Adds an image URL to an existing place.</summary>
+    /// <param name="placeId">Identifier of the place that owns the image.</param>
+    /// <param name="request">The image URL, alternative text, and display metadata.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
     /// <returns>The created image, or 404 if the place does not exist.</returns>
     [HttpPost("{placeId:guid}/images")]
@@ -209,22 +209,21 @@ public sealed class PlacesController : ApiControllerBase
         [FromBody] AddPlaceImageRequest request,
         CancellationToken cancellationToken)
     {
-        var image = await _placeCatalogService.AddPlaceImageAsync(
+        var result = await _placeCatalogService.AddPlaceImageAsync(
             placeId,
             request,
             cancellationToken);
 
-        return image is null
-            ? NotFound()
-            : StatusCode(StatusCodes.Status201Created, image);
+        return result.Succeeded
+            ? StatusCode(StatusCodes.Status201Created, result)
+            : HandleResult(result);
     }
-
-    /// <summary>Updates an image attached to a place. Administrator access is required.</summary>
+    /// <summary>Updates an image attached to a place.</summary>
     /// <param name="placeId">Identifier of the place that owns the image.</param>
     /// <param name="placeImageId">Identifier of the image to update.</param>
-    /// <param name="request">Replacement image URL and display settings.</param>
+    /// <param name="request">Replacement image information.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns>204 when updated, or 404 when the place or image is missing.</returns>
+    /// <returns>200 when updated, 404 when the place or image is missing.</returns>
     [HttpPut("{placeId:guid}/images/{placeImageId:guid}")]
     [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> UpdateImage(
@@ -239,20 +238,14 @@ public sealed class PlacesController : ApiControllerBase
             request,
             cancellationToken);
 
-        return result switch
-        {
-            UpdatePlaceImageStatus.Updated => NoContent(),
-            UpdatePlaceImageStatus.PlaceNotFound or
-                UpdatePlaceImageStatus.ImageNotFound => NotFound(),
-            _ => StatusCode(StatusCodes.Status500InternalServerError)
-        };
+        return HandleResult(result);
     }
 
-    /// <summary>Deletes an image attached to a place. Administrator access is required.</summary>
+    /// <summary>Deletes an image attached to a place.</summary>
     /// <param name="placeId">Identifier of the place that owns the image.</param>
     /// <param name="placeImageId">Identifier of the image to delete.</param>
     /// <param name="cancellationToken">Token used to cancel database operations.</param>
-    /// <returns>204 when deleted, or 404 if the image does not exist for this place.</returns>
+    /// <returns>200 when deleted, or 404 if the place or image does not exist.</returns>
     [HttpDelete("{placeId:guid}/images/{placeImageId:guid}")]
     [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> DeleteImage(
@@ -260,13 +253,12 @@ public sealed class PlacesController : ApiControllerBase
         Guid placeImageId,
         CancellationToken cancellationToken)
     {
-        var deleted = await _placeCatalogService.DeletePlaceImageAsync(
+        var result = await _placeCatalogService.DeletePlaceImageAsync(
             placeId,
             placeImageId,
             cancellationToken);
 
-        return deleted ? NoContent() : NotFound();
+        return HandleResult(result);
     }
-
 
 }
