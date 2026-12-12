@@ -174,6 +174,8 @@ public sealed class OpenRouterTravelPlannerProvider : IAiTravelPlannerProvider
             category = candidate.CategoryName,
             hiddenGem = candidate.IsHiddenGem,
             entryCostEgp = candidate.EntryCost,
+            latitude = candidate.Latitude,
+            longitude = candidate.Longitude,
             description = Shorten(candidate.Description, MaxDescriptionLength)
         }).ToList();
 
@@ -184,7 +186,9 @@ public sealed class OpenRouterTravelPlannerProvider : IAiTravelPlannerProvider
             "\"notes\": [string], \"items\": [{\"placeId\": string, " +
             "\"dayNumber\": number, \"itemOrder\": number, \"notes\": string}]}. " +
             $"Use dayNumber from 1 to {days}, put at most {maxPerDay} places in a " +
-            "day, never repeat a placeId, and copy every placeId exactly as it " +
+            "day, group geographically close places on the same day using their " +
+            "latitude and longitude, order each day to minimize travel distance, " +
+            "never repeat a placeId, and copy every placeId exactly as it " +
             "appears in the candidates. Keep the total entry cost inside the " +
             "budget when one is given. Write one short sentence per stop.";
 

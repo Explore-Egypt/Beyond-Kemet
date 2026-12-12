@@ -172,6 +172,26 @@ public class ItineraryItemDto
 
     /// <summary>Gets or sets the currently active entry cost of the place.</summary>
     public decimal EntryCost { get; set; }
+
+    /// <summary>Published places within practical visiting distance of this stop.</summary>
+    public List<NearbyItineraryPlaceDto> NearbyPlaces { get; set; } = new();
+}
+
+/// <summary>A nearby published place that could be added to the same itinerary day.</summary>
+public class NearbyItineraryPlaceDto
+{
+    /// <summary>Identifier of the suggested place.</summary>
+    public Guid PlaceId { get; set; }
+    /// <summary>Name of the suggested place.</summary>
+    public string PlaceName { get; set; } = string.Empty;
+    /// <summary>Governorate of the suggested place.</summary>
+    public string GovernorateName { get; set; } = string.Empty;
+    /// <summary>Category of the suggested place.</summary>
+    public string CategoryName { get; set; } = string.Empty;
+    /// <summary>Straight-line distance from the itinerary stop in kilometers.</summary>
+    public decimal DistanceKm { get; set; }
+    /// <summary>Current entry fee total in EGP.</summary>
+    public decimal EntryCost { get; set; }
 }
 
 /// <summary>Result of the generate endpoint: the saved plan plus how it was built.</summary>

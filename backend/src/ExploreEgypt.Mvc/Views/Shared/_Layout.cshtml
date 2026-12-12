@@ -34,6 +34,10 @@
                         </li>
                         @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Traveler") && !User.IsInRole("Company") && !User.IsInRole("Admin"))
                         {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Itineraries" asp-action="Index">My plans</a></li>
+                        }
+                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Traveler") && !User.IsInRole("Company") && !User.IsInRole("Admin"))
+                        {
                             <li class="nav-item"><a class="nav-link partner-nav-link" asp-controller="Company" asp-action="Apply">Partner with us</a></li>
                         }
                         @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Company"))
@@ -57,6 +61,9 @@
             </div>
         </nav>
     </header>
+    <div class="container site-container page-back-bar">
+        <button type="button" class="page-back-button" data-back-button data-fallback-url="/" aria-label="Go back to the previous page">← Back</button>
+    </div>
     <div class="container site-container">
         <main role="main" class="py-4">
             @RenderBody()

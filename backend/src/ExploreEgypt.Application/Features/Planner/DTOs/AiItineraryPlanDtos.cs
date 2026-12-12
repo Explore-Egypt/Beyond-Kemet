@@ -49,6 +49,12 @@ public class AiPlaceCandidate
 
     /// <summary>Gets or sets the sum of the currently active fees of the place, in EGP.</summary>
     public decimal EntryCost { get; set; }
+
+    /// <summary>Latitude used to group geographically close stops.</summary>
+    public decimal Latitude { get; set; }
+
+    /// <summary>Longitude used to group geographically close stops.</summary>
+    public decimal Longitude { get; set; }
 }
 
 /// <summary>A day-by-day plan produced by a planner.</summary>

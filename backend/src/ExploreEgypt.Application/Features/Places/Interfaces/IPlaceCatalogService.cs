@@ -106,6 +106,11 @@ public interface IPlaceCatalogService
         int pageSize,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Gets editable place details, including unpublished places, for an administrator.</summary>
+    Task<PlaceManagementDetailsResponse?> GetPlaceForManagementAsync(
+        Guid placeId,
+        CancellationToken cancellationToken = default);
+
     /// <summary>Gets the most recently published places with a tracked publication time.</summary>
     /// <param name="take">Maximum number of places to return.</param>
     /// <param name="cancellationToken">Token used to cancel the database query.</param>

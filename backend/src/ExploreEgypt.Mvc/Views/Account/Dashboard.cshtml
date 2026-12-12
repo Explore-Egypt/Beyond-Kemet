@@ -17,6 +17,7 @@
             {
                 <a asp-controller="Traveler" asp-action="Favorites"><span aria-hidden="true">♡</span>Favorites</a>
                 <a asp-controller="Traveler" asp-action="MyBookings"><span aria-hidden="true">▤</span>My bookings</a>
+                <a asp-controller="Itineraries" asp-action="Index"><span aria-hidden="true">✧</span>My trip plans</a>
                 <a asp-controller="Company" asp-action="Apply"><span aria-hidden="true">♙</span>Partner with us</a>
             }
             @if (Model.IsCompany)
@@ -57,6 +58,7 @@
                 <article><span>Confirmed upcoming trips</span><strong>@(ViewData["TravelerBookingsUnavailable"] is true ? "—" : Model.Bookings.Count(item => item.StatusLabel == "Confirmed" && item.EndAt > DateTime.UtcNow).ToString())</strong></article>
                 <article><span>Completed trips</span><strong>@(ViewData["TravelerBookingsUnavailable"] is true ? "—" : Model.Bookings.Count(item => item.StatusLabel == "Confirmed" && item.EndAt <= DateTime.UtcNow).ToString())</strong></article>
             </div>
+            <div class="itinerary-dashboard-cta"><div><p class="eyebrow eyebrow-dark">Plan your next journey</p><h2>Turn places into a day-by-day trip</h2><p>Set your travel length, area, and entry-fee budget to create a saved itinerary.</p></div><a asp-controller="Itineraries" asp-action="Generate" class="btn btn-terracotta">Create a trip plan</a></div>
             <section class="dashboard-bookings" aria-labelledby="dashboard-bookings-heading">
                 <div class="section-heading"><div><p class="eyebrow eyebrow-dark">Your trips</p><h2 id="dashboard-bookings-heading">Recent bookings</h2></div><a asp-controller="Traveler" asp-action="MyBookings" class="btn btn-outline-ink">All my bookings</a></div>
                 @if (ViewData["TravelerBookingsUnavailable"] is true)
