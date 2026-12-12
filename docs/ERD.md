@@ -334,4 +334,4 @@ In Development the API seeds reference data on startup (`CatalogReferenceDataSee
 
 ## Additional diagram
 
-`docs/diagrams/erd-logical-model.svg` (and its PNG preview) is the logical-model diagram produced during system analysis. It was drawn before `CompanyReviews` and `CompanyDocuments` were added, so it covers 19 of the 20 domain entities; the Mermaid diagram above is the current model.
+`docs/diagrams/erd-logical-model.svg` is the logical-model diagram produced during system analysis. It was drawn before `CompanyReviews` and `CompanyDocuments` were added, so it covers 19 of the 20 domain entities; the Mermaid diagram above is the current model.
