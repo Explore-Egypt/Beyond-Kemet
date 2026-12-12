@@ -1,4 +1,4 @@
-﻿
+
 using ExploreEgypt.Application.Features.Companies.DTOs;
 using ExploreEgypt.Application.Features.Companies.Interfaces;
 using ExploreEgypt.Domain.Entities.Booking;
@@ -752,7 +752,7 @@ public class CompanyService : ICompanyService
         return offers;
     }
 
-    public async Task<DataResult<List<PlaceTourDto>>> GetAvailableToursForPlaceAsync(
+    public async Task<Result<List<PlaceTourDto>>> GetAvailableToursForPlaceAsync(
         Guid placeId,
         CancellationToken cancellationToken = default)
     {
@@ -784,7 +784,7 @@ public class CompanyService : ICompanyService
             .OrderBy(departure => departure.StartAt)
             .ToListAsync(cancellationToken);
 
-        return DataResult<List<PlaceTourDto>>.Success(departures);
+        return Result<List<PlaceTourDto>>.Success(departures);
     }
 
     public async Task<Result<TourDto>> GetTourByIdAsync(
@@ -1251,8 +1251,9 @@ public class CompanyService : ICompanyService
 
         if (request.Capacity < confirmedParticipants)
         {
-            return OperationResult.Failure(
-                $"Capacity cannot be lower than the {confirmedParticipants} already confirmed traveler(s).");
+            return Result<bool>.Failure(
+                $"Capacity cannot be lower than the {confirmedParticipants} already confirmed traveler(s).",
+                errorCode: ResultErrorCode.Conflict);
         }
 
         departure.StartAt = request.StartAt;
@@ -1303,7 +1304,7 @@ public class CompanyService : ICompanyService
 
         await _context.SaveChangesAsync(cancellationToken);
 
-        return Result<bool>.Success(true, "Departure cancelled successfully.");
+        return Result<bool>.Success(true, "Departure and its pending or confirmed bookings were cancelled successfully.");
     }
     // =========================
     // Private Helpers
