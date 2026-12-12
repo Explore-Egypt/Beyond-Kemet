@@ -3,22 +3,24 @@ using ExploreEgypt.Application.Features.Booking.Interfaces;
 using ExploreEgypt.Application.Features.Places.Interfaces;
 using ExploreEgypt.Application.Features.Planner.Interfaces;
 using ExploreEgypt.Application.Features.Companies.Interfaces;
+using ExploreEgypt.Application.Features.CompanyReviews.Interfaces;
+using ExploreEgypt.Application.Features.Facilities.Interfaces;
+using ExploreEgypt.Application.Features.Favorites.Interfaces;
+using ExploreEgypt.Application.Features.PlaceFees.Interfaces;
+using ExploreEgypt.Application.Features.PlaceReviews.Interfaces;
+using ExploreEgypt.Application.Features.Places.Interfaces;
 using ExploreEgypt.Application.Features.Users.Interfaces;
 using ExploreEgypt.Infrastructure.Catalog;
 using ExploreEgypt.Infrastructure.Features.Companies;
 using ExploreEgypt.Infrastructure.Features.Planner;
 using ExploreEgypt.Infrastructure.Identity;
 using ExploreEgypt.Infrastructure.Persistence;
+using ExploreEgypt.Infrastructure.Persistence.Interceptors;
+using ExploreEgypt.Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using ExploreEgypt.Application.Features.Facilities.Interfaces;
-using ExploreEgypt.Infrastructure.Services;
-using ExploreEgypt.Application.Features.PlaceFees.Interfaces;
-using ExploreEgypt.Application.Features.Favorites.Interfaces;
-using ExploreEgypt.Application.Features.PlaceReviews.Interfaces;
-using ExploreEgypt.Application.Features.CompanyReviews.Interfaces;
 
 namespace ExploreEgypt.Infrastructure;
 
@@ -37,8 +39,15 @@ public static class DependencyInjection
             ?? throw new InvalidOperationException(
                 "Database connection string 'DefaultConnection' was not found.");
 
-        services.AddDbContext<ExploreEgyptDbContext>(options =>
-            options.UseSqlServer(connectionString));
+        services.AddSingleton<SlowQueryInterceptor>();
+
+        services.AddDbContext<ExploreEgyptDbContext>((serviceProvider, options) =>
+        {
+            options.UseSqlServer(connectionString);
+
+            options.AddInterceptors(
+                serviceProvider.GetRequiredService<SlowQueryInterceptor>());
+        });
 
         services
             .AddIdentityCore<ApplicationUser>(options =>
