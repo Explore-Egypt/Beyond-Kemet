@@ -60,12 +60,11 @@ backend/
     ├── ExploreEgypt.Infrastructure # EF Core, Identity, services, seeders, migrations
     └── ExploreEgypt.Mvc            # MVC frontend (cookie auth, typed HttpClients)
 docs/
-├── Project-Documentation.pdf       # Full project documentation
-├── Presentation/                   # Defense presentation (PPTX)
+├── Presentation/                   # Slide outline of the defense presentation
 ├── Infographic/                    # One-slide project roadmap (HTML)
 ├── API.md                          # API and endpoint reference
 ├── ERD.md                          # Data model, constraints and migrations
-└── diagrams/                       # ERD logical model (SVG/PNG)
+└── diagrams/                       # ERD logical model (SVG)
 ```
 
 ## Prerequisites
@@ -152,11 +151,11 @@ Authentication endpoints keep their own `AuthResponse` shape.
 
 | Document | What it covers |
 | --- | --- |
-| [`docs/Project-Documentation.pdf`](docs/Project-Documentation.pdf) | The complete project documentation: idea and goals, technology choices, architecture, design patterns, domain model and database, API design, security, every feature, testing and setup. |
+| [Project documentation (PDF)](https://drive.google.com/file/d/16FV4lxWzfAQ1JrF7bkQ6r_4G93aQG7RW/view) | The complete project documentation: idea and goals, technology choices, architecture, design patterns, domain model and database, API design, security, every feature, testing and setup. Hosted on Google Drive, opens without signing in; external link, not stored in this repository. |
 | [`docs/API.md`](docs/API.md) | Endpoint reference for the 112 endpoints served by the API controllers, with routes, access rules and request bodies. |
 | [`docs/ERD.md`](docs/ERD.md) | Entity-relationship diagram, relationships, unique constraints and the migration list. |
 | [`docs/diagrams/erd-logical-model.svg`](docs/diagrams/erd-logical-model.svg) | ERD logical model diagram (design-time). |
-| [`docs/Presentation/`](docs/Presentation) | Defense presentation: idea, architecture, design patterns, implementation stages and results. |
+| [`docs/Presentation/OUTLINE.md`](docs/Presentation/OUTLINE.md) | Slide-by-slide outline of the defense presentation (text only; the PowerPoint file is not stored in this repository). |
 | [`docs/Infographic/`](docs/Infographic) | One-slide project roadmap infographic (open in a browser). |
 | Swagger / OpenAPI | Available at runtime at `/swagger` in Development. |
 
