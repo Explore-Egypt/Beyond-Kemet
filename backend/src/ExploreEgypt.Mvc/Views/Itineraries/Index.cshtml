@@ -1,0 +1,36 @@
+@model ExploreEgypt.Mvc.Models.Itineraries.ItineraryCatalogViewModel
+@{
+    ViewData["Title"] = "My trip plans";
+}
+
+<section class="detail-panel p-4 p-lg-5 mb-4 itinerary-intro">
+    <p class="eyebrow eyebrow-dark">Your personal travel planner</p>
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div><h1 class="section-title">My trip plans</h1><p class="text-muted mb-0">Create a day-by-day itinerary from published Egyptian destinations and keep your plans in one place.</p></div>
+        <a asp-action="Generate" class="btn btn-terracotta">Plan a trip</a>
+    </div>
+</section>
+
+@if (TempData["ItineraryNotice"] is string notice) { <div class="alert alert-success" role="status">@notice</div> }
+@if (TempData["ItineraryError"] is string error) { <div class="alert alert-warning" role="alert">@error</div> }
+
+@if (Model.IsApiUnavailable)
+{
+    <div class="empty-state"><h2>Your plans could not be loaded</h2><p>Check that the Explore Egypt API is running, then try again.</p></div>
+}
+else if (Model.Items.Count == 0)
+{
+    <div class="empty-state"><h2>No trip plans yet</h2><p>Choose your duration and budget to generate your first itinerary.</p><a asp-action="Generate" class="btn btn-terracotta">Create my first plan</a></div>
+}
+else
+{
+    <div class="itinerary-list">
+        @foreach (var item in Model.Items)
+        {
+            <article class="itinerary-summary-card">
+                <div><p class="eyebrow eyebrow-dark">@item.AreaPreference · @item.DurationDays days</p><h2>@item.Title</h2><p>@item.ItemCount stops · Estimated entry fees: <strong>@item.EstimatedEntryCost.ToString("N2") EGP</strong></p></div>
+                <a asp-action="Details" asp-route-id="@item.ItineraryId" class="btn btn-outline-ink">View plan</a>
+            </article>
+        }
+    </div>
+}
