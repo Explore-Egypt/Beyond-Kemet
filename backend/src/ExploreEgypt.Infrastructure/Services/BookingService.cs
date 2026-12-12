@@ -109,6 +109,12 @@ public class BookingService : IBookingService
             Status = booking.Status,
             CreatedAt = booking.CreatedAt
         };
+        var traveler = await _dbContext.Users.AsNoTracking()
+            .Where(user => user.Id == travelerId)
+            .Select(user => new { user.FullName, user.Email })
+            .FirstOrDefaultAsync(cancellationToken);
+        response.TravelerName = traveler?.FullName ?? string.Empty;
+        response.TravelerEmail = traveler?.Email ?? string.Empty;
 
         return Result<BookingResponse>.Success(
             response,
@@ -224,6 +230,12 @@ public class BookingService : IBookingService
             Status = booking.Status,
             CreatedAt = booking.CreatedAt
         };
+        var traveler = await _dbContext.Users.AsNoTracking()
+            .Where(user => user.Id == booking.TravelerId)
+            .Select(user => new { user.FullName, user.Email })
+            .FirstOrDefaultAsync(cancellationToken);
+        response.TravelerName = traveler?.FullName ?? string.Empty;
+        response.TravelerEmail = traveler?.Email ?? string.Empty;
 
         return Result<BookingResponse>.Success(
             response,
@@ -244,29 +256,28 @@ public class BookingService : IBookingService
         Guid travelerId,
         CancellationToken cancellationToken = default)
     {
-        var bookings = await _dbContext.Bookings
+        var responses = await _dbContext.Bookings
             .AsNoTracking()
             .Where(booking => booking.TravelerId == travelerId)
-            .Include(booking => booking.Departure)
-                .ThenInclude(departure => departure.Tour)
             .OrderByDescending(booking => booking.CreatedAt)
+            .Select(booking => new BookingResponse
+            {
+                BookingId = booking.BookingId,
+                TourId = booking.Departure.Tour.TourId,
+                DepartureId = booking.DepartureId,
+                TourTitle = booking.Departure.Tour.Title,
+                StartAt = booking.Departure.StartAt,
+                EndAt = booking.Departure.EndAt,
+                ParticipantCount = booking.ParticipantCount,
+                UnitPriceSnapshot = booking.UnitPriceSnapshot,
+                TotalPriceSnapshot = booking.TotalPriceSnapshot,
+                Currency = booking.Currency,
+                Status = booking.Status,
+                CreatedAt = booking.CreatedAt,
+                TravelerName = _dbContext.Users.Where(user => user.Id == booking.TravelerId).Select(user => user.FullName).FirstOrDefault() ?? string.Empty,
+                TravelerEmail = _dbContext.Users.Where(user => user.Id == booking.TravelerId).Select(user => user.Email).FirstOrDefault() ?? string.Empty
+            })
             .ToListAsync(cancellationToken);
-
-        var responses = bookings.Select(booking => new BookingResponse
-        {
-            BookingId = booking.BookingId,
-            TourId = booking.Departure.Tour.TourId,
-            DepartureId = booking.DepartureId,
-            TourTitle = booking.Departure.Tour.Title,
-            StartAt = booking.Departure.StartAt,
-            EndAt = booking.Departure.EndAt,
-            ParticipantCount = booking.ParticipantCount,
-            UnitPriceSnapshot = booking.UnitPriceSnapshot,
-            TotalPriceSnapshot = booking.TotalPriceSnapshot,
-            Currency = booking.Currency,
-            Status = booking.Status,
-            CreatedAt = booking.CreatedAt
-        }).ToList();
 
         return Result<IReadOnlyList<BookingResponse>>.Success(
             responses,
@@ -300,6 +311,8 @@ public class BookingService : IBookingService
                 TourId = booking.Departure.Tour.TourId,
                 DepartureId = booking.DepartureId,
                 TourTitle = booking.Departure.Tour.Title,
+                TravelerName = _dbContext.Users.Where(user => user.Id == booking.TravelerId).Select(user => user.FullName).FirstOrDefault() ?? string.Empty,
+                TravelerEmail = _dbContext.Users.Where(user => user.Id == booking.TravelerId).Select(user => user.Email).FirstOrDefault() ?? string.Empty,
                 StartAt = booking.Departure.StartAt,
                 EndAt = booking.Departure.EndAt,
                 ParticipantCount = booking.ParticipantCount,
@@ -378,6 +391,12 @@ public class BookingService : IBookingService
             Status = booking.Status,
             CreatedAt = booking.CreatedAt
         };
+        var traveler = await _dbContext.Users.AsNoTracking()
+            .Where(user => user.Id == booking.TravelerId)
+            .Select(user => new { user.FullName, user.Email })
+            .FirstOrDefaultAsync(cancellationToken);
+        response.TravelerName = traveler?.FullName ?? string.Empty;
+        response.TravelerEmail = traveler?.Email ?? string.Empty;
 
         return Result<BookingResponse>.Success(
             response,
