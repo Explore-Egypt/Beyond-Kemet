@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using System.Text.Json;
 using ExploreEgypt.Mvc.Models.Admin;
 
 namespace ExploreEgypt.Mvc.Services;
@@ -47,6 +48,160 @@ public sealed class AdminApiClient : IAdminApiClient
         using var request = new HttpRequestMessage(HttpMethod.Patch, $"api/places/{placeId}/{suffix}");
         using var response = await _httpClient.SendAsync(request, cancellationToken);
         response.EnsureSuccessStatusCode();
+    }
+
+    public async Task<AdminPlaceFormViewModel?> GetPlaceDetailsAsync(Guid placeId, CancellationToken cancellationToken)
+    {
+        using var response = await _httpClient.GetAsync($"api/places/management/{placeId}", cancellationToken);
+        if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
+        response.EnsureSuccessStatusCode();
+        var place = await response.Content.ReadFromJsonAsync<PlaceManagementDetailsApiResponse>(cancellationToken: cancellationToken);
+        if (place is null) return null;
+        var primary = place.Images.FirstOrDefault(image => image.IsPrimary) ?? place.Images.FirstOrDefault();
+        return new AdminPlaceFormViewModel
+        {
+            PlaceId = place.PlaceId,
+            GovernorateId = place.GovernorateId,
+            CategoryId = place.CategoryId,
+            Name = place.Name,
+            Description = place.Description,
+            Address = place.Address,
+            Latitude = place.Latitude,
+            Longitude = place.Longitude,
+            IsHiddenGem = place.IsHiddenGem,
+            IsPublished = place.IsPublished,
+            ImageUrl = primary?.ImageUrl,
+            ImageAltText = primary?.AltText ?? string.Empty,
+            PrimaryImageId = primary?.PlaceImageId,
+            Images = place.Images.OrderBy(image => image.DisplayOrder)
+                .Select(image => new AdminPlaceImageViewModel
+                {
+                    PlaceImageId = image.PlaceImageId,
+                    ImageUrl = image.ImageUrl,
+                    AltText = image.AltText,
+                    IsPrimary = image.IsPrimary,
+                    DisplayOrder = image.DisplayOrder
+                }).ToList()
+        };
+    }
+
+    public async Task<Guid> CreatePlaceAsync(AdminPlaceFormViewModel request, CancellationToken cancellationToken)
+    {
+        using var response = await _httpClient.PostAsJsonAsync("api/places", new
+        {
+            request.GovernorateId, request.CategoryId, request.Name, request.Description,
+            request.Address, request.Latitude, request.Longitude, request.IsHiddenGem
+        }, cancellationToken);
+        response.EnsureSuccessStatusCode();
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
+        var data = document.RootElement.TryGetProperty("data", out var envelopeData) ? envelopeData : document.RootElement;
+        var placeId = data.GetProperty("placeId").GetGuid();
+        await SavePrimaryImageAsync(placeId, request, cancellationToken);
+        return placeId;
+    }
+
+    public async Task UpdatePlaceAsync(AdminPlaceFormViewModel request, CancellationToken cancellationToken)
+    {
+        using var response = await _httpClient.PutAsJsonAsync($"api/places/{request.PlaceId}", new
+        {
+            request.GovernorateId, request.CategoryId, request.Name, request.Description,
+            request.Address, request.Latitude, request.Longitude, request.IsHiddenGem
+        }, cancellationToken);
+        response.EnsureSuccessStatusCode();
+        await SavePrimaryImageAsync(request.PlaceId, request, cancellationToken);
+    }
+
+    public async Task DeletePlaceAsync(Guid placeId, CancellationToken cancellationToken)
+    {
+        using var response = await _httpClient.DeleteAsync($"api/places/{placeId}", cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            throw new HttpRequestException(ReadApiError(body), null, response.StatusCode);
+        }
+    }
+
+    public async Task AddPlaceImageAsync(Guid placeId, string imageUrl, string altText, CancellationToken cancellationToken)
+    {
+        var displayOrder = (await GetPlaceDetailsAsync(placeId, cancellationToken))?.Images
+            .Select(image => image.DisplayOrder).DefaultIfEmpty(-1).Max() + 1 ?? 0;
+        using var response = await _httpClient.PostAsJsonAsync($"api/places/{placeId}/images", new
+        {
+            ImageUrl = imageUrl.Trim(), AltText = altText.Trim(), IsPrimary = false, DisplayOrder = displayOrder
+        }, cancellationToken);
+        response.EnsureSuccessStatusCode();
+    }
+
+    public async Task SetPrimaryPlaceImageAsync(Guid placeId, AdminPlaceImageViewModel image, CancellationToken cancellationToken)
+    {
+        using var response = await _httpClient.PutAsJsonAsync($"api/places/{placeId}/images/{image.PlaceImageId}", new
+        {
+            image.ImageUrl, image.AltText, IsPrimary = true, image.DisplayOrder
+        }, cancellationToken);
+        response.EnsureSuccessStatusCode();
+    }
+
+    public async Task DeletePlaceImageAsync(Guid placeId, Guid imageId, CancellationToken cancellationToken)
+    {
+        using var response = await _httpClient.DeleteAsync($"api/places/{placeId}/images/{imageId}", cancellationToken);
+        response.EnsureSuccessStatusCode();
+    }
+
+    private async Task SavePrimaryImageAsync(Guid placeId, AdminPlaceFormViewModel request, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(request.ImageUrl)) return;
+        if (request.PrimaryImageId is Guid imageId)
+        {
+            using var response = await _httpClient.PutAsJsonAsync($"api/places/{placeId}/images/{imageId}", new
+            {
+                ImageUrl = request.ImageUrl.Trim(), AltText = request.ImageAltText, IsPrimary = true, DisplayOrder = 0
+            }, cancellationToken);
+            response.EnsureSuccessStatusCode();
+            return;
+        }
+
+        using var createResponse = await _httpClient.PostAsJsonAsync($"api/places/{placeId}/images", new
+        {
+            ImageUrl = request.ImageUrl.Trim(), AltText = request.ImageAltText, IsPrimary = true, DisplayOrder = 0
+        }, cancellationToken);
+        createResponse.EnsureSuccessStatusCode();
+    }
+
+    private static string ReadApiError(string body)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            foreach (var property in new[] { "message", "detail", "title" })
+                if (document.RootElement.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String)
+                    return value.GetString() ?? "The place could not be deleted.";
+        }
+        catch (JsonException) { }
+        return string.IsNullOrWhiteSpace(body) ? "The place could not be deleted." : body;
+    }
+
+    private sealed class PlaceManagementDetailsApiResponse
+    {
+        public Guid PlaceId { get; init; }
+        public int GovernorateId { get; init; }
+        public int CategoryId { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public string Description { get; init; } = string.Empty;
+        public string Address { get; init; } = string.Empty;
+        public decimal Latitude { get; init; }
+        public decimal Longitude { get; init; }
+        public bool IsHiddenGem { get; init; }
+        public bool IsPublished { get; init; }
+        public List<PlaceManagementImageApiResponse> Images { get; init; } = [];
+    }
+
+    private sealed class PlaceManagementImageApiResponse
+    {
+        public Guid PlaceImageId { get; init; }
+        public string ImageUrl { get; init; } = string.Empty;
+        public string AltText { get; init; } = string.Empty;
+        public bool IsPrimary { get; init; }
+        public int DisplayOrder { get; init; }
     }
 
     /// <inheritdoc />
