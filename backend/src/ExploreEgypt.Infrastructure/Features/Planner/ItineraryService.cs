@@ -493,6 +493,8 @@ public class ItineraryService : IItineraryService
                 GovernorateName = p.Governorate.Name,
                 CategoryName = p.Category.Name,
                 IsHiddenGem = p.IsHiddenGem,
+                Latitude = p.Latitude,
+                Longitude = p.Longitude,
                 EntryCost = p.Fees
                     .Where(fee => fee.IsActive &&
                         (fee.ValidFrom == null || fee.ValidFrom <= now) &&
@@ -546,11 +548,73 @@ public class ItineraryService : IItineraryService
         if (itinerary is null)
             return null;
 
+        var includedPlaceIds = itinerary.Items.Select(item => item.PlaceId).ToHashSet();
+        var nearbyCandidates = await _context.Places
+            .AsNoTracking()
+            .Where(place => place.IsPublished && !includedPlaceIds.Contains(place.PlaceId))
+            .Select(place => new
+            {
+                place.PlaceId,
+                place.Name,
+                GovernorateName = place.Governorate.Name,
+                CategoryName = place.Category.Name,
+                place.Latitude,
+                place.Longitude,
+                EntryCost = place.Fees
+                    .Where(fee => fee.IsActive &&
+                        (fee.ValidFrom == null || fee.ValidFrom <= now) &&
+                        (fee.ValidTo == null || fee.ValidTo >= now))
+                    .Sum(fee => (decimal?)fee.Amount) ?? 0m
+            })
+            .ToListAsync(cancellationToken);
+
+        var itineraryCoordinates = await _context.Places.AsNoTracking()
+            .Where(place => includedPlaceIds.Contains(place.PlaceId))
+            .Select(place => new { place.PlaceId, place.Latitude, place.Longitude })
+            .ToDictionaryAsync(place => place.PlaceId, cancellationToken);
+
+        foreach (var item in itinerary.Items)
+        {
+            if (!itineraryCoordinates.TryGetValue(item.PlaceId, out var currentCoordinates)) continue;
+
+            item.NearbyPlaces = nearbyCandidates
+                .Select(place => new NearbyItineraryPlaceDto
+                {
+                    PlaceId = place.PlaceId,
+                    PlaceName = place.Name,
+                    GovernorateName = place.GovernorateName,
+                    CategoryName = place.CategoryName,
+                    DistanceKm = (decimal)DistanceKm(
+                        (double)currentCoordinates.Latitude,
+                        (double)currentCoordinates.Longitude,
+                        (double)place.Latitude,
+                        (double)place.Longitude),
+                    EntryCost = place.EntryCost
+                })
+                .Where(place => place.DistanceKm <= 50m)
+                .OrderBy(place => place.DistanceKm)
+                .Take(3)
+                .ToList();
+        }
+
         itinerary.EstimatedEntryCost =
             itinerary.Items.Sum(item => item.EntryCost);
 
         return itinerary;
     }
+
+    private static double DistanceKm(double latitude1, double longitude1, double latitude2, double longitude2)
+    {
+        const double earthRadiusKm = 6371d;
+        var latitudeDelta = DegreesToRadians(latitude2 - latitude1);
+        var longitudeDelta = DegreesToRadians(longitude2 - longitude1);
+        var a = Math.Pow(Math.Sin(latitudeDelta / 2), 2) +
+                Math.Cos(DegreesToRadians(latitude1)) * Math.Cos(DegreesToRadians(latitude2)) *
+                Math.Pow(Math.Sin(longitudeDelta / 2), 2);
+        return earthRadiusKm * 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+    }
+
+    private static double DegreesToRadians(double degrees) => degrees * Math.PI / 180d;
 
     // Re-checks a plan before it is saved: an AI provider may return places
     // that were not offered, duplicate places, or out-of-range days.
