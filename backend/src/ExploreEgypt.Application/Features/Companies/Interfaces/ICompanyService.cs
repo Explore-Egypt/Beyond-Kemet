@@ -1,4 +1,4 @@
-﻿
+
 using ExploreEgypt.Application.Features.Companies.DTOs;
 using ExploreEgypt.Application.Common.Results;
 using ExploreEgypt.Domain.Entities.Marketplace;
@@ -106,7 +106,7 @@ public interface ICompanyService
     /// <param name="placeId">Identifier of the place included as a tour stop.</param>
     /// <param name="cancellationToken">Token used to cancel the query.</param>
     /// <returns>Published tour departures that are open, upcoming, and have seats remaining.</returns>
-    Task<DataResult<List<PlaceTourDto>>> GetAvailableToursForPlaceAsync(
+    Task<Result<List<PlaceTourDto>>> GetAvailableToursForPlaceAsync(
         Guid placeId,
         CancellationToken cancellationToken = default);
 
@@ -134,69 +134,58 @@ public interface ICompanyService
         Guid tourId,
         bool isPublished,
         CancellationToken cancellationToken = default);
+    
+    Task<Result<List<TourStopDto>>> GetTourStopsAsync(
+    Guid tourId,
+    CancellationToken cancellationToken = default);
 
-    // Tour Stops
-    /// <summary>Retrieves the ordered place stops for a tour.</summary>
-    Task<DataResult<List<TourStopDto>>> GetTourStopsAsync(
-        Guid tourId,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>Adds a place as a stop on a tour.</summary>
-    Task<OperationResult> AddTourStopAsync(
+    Task<Result<bool>> AddTourStopAsync(
         Guid userId,
         Guid tourId,
         AddTourStopRequest request,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Updates a place stop on a tour.</summary>
-    Task<OperationResult> UpdateTourStopAsync(
+    Task<Result<bool>> UpdateTourStopAsync(
         Guid userId,
         Guid tourId,
         Guid stopId,
         UpdateTourStopRequest request,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Removes a place stop from a tour.</summary>
-    Task<OperationResult> RemoveTourStopAsync(
+    Task<Result<bool>> RemoveTourStopAsync(
         Guid userId,
         Guid tourId,
         Guid stopId,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Changes the order of a tour's place stops.</summary>
-    Task<OperationResult> ReorderTourStopsAsync(
+    Task<Result<bool>> ReorderTourStopsAsync(
         Guid userId,
         Guid tourId,
         ReorderTourStopsRequest request,
         CancellationToken cancellationToken = default);
-
     // Departures
     /// <summary>Creates a scheduled departure for a tour.</summary>
-    Task<DataResult<Guid>> CreateDepartureAsync(
-        Guid userId,
+    Task<Result<Guid>> CreateDepartureAsync(
+    Guid userId,
+    Guid tourId,
+    CreateDepartureRequest request,
+    CancellationToken cancellationToken = default);
+
+    Task<Result<List<DepartureDto>>> GetDeparturesAsync(
         Guid tourId,
-        CreateDepartureRequest request,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Retrieves the scheduled departures for a tour.</summary>
-    Task<DataResult<List<DepartureDto>>> GetDeparturesAsync(
-        Guid tourId,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>Retrieves a departure by its identifier.</summary>
-    Task<DataResult<DepartureDto>> GetDepartureByIdAsync(
+    Task<Result<DepartureDto>> GetDepartureByIdAsync(
         Guid departureId,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Updates a scheduled departure.</summary>
-    Task<OperationResult> UpdateDepartureAsync(
+    Task<Result<bool>> UpdateDepartureAsync(
         Guid userId,
         Guid departureId,
         UpdateDepartureRequest request,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Cancels a scheduled departure.</summary>
-    Task<OperationResult> CancelDepartureAsync(
+    Task<Result<bool>> CancelDepartureAsync(
         Guid userId,
         Guid departureId,
         CancellationToken cancellationToken = default);

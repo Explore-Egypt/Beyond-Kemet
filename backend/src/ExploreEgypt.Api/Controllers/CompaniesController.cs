@@ -25,10 +25,7 @@ public class CompaniesController : ApiControllerBase
 
     
 
-    private IActionResult HandleResult(OperationResult result)
-    {
-        return result.Succeeded ? Ok(result) : BadRequest(result);
-    }
+    
 
     // ==================== Companies ====================
 
@@ -368,7 +365,7 @@ public class CompaniesController : ApiControllerBase
             userId, request, cancellationToken);
 
         if (!result.Succeeded)
-            return BadRequest(result);
+            return HandleResult(result);
 
         return StatusCode(StatusCodes.Status201Created, result);
     }
@@ -384,7 +381,7 @@ public class CompaniesController : ApiControllerBase
         var result = await _companyService.GetMyToursAsync(
             userId, cancellationToken);
 
-        return result.Succeeded ? Ok(result.Data) : BadRequest(result);
+        return result.Succeeded ? Ok(result.Data) : HandleResult(result);
     }
 
     /// <summary>Retrieves published tours available to users.</summary>
@@ -396,7 +393,7 @@ public class CompaniesController : ApiControllerBase
         var result = await _companyService.GetPublishedToursAsync(
             cancellationToken);
 
-        return result.Succeeded ? Ok(result.Data) : BadRequest(result);
+        return result.Succeeded ? Ok(result.Data) : HandleResult(result);
     }
 
     /// <summary>Retrieves a tour by its identifier.</summary>
@@ -409,7 +406,7 @@ public class CompaniesController : ApiControllerBase
         var result = await _companyService.GetTourByIdAsync(
             tourId, cancellationToken);
 
-        return result.Succeeded ? Ok(result.Data) : NotFound(result);
+        return result.Succeeded ? Ok(result.Data) : HandleResult(result);
     }
 
     /// <summary>Updates tour.</summary>
@@ -476,7 +473,7 @@ public class CompaniesController : ApiControllerBase
         var result = await _companyService.GetTourStopsAsync(
             tourId, cancellationToken);
 
-        return result.Succeeded ? Ok(result.Data) : NotFound(result);
+        return result.Succeeded ? Ok(result.Data) : HandleResult(result);
     }
 
     /// <summary>Adds a place as a stop on a tour.</summary>
@@ -493,7 +490,7 @@ public class CompaniesController : ApiControllerBase
             userId, tourId, request, cancellationToken);
 
         if (!result.Succeeded)
-            return BadRequest(result);
+            return HandleResult(result);
 
         return StatusCode(StatusCodes.Status201Created, result);
     }
@@ -557,7 +554,7 @@ public class CompaniesController : ApiControllerBase
             userId, tourId, request, cancellationToken);
 
         if (!result.Succeeded)
-            return BadRequest(result);
+            return HandleResult(result);
 
         return StatusCode(StatusCodes.Status201Created, result);
     }
@@ -571,7 +568,7 @@ public class CompaniesController : ApiControllerBase
         var result = await _companyService.GetDeparturesAsync(
             tourId, cancellationToken);
 
-        return result.Succeeded ? Ok(result.Data) : NotFound(result);
+        return result.Succeeded ? Ok(result.Data) : HandleResult(result);
     }
 
     /// <summary>Retrieves a departure by its identifier.</summary>
