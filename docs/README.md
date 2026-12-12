@@ -4,7 +4,7 @@ Submission documents for the Beyond-Kemet (Explore Egypt) graduation project, DE
 
 | File | What it is |
 | --- | --- |
-| [Project documentation (PDF)](https://drive.google.com/file/d/16FV4lxWzfAQ1JrF7bkQ6r_4G93aQG7RW/view) | The full project documentation (22 pages): the problem and the idea, technology choices, architecture, design patterns and the alternatives not used, domain model and database, API design, authentication and security, every feature, testing and setup. Hosted on the author's Google Drive and opens without signing in; it is an external link, not a file stored in this repository. |
+| [`Beyond-Kemet Project Documentation.pdf`](Beyond-Kemet%20Project%20Documentation.pdf) | The full project documentation (22 pages): the problem and the idea, technology choices, architecture, design patterns and the alternatives not used, domain model and database, API design, authentication and security, every feature, testing and setup. |
 | [`API.md`](API.md) | API and endpoint reference: 112 endpoints, their routes, verbs, access rules and request bodies, plus the shared response shape and status-code contract. |
 | [`ERD.md`](ERD.md) | Data model: entity-relationship diagram, table list, relationships with delete behaviour, unique constraints, check constraints and the migration list. |
 | [`diagrams/erd-logical-model.svg`](diagrams/erd-logical-model.svg) | ERD logical model (design-time diagram, from the system-analysis phase). |
