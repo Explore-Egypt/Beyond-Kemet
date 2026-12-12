@@ -89,6 +89,15 @@ public sealed class PlacesController : ApiControllerBase
         return Ok(result);
     }
 
+    /// <summary>Gets editable details for a place, including drafts.</summary>
+    [HttpGet("management/{placeId:guid}")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> GetManagementDetails(Guid placeId, CancellationToken cancellationToken)
+    {
+        var place = await _placeCatalogService.GetPlaceForManagementAsync(placeId, cancellationToken);
+        return place is null ? NotFound() : Ok(place);
+    }
+
     /// <summary>Gets the most recently published places for the administrator dashboard.</summary>
     /// <param name="take">Maximum number of places to return, capped at 20.</param>
     /// <param name="cancellationToken">Token used to cancel the database query.</param>
