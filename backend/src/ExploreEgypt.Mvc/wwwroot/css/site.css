@@ -1418,6 +1418,156 @@ body {
   border-color: var(--egypt-stone);
 }
 
+.about-page { display: grid; gap: clamp(2rem, 5vw, 4rem); padding-bottom: 2rem; }
+.about-hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(220px, .65fr); align-items: center; gap: 2rem; min-height: 390px; padding: clamp(2rem, 6vw, 5rem); overflow: hidden; position: relative; border-radius: 1.4rem; color: #fffdf8; background: radial-gradient(circle at 82% 30%, rgb(201 161 93 / 23%), transparent 28%), linear-gradient(120deg, #1d302d, #493126 78%); box-shadow: 0 22px 55px rgb(42 27 21 / 15%); }
+.about-hero h1 { max-width: 760px; margin: .8rem 0 1rem; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.5rem, 6vw, 5rem); line-height: 1.02; }
+.about-hero .eyebrow { color: #e8c77e; }
+.about-hero-lead { max-width: 700px; color: rgb(255 253 248 / 84%); font-size: clamp(1rem, 1.6vw, 1.2rem); line-height: 1.75; }
+.about-hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.6rem; }
+.about-hero-emblem { display: grid; justify-items: center; gap: .6rem; color: #e8c77e; text-align: center; }
+.about-hero-emblem span { font-size: clamp(7rem, 18vw, 13rem); line-height: .9; text-shadow: 0 12px 35px rgb(0 0 0 / 20%); }
+.about-hero-emblem small { color: rgb(255 253 248 / 75%); letter-spacing: .14em; text-transform: uppercase; }
+.about-building { display: grid; grid-template-columns: minmax(240px, .8fr) minmax(0, 1.2fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; width: 100%; min-height: 330px; padding: clamp(2rem, 6vw, 5rem); overflow: hidden; position: relative; border: 1px solid var(--egypt-stone); border-radius: 1.3rem; background: var(--egypt-card); box-shadow: 0 18px 45px rgb(42 27 21 / 7%); }
+.about-building-heading { position: relative; min-height: 230px; display: flex; flex-direction: column; justify-content: center; }
+.about-building-heading .eyebrow { position: relative; z-index: 1; color: var(--egypt-terracotta); }
+.about-building-heading h2 { position: relative; z-index: 1; max-width: 520px; margin: .3rem 0 0; color: var(--egypt-ink); font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.15rem, 4.5vw, 3.8rem); line-height: 1.08; }
+.about-building-mark { position: absolute; right: 0; bottom: -2.5rem; color: rgb(201 161 93 / 14%); font-size: clamp(9rem, 18vw, 16rem); line-height: .8; pointer-events: none; }
+.about-building-copy { position: relative; z-index: 1; display: grid; gap: 1rem; padding-left: clamp(1rem, 3vw, 2.7rem); border-left: 1px solid var(--egypt-stone); }
+.about-building-copy > p { margin: 0; color: var(--egypt-muted); font-size: clamp(1rem, 1.4vw, 1.12rem); line-height: 1.8; }
+.about-building-note { display: flex; gap: .85rem; align-items: flex-start; margin-top: .25rem; padding: 1rem 1.1rem; border-radius: .75rem; color: var(--egypt-ink); background: #f4eee4; }
+.about-building-note > span { color: var(--egypt-terracotta); }
+.about-building-note p { margin: 0; line-height: 1.6; }
+.about-building-note strong { color: var(--egypt-terracotta); }
+.about-features-section, .about-team-section { display: grid; gap: 1.4rem; }
+.about-feature-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.about-feature-card { min-height: 235px; padding: 1.4rem; border: 1px solid var(--egypt-stone); border-radius: 1rem; background: var(--egypt-card); box-shadow: 0 10px 25px rgb(42 27 21 / 4%); }
+.about-feature-number { display: inline-grid; width: 2.4rem; height: 2.4rem; margin-bottom: 1.3rem; place-items: center; border-radius: 50%; color: var(--egypt-ink); background: #edd9af; font-size: .8rem; font-weight: 800; }
+.about-feature-card h3, .about-team-card h3 { color: var(--egypt-ink); font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem; }
+.about-feature-card p { margin: 0; color: var(--egypt-muted); line-height: 1.65; }
+.about-difference { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: center; padding: clamp(1.7rem, 5vw, 3.5rem); border-radius: 1.2rem; color: #fffdf8; background: #493126; }
+.about-difference .eyebrow { color: #e8c77e; }
+.about-difference h2 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(2rem, 4vw, 3rem); }
+.about-difference p { max-width: 640px; margin: 0; color: rgb(255 253 248 / 76%); line-height: 1.75; }
+.about-difference-points { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.about-difference-points li { display: flex; gap: .85rem; align-items: flex-start; padding: 1rem; border: 1px solid rgb(255 253 248 / 13%); border-radius: .85rem; background: rgb(255 253 248 / 5%); }
+.about-difference-points li > span { color: #e8c77e; font-size: 1.2rem; }
+.about-difference-points strong, .about-difference-points small { display: block; }
+.about-difference-points small { margin-top: .25rem; color: rgb(255 253 248 / 70%); line-height: 1.5; }
+.about-team-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.15rem; }
+.about-team-card { min-width: 0; overflow: hidden; border: 1px solid var(--egypt-stone); border-radius: 1.1rem; background: var(--egypt-card); box-shadow: 0 12px 30px rgb(42 27 21 / 6%); transition: transform .2s ease, box-shadow .2s ease; }
+.about-team-card:hover { transform: translateY(-4px); box-shadow: 0 18px 38px rgb(42 27 21 / 12%); }
+.about-team-art { --avatar-bg: #e8e5df; --avatar-figure: #928b82; position: relative; display: grid; height: clamp(190px, 22vw, 260px); overflow: hidden; place-items: end center; background: radial-gradient(circle at 50% 42%, rgb(255 255 255 / 72%), transparent 48%), var(--avatar-bg); }
+.about-team-card:nth-child(2) .about-team-art { --avatar-bg: #e1e6e3; --avatar-figure: #7f8d88; }
+.about-team-card:nth-child(3) .about-team-art { --avatar-bg: #e9e3dc; --avatar-figure: #8c8179; }
+.about-team-card:nth-child(4) .about-team-art { --avatar-bg: #e4e8e9; --avatar-figure: #7d898d; }
+.about-team-card:nth-child(5) .about-team-art { --avatar-bg: #e9e5dd; --avatar-figure: #93887e; }
+.about-team-card:nth-child(6) .about-team-art { --avatar-bg: #e2e7e5; --avatar-figure: #828c87; }
+.about-team-art::before, .about-team-art::after { position: absolute; width: 11rem; height: 11rem; border: 1px solid rgb(255 253 248 / 48%); border-radius: 50%; content: ""; }
+.about-team-art::before { top: -7rem; left: -4rem; }
+.about-team-art::after { right: -6rem; bottom: -8rem; width: 15rem; height: 15rem; }
+.about-team-number { position: absolute; top: 1rem; left: 1.1rem; z-index: 1; color: rgb(42 27 21 / 48%); font-size: .76rem; font-weight: 800; letter-spacing: .16em; }
+.about-team-portrait { position: relative; z-index: 1; width: min(82%, 215px); height: 92%; filter: drop-shadow(0 12px 16px rgb(42 27 21 / 12%)); }
+.portrait-backdrop { fill: rgb(255 255 255 / 34%); }
+.placeholder-head, .placeholder-body, .placeholder-hair { fill: var(--avatar-figure); }
+.about-team-info { padding: 1.2rem 1.35rem 1.4rem; }
+.about-team-role { display: inline-block; margin-bottom: .25rem; color: var(--egypt-muted); font-size: .73rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.team-lead-role { padding: .28rem .55rem; border-radius: 99px; color: var(--egypt-terracotta); background: #f4e6d4; }
+.about-team-card h3 { margin: .25rem 0 .55rem; color: var(--egypt-ink); font-family: Georgia, "Times New Roman", serif; font-size: 1.4rem; }
+.about-team-github { display: inline-flex; gap: .35rem; align-items: center; color: var(--egypt-muted); font-size: .82rem; text-decoration: none; }
+.about-team-github:hover, .about-team-github:focus-visible { color: var(--egypt-terracotta); text-decoration: underline; }
+
+@media (max-width: 991.98px) {
+  .about-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .about-team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767.98px) {
+  .about-hero { grid-template-columns: 1fr; min-height: unset; }
+  .about-hero-emblem { display: none; }
+  .about-building { grid-template-columns: 1fr; gap: 1.3rem; }
+  .about-building-heading { min-height: 190px; }
+  .about-building-copy { padding-left: 0; border-left: 0; }
+  .about-difference { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 575.98px) {
+  .about-feature-grid, .about-team-grid { grid-template-columns: 1fr; }
+  .about-team-art { height: 245px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-team-card { transition: none; }
+  .about-team-card:hover { transform: none; }
+}
+
+/* Traveler itinerary planner */
+.page-back-bar { padding-top: .7rem; }
+.page-back-button { padding: .35rem .85rem; border: 1px solid var(--egypt-stone); border-radius: 99px; color: var(--egypt-ink); background: var(--egypt-card); font-size: .9rem; }
+.page-back-button:hover { border-color: var(--egypt-terracotta); color: var(--egypt-terracotta); }
+.itinerary-intro { border: 1px solid var(--egypt-stone); background: var(--egypt-card); }
+.itinerary-list, .itinerary-days { display: grid; gap: 1rem; }
+.itinerary-summary-card { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.35rem 1.5rem; border: 1px solid var(--egypt-stone); border-radius: 1rem; background: var(--egypt-card); }
+.itinerary-summary-card h2 { margin: .2rem 0 .4rem; color: var(--egypt-ink); font: 1.5rem Georgia, "Times New Roman", serif; }
+.itinerary-summary-card p:last-child { margin: 0; color: var(--egypt-muted); }
+.itinerary-form { padding: clamp(1.2rem, 4vw, 2rem); border: 1px solid var(--egypt-stone); border-radius: 1.1rem; background: var(--egypt-card); }
+.itinerary-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.admin-place-images { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+.admin-place-image-card { overflow: hidden; border: 1px solid var(--egypt-stone); border-radius: 1rem; background: var(--egypt-card); }
+.admin-place-image-card > img { display: block; width: 100%; height: 180px; object-fit: cover; background: var(--egypt-stone); }
+.admin-place-image-info { display: grid; gap: .65rem; padding: 1rem; }
+.admin-place-image-add { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; align-items: end; gap: 1rem; }
+.form-field { display: grid; gap: .4rem; align-content: start; }
+.form-field label { color: var(--egypt-ink); font-weight: 700; }
+.form-field small { color: var(--egypt-muted); line-height: 1.5; }
+.itinerary-checkbox { display: flex; gap: .75rem; align-items: flex-start; padding: 1rem; border: 1px solid var(--egypt-stone); border-radius: .8rem; background: #f8f3eb; }
+.itinerary-checkbox input { width: 1.1rem; height: 1.1rem; margin-top: .2rem; accent-color: var(--egypt-terracotta); }
+.itinerary-checkbox strong, .itinerary-checkbox small { display: block; }
+.itinerary-checkbox small { margin-top: .2rem; color: var(--egypt-muted); }
+.planner-attribution { color: var(--egypt-muted); font-size: .9rem; }
+.planner-notes { margin-bottom: 1rem; padding: 1rem 1.25rem; border-left: 4px solid #c9a15d; border-radius: .4rem; background: var(--egypt-card); }
+.planner-notes ul { margin: .5rem 0 0; padding-left: 1.2rem; color: var(--egypt-muted); }
+.itinerary-day { overflow: hidden; border: 1px solid var(--egypt-stone); border-radius: 1rem; background: var(--egypt-card); }
+.itinerary-day > header { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.3rem; color: #fffdf8; background: #493126; }
+.itinerary-day > header span { color: #e8c77e; font-size: .75rem; font-weight: 800; letter-spacing: .14em; }
+.itinerary-day > header h2 { margin: 0; font: 1.45rem Georgia, "Times New Roman", serif; }
+.itinerary-stops { display: grid; }
+.itinerary-stop { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: 1.2rem 1.35rem; border-bottom: 1px solid var(--egypt-stone); }
+.itinerary-stop:last-child { border-bottom: 0; }
+.itinerary-stop-order { display: grid; width: 2.4rem; height: 2.4rem; place-items: center; border-radius: 50%; color: var(--egypt-ink); background: #edd9af; font-size: .8rem; font-weight: 800; }
+.itinerary-stop .eyebrow { margin-bottom: .25rem; font-size: .7rem; }
+.itinerary-stop h3 { margin: 0; font: 1.3rem Georgia, "Times New Roman", serif; }
+.itinerary-stop h3 a { color: var(--egypt-ink); text-decoration: none; }
+.itinerary-stop h3 a:hover { color: var(--egypt-terracotta); }
+.itinerary-stop p:not(.eyebrow) { margin: .3rem 0 0; color: var(--egypt-muted); }
+.itinerary-stop > strong { color: var(--egypt-terracotta); white-space: nowrap; }
+.itinerary-place-tours { display: grid; gap: .35rem; padding: .8rem 1rem .8rem 4.75rem; border-bottom: 1px solid var(--egypt-stone); background: #fbf8f2; color: var(--egypt-muted); font-size: .88rem; }
+.itinerary-place-tours strong { color: var(--egypt-ink); }
+.itinerary-place-tours span { line-height: 1.5; }
+.itinerary-place-tours a { margin-left: .35rem; color: var(--egypt-terracotta); font-weight: 700; }
+.itinerary-edit-stop { display: grid; gap: .8rem; margin-top: 1rem; padding: 1rem; border: 1px solid var(--egypt-stone); border-radius: .8rem; }
+.itinerary-dashboard-cta { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 1.3rem 0 2rem; padding: 1.35rem 1.5rem; border-radius: 1rem; background: #f3eadb; }
+.itinerary-dashboard-cta h2 { margin: .1rem 0 .4rem; color: var(--egypt-ink); font: 1.5rem Georgia, "Times New Roman", serif; }
+.itinerary-dashboard-cta p:last-child { margin: 0; color: var(--egypt-muted); }
+.nearby-place-list { display: grid; gap: .45rem; padding: .9rem 1rem 1rem 4.75rem; border-bottom: 1px solid var(--egypt-stone); background: #faf6ef; }
+.nearby-place-list > .eyebrow { margin: 0; }
+.nearby-place-list article { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .65rem 0; }
+.nearby-place-list strong, .nearby-place-list small { display: block; }
+.nearby-place-list small { margin-top: .15rem; color: var(--egypt-muted); }
+.full-width { grid-column: 1 / -1; }
+.booking-traveler-contact { padding: .65rem .8rem; border-radius: .55rem; background: #f8f3eb; }
+.booking-traveler-contact a { color: var(--egypt-terracotta); }
+
+@media (max-width: 767.98px) {
+  .itinerary-form-grid { grid-template-columns: 1fr; }
+  .admin-place-image-add { grid-template-columns: 1fr; }
+  .itinerary-summary-card, .itinerary-dashboard-cta { align-items: flex-start; flex-direction: column; }
+  .itinerary-stop { grid-template-columns: auto minmax(0, 1fr); }
+  .itinerary-stop > strong { grid-column: 2; }
+  .nearby-place-list { padding-left: 1rem; }
+  .nearby-place-list article { align-items: flex-start; flex-direction: column; }
+  .itinerary-place-tours { padding-left: 1rem; }
+}
+
 @media (max-width: 575.98px) {
   .place-detail-hero {
     min-height: 390px;
